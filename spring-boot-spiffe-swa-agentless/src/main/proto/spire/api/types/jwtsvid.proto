@@ -1,0 +1,28 @@
+syntax = "proto3";
+
+// Vendored from github.com/spiffe/spire-api-sdk — see spiffeid.proto for why this is vendored rather than depended on.
+package spire.api.types;
+
+import "spire/api/types/spiffeid.proto";
+
+option go_package = "github.com/spiffe/spire-api-sdk/proto/spire/api/types";
+option java_package = "io.github.springbootspiffe.swa.agentless.proto.spire";
+option java_multiple_files = true;
+option java_outer_classname = "JwtSvidProto";
+
+message JWTSVID {
+  // The serialized JWT token.
+  string token = 1;
+
+  // The SPIFFE ID of the JWT-SVID.
+  SPIFFEID id = 2;
+
+  // Expiration timestamp (seconds since Unix epoch).
+  int64 expires_at = 3;
+
+  // Issuance timestamp (seconds since Unix epoch).
+  int64 issued_at = 4;
+
+  // Operator-specified string used to provide guidance on how this identity should be used.
+  string hint = 5;
+}

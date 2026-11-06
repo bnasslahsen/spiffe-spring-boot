@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>io.github.spring-boot-spiffe</groupId>
+        <artifactId>spring-boot-spiffe-parent</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <!-- The one dependency an application adds; add spring-boot-spiffe-swa-agentless as well for SWA with no node agent. -->
+    <artifactId>spring-boot-spiffe-starter</artifactId>
+    <name>Spring Boot SPIFFE :: Starter</name>
+    <description>Starter for SPIFFE workload identity in Spring Boot, backed by any SPIFFE Workload API (SPIRE, CyberArk SWA).</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.github.spring-boot-spiffe</groupId>
+            <artifactId>spring-boot-spiffe-autoconfigure</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.github.spring-boot-spiffe</groupId>
+            <artifactId>spring-boot-spiffe-core</artifactId>
+        </dependency>
+    </dependencies>
+</project>

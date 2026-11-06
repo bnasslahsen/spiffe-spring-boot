@@ -1,0 +1,7 @@
+io.github.springbootspiffe.autoconfigure.SpiffeWorkloadApiAutoConfiguration
+io.github.springbootspiffe.autoconfigure.ssl.SpiffeSslAutoConfiguration
+io.github.springbootspiffe.autoconfigure.web.SpiffeWebAutoConfiguration
+io.github.springbootspiffe.autoconfigure.security.SpiffeSecurityAutoConfiguration
+io.github.springbootspiffe.autoconfigure.jwt.SpiffeResourceServerAutoConfiguration
+io.github.springbootspiffe.autoconfigure.jwt.SpiffeJwtClientAutoConfiguration
+io.github.springbootspiffe.autoconfigure.actuate.SpiffeActuatorAutoConfiguration
