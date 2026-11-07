@@ -111,7 +111,9 @@ class SwaAgentlessIdentitySourceTest {
 		List<X509Snapshot> seen = new CopyOnWriteArrayList<>();
 		this.source.addListener(seen::add);
 		var first = this.source.x509Svid().getLeaf().getSerialNumber();
-		await().atMost(Duration.ofSeconds(15)).until(() -> !seen.isEmpty());
+		// Waits on the serial, not on any notification: the initial snapshot's notification can land after addListener.
+		await().atMost(Duration.ofSeconds(15)).until(() -> seen.stream()
+				.anyMatch(s -> !s.leaf().getSerialNumber().equals(first)));
 		assertThat(this.source.x509Svid().getLeaf().getSerialNumber()).isNotEqualTo(first);
 		assertThat(this.server.exchanges()).isGreaterThanOrEqualTo(2);
 	}
