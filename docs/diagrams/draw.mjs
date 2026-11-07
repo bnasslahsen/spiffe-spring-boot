@@ -11,6 +11,7 @@ const logo = (f, type) => `data:${type};base64,${fs.readFileSync(new URL('./logo
 const L = {
   spring: logo('springboot.svg', 'image/svg+xml'), gcp: logo('googlecloud.svg', 'image/svg+xml'),
   spiffe: logo('spiffe-mark.png', 'image/png'), idira: logo('idira-mark.png', 'image/png'),
+  spire: logo('spire.svg', 'image/svg+xml'),
 };
 
 const C = {
@@ -166,6 +167,7 @@ ${out.join('\n')}
   d.logo(794, 186, 34, L.spiffe);
   for (const [x, y] of [[1018, 328], [1018, 478], [1258, 478]]) d.logo(x, y, 30, L.idira);
   d.logo(1120, 650, 36, L.idira);
+  for (const y of [327, 477]) d.logo(787, y, 34, L.spire);
   d.logo(808, 975, 34, L.gcp);
   fs.writeFileSync(new URL('../images/how-it-works.svg', import.meta.url), d.svg());
 }
@@ -224,6 +226,8 @@ ${out.join('\n')}
   d.logo(1046, 584, 42, L.idira);
   d.logo(1408, 712, 40, L.spiffe);
   d.logo(1190, 775, 30, L.spiffe);
+  d.logo(532, 879, 30, L.spire);
+  d.logo(564, 881, 26, L.idira);
   d.logo(160, 1014, 36, L.spiffe);
   d.logo(1002, 1012, 40, L.spring);
   fs.writeFileSync(new URL('../images/modules.svg', import.meta.url), d.svg());
