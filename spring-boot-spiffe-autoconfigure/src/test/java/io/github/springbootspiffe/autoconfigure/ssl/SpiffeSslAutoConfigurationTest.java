@@ -52,10 +52,20 @@ class SpiffeSslAutoConfigurationTest {
 			List<SslBundle> updates = new CopyOnWriteArrayList<>();
 			bundles.addBundleUpdateHandler("spiffe", updates::add);
 			X509Snapshot rotated = ((TestIdentitySource) context.getBean(SpiffeIdentitySource.class)).rotate();
-			await().atMost(Duration.ofSeconds(5)).until(() -> !updates.isEmpty());
-			var leaf = (java.security.cert.X509Certificate) updates.get(0).getStores().getKeyStore().getCertificate("spiffe");
-			assertThat(leaf.getSerialNumber()).isEqualTo(rotated.leaf().getSerialNumber());
+			// Matches on the serial: a late notification for the initial snapshot may arrive first.
+			await().atMost(Duration.ofSeconds(5)).until(() -> updates.stream().anyMatch(b -> serial(b)
+					.equals(rotated.leaf().getSerialNumber())));
 		});
+	}
+
+	private static java.math.BigInteger serial(SslBundle bundle) {
+		try {
+			return ((java.security.cert.X509Certificate) bundle.getStores().getKeyStore().getCertificate("spiffe"))
+					.getSerialNumber();
+		}
+		catch (Exception ex) {
+			throw new IllegalStateException(ex);
+		}
 	}
 
 	@Test
