@@ -7,6 +7,12 @@ const kalam = font('./node_modules/@fontsource/kalam/files/kalam-latin-400-norma
 const kalamBold = font('./node_modules/@fontsource/kalam/files/kalam-latin-700-normal.woff2');
 const caveat = font('./node_modules/@fontsource/caveat/files/caveat-latin-700-normal.woff2');
 
+const logo = (f, type) => `data:${type};base64,${fs.readFileSync(new URL('./logos/' + f, import.meta.url)).toString('base64')}`;
+const L = {
+  spring: logo('springboot.svg', 'image/svg+xml'), gcp: logo('googlecloud.svg', 'image/svg+xml'),
+  spiffe: logo('spiffe-mark.png', 'image/png'), idira: logo('idira-mark.png', 'image/png'),
+};
+
 const C = {
   ink: '#1e1e1e', app: '#e7f5ff', code: '#fff9db', starter: '#d3f9d8', spire: '#e5dbff',
   swa: '#ffe8cc', tenant: '#ffdeeb', peer: '#f1f3f5', note: '#fff3bf', core: '#e3fafc', dep: '#f8f9fa',
@@ -73,6 +79,9 @@ function canvas(width, height, seedBase) {
       out.push(paths(gen.rectangle(x, y, w, h, opts({ fill: C.note, fillStyle: 'solid', stroke: '#e67700' }))));
       lines.forEach((t, i) => out.push(`<text x="${x + 14}" y="${y + 30 + i * 24}" class="t" font-size="17">${esc(t)}</text>`));
       out.push('</g>');
+    },
+    logo(x, y, size, href) {
+      out.push(`<image x="${x}" y="${y}" width="${size}" height="${size}" href="${href}" preserveAspectRatio="xMidYMid meet"/>`);
     },
     circle(x, y, d, label, color) {
       out.push(paths(gen.circle(x, y, d, opts({ fill: color, fillStyle: 'solid', stroke: color }))));
@@ -152,6 +161,12 @@ ${out.join('\n')}
   d.arrow([[470, 884], [470, 986]], { color: C.blue, label: 'Bearer JWT-SVID', lx: 480, ly: 940, anchor: 'start' });
 
   d.note(800, 680, 280, 140, ['rotation, bundles, trust', 'domains: handled.', 'you set server.ssl.bundle', 'and maybe allowed-ids.'], 3);
+  d.logo(598, 100, 46, L.spring);
+  d.logo(890, 78, 40, L.spiffe);
+  d.logo(794, 186, 34, L.spiffe);
+  for (const [x, y] of [[1018, 328], [1018, 478], [1258, 478]]) d.logo(x, y, 30, L.idira);
+  d.logo(1120, 650, 36, L.idira);
+  d.logo(808, 975, 34, L.gcp);
   fs.writeFileSync(new URL('../images/how-it-works.svg', import.meta.url), d.svg());
 }
 
@@ -202,5 +217,14 @@ ${out.join('\n')}
   for (const x of [340, 760, 1180]) d.arrow([[x, 953], [x, 996]], { color: '#868e96' });
 
   d.note(1100, 85, 330, 150, ['every integration is optional:', 'it switches on only when its', 'Spring module is on your', 'classpath.'], 2);
+  d.logo(574, 97, 46, L.spring);
+  d.logo(570, 207, 38, L.spring);
+  d.logo(918, 330, 40, L.spring);
+  d.logo(1404, 330, 40, L.idira);
+  d.logo(1046, 584, 42, L.idira);
+  d.logo(1408, 712, 40, L.spiffe);
+  d.logo(1190, 775, 30, L.spiffe);
+  d.logo(160, 1014, 36, L.spiffe);
+  d.logo(1002, 1012, 40, L.spring);
   fs.writeFileSync(new URL('../images/modules.svg', import.meta.url), d.svg());
 }

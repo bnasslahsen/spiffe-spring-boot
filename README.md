@@ -222,4 +222,6 @@ The scripts target three deployments:
 
 ## License
 
+The logos in the diagrams (Spring Boot, SPIFFE, IDIRA, Google Cloud) are trademarks of their respective owners and are used only to identify those projects and products.
+
 Apache License 2.0.
