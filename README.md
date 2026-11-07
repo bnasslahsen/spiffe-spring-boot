@@ -170,7 +170,6 @@ The IdentityExchange client is vendored from
 | `spring-boot-spiffe-autoconfigure` | All auto-configuration. Every integration is optional and conditional on its classpath |
 | `spring-boot-spiffe-starter` | The dependency an application adds |
 | `spring-boot-spiffe-swa-agentless` | Optional CyberArk SWA agentless identity source |
-| `samples/spiffe-demo` | The workload used by the end-to-end tests |
 
 The Workload API protocol is vendored from the SPIFFE specification (`spiffe/workload.proto`), so the
 client depends only on java-spiffe-core's model and validation types and never on its platform-specific
@@ -188,9 +187,10 @@ No test needs live infrastructure:
 - A fake swa-server stands in for SWA in agentless tests.
 - Real Tomcat and Reactor Netty servers are started with `server.ssl.bundle=spiffe` and rotated while running.
 
-## End-to-end tests
+## Sample and end-to-end tests
 
-`e2e/` deploys `samples/spiffe-demo` to real infrastructure and checks the following:
+The demo workload and the end-to-end scripts are in
+[`spring-boot-spiffe-sample`](https://github.com/spring-boot-spiffe/spring-boot-spiffe-sample). They deploy the sample to real infrastructure and check the following:
 - `/whoami` returns an identity from the expected trust domain
 - an mTLS call is accepted, and the callee sees the caller's SPIFFE ID
 - a JWT-SVID call is accepted, and the callee sees `sub` set to the caller's ID
@@ -203,7 +203,6 @@ The scripts target three deployments:
 - CyberArk SWA (`swa-agent`) on the same VM
 - SWA agentless on GKE
 
-See [`e2e/README.md`](e2e/README.md).
 
 ## License
 
