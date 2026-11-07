@@ -13,7 +13,7 @@
     <!-- The one dependency an application adds; add spring-boot-spiffe-swa-agentless as well for SWA with no node agent. -->
     <artifactId>spring-boot-spiffe-starter</artifactId>
     <name>Spring Boot SPIFFE :: Starter</name>
-    <description>Starter for SPIFFE workload identity in Spring Boot, backed by any SPIFFE Workload API (SPIRE, CyberArk SWA).</description>
+    <description>Starter for SPIFFE workload identity in Spring Boot, backed by any SPIFFE Workload API (SPIRE, IDIRA SWA).</description>
 
     <dependencies>
         <dependency>

@@ -4,7 +4,7 @@ import java.time.Duration;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
-/** CyberArk SWA agentless mode, under {@code spiffe.swa.agentless}; setting server-address turns it on. */
+/** IDIRA SWA agentless mode, under {@code spiffe.swa.agentless}; setting server-address turns it on. */
 @ConfigurationProperties("spiffe.swa.agentless")
 public class SwaAgentlessProperties {
 

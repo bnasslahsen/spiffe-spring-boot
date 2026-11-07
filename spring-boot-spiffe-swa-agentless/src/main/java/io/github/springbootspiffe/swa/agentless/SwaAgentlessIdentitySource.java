@@ -37,7 +37,7 @@ import io.spiffe.spiffeid.TrustDomain;
 import io.spiffe.svid.jwtsvid.JwtSvid;
 import io.spiffe.svid.x509svid.X509Svid;
 
-/** Identity source for CyberArk SWA with no node agent: exchanges the platform credential for an X.509 SVID, renews it, and mints JWT-SVIDs over mTLS. */
+/** Identity source for IDIRA SWA with no node agent: exchanges the platform credential for an X.509 SVID, renews it, and mints JWT-SVIDs over mTLS. */
 public final class SwaAgentlessIdentitySource extends AbstractSpiffeIdentitySource {
 
 	private static final Logger log = Logger.getLogger(SwaAgentlessIdentitySource.class.getName());

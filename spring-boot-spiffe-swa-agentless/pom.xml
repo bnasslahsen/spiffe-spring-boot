@@ -12,8 +12,8 @@
 
     <!-- The IdentityExchange client is vendored from github.com/bnasslahsen/swa-spiffe-java at commit 10917b1, with only the Java packages renamed. -->
     <artifactId>spring-boot-spiffe-swa-agentless</artifactId>
-    <name>Spring Boot SPIFFE :: CyberArk SWA agentless</name>
-    <description>Optional identity source for CyberArk Secure Workload Access with no node agent: exchanges the platform credential (GCP metadata ID token) for SVIDs over IdentityExchange.</description>
+    <name>Spring Boot SPIFFE :: IDIRA SWA agentless</name>
+    <description>Optional identity source for IDIRA Secure Workload Access with no node agent: exchanges the platform credential (GCP metadata ID token) for SVIDs over IdentityExchange.</description>
 
     <dependencies>
         <dependency>

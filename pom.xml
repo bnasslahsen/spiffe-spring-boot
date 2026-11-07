@@ -10,7 +10,7 @@
     <packaging>pom</packaging>
 
     <name>Spring Boot SPIFFE</name>
-    <description>Seamless SPIFFE workload identity for Spring Boot, backed by SPIRE or CyberArk Secure Workload Access.</description>
+    <description>Seamless SPIFFE workload identity for Spring Boot, backed by SPIRE or IDIRA Secure Workload Access.</description>
     <url>https://github.com/spring-boot-spiffe/spring-boot-spiffe-starter</url>
 
     <licenses>

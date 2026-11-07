@@ -12,7 +12,7 @@ public record WorkloadApiAddress(Kind kind, String target) {
 
 	public static final String ENDPOINT_SOCKET_ENV = "SPIFFE_ENDPOINT_SOCKET";
 
-	/** Default socket locations of SPIRE (plain, CSI driver) and CyberArk SWA (Kubernetes, VM), in probe order. */
+	/** Default socket locations of SPIRE (plain, CSI driver) and IDIRA SWA (Kubernetes, VM), in probe order. */
 	public static final List<String> KNOWN_SOCKETS = List.of(
 			"/tmp/spire-agent/public/api.sock",
 			"/run/spire/sockets/agent.sock",

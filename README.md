@@ -15,8 +15,8 @@ It works with:
 | Backend | How the app gets its identity |
 |---|---|
 | **[SPIRE](https://github.com/spiffe/spire)** agent | Standard SPIFFE Workload API over a unix socket |
-| **CyberArk Secure Workload Access** (`swa-agent`) | Standard SPIFFE Workload API over a unix socket |
-| **CyberArk SWA, agentless** (no node agent, e.g. shared GKE) | Optional `spring-boot-spiffe-swa-agentless` module: the app exchanges its GCP metadata ID token for SVIDs through swa-server's `IdentityExchange` gRPC |
+| **IDIRA Secure Workload Access** (`swa-agent`) | Standard SPIFFE Workload API over a unix socket |
+| **IDIRA SWA, agentless** (no node agent, e.g. shared GKE) | Optional `spring-boot-spiffe-swa-agentless` module: the app exchanges its GCP metadata ID token for SVIDs through swa-server's `IdentityExchange` gRPC |
 
 Requirements: Spring Boot 4.1 and Java 21.
 
@@ -117,7 +117,7 @@ ID patterns accept three forms everywhere:
 - a path prefix: `spiffe://td/ns/a/*`
 - a whole trust domain: `spiffe://td`
 
-## CyberArk SWA agentless mode
+## IDIRA SWA agentless mode
 
 Use this mode where no node agent can run (a shared GKE cluster). Add the module:
 
@@ -135,8 +135,8 @@ spiffe:
     agentless:
       server-address: swa-server.my-namespace.svc.cluster.local:8443
       trust-domain: swa-java.demo
-      ca-bundle-url: https://<tenant>.secretsmgr.cyberark.cloud/api/swa/trust-domains/swa-java.demo/.well-known/ca-bundles
-      jwt-bundle-url: https://<tenant>.secretsmgr.cyberark.cloud/api/swa/trust-domains/swa-java.demo/.well-known/jwks   # optional
+      ca-bundle-url: https://<secrets-manager-api-url>/swa/trust-domains/swa-java.demo/.well-known/ca-bundles
+      jwt-bundle-url: https://<secrets-manager-api-url>/swa/trust-domains/swa-java.demo/.well-known/jwks   # optional
 ```
 
 How it works:
@@ -169,7 +169,7 @@ The IdentityExchange client is vendored from
 | `spring-boot-spiffe-core` | Spring-free code:<br>- a Workload API client built on `grpc-netty-shaded` (epoll on Linux, NIO unix sockets elsewhere, no extra native jars)<br>- the identity source<br>- rotating key and trust managers<br>- the JWT-SVID cache and validator |
 | `spring-boot-spiffe-autoconfigure` | All auto-configuration. Every integration is optional and conditional on its classpath |
 | `spring-boot-spiffe-starter` | The dependency an application adds |
-| `spring-boot-spiffe-swa-agentless` | Optional CyberArk SWA agentless identity source |
+| `spring-boot-spiffe-swa-agentless` | Optional IDIRA SWA agentless identity source |
 
 The Workload API protocol is vendored from the SPIFFE specification (`spiffe/workload.proto`), so the
 client depends only on java-spiffe-core's model and validation types and never on its platform-specific
@@ -200,7 +200,7 @@ The demo workload and the end-to-end scripts are in
 
 The scripts target three deployments:
 - SPIRE on a k3s VM
-- CyberArk SWA (`swa-agent`) on the same VM
+- IDIRA SWA (`swa-agent`) on the same VM
 - SWA agentless on GKE
 
 
