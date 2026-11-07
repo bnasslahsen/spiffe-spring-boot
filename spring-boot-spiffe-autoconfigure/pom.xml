@@ -14,6 +14,10 @@
     <name>Spring Boot SPIFFE :: Auto-configuration</name>
     <description>Auto-configures a SPIFFE identity source, a rotating "spiffe" SSL bundle, peer authorization, JWT-SVID client and resource server support, and actuator endpoints.</description>
 
+    <properties>
+        <automatic-module-name>io.github.springbootspiffe.autoconfigure</automatic-module-name>
+    </properties>
+
     <dependencies>
         <dependency>
             <groupId>io.github.spring-boot-spiffe</groupId>

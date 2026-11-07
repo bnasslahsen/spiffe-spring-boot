@@ -3,6 +3,10 @@
 This repo is `spring-boot-spiffe-starter`: SPIFFE workload identity for Spring Boot 4.1 (Java 21), backed
 by any SPIFFE Workload API (SPIRE agent, IDIRA SWA swa-agent) or, optionally, SWA agentless mode.
 Maven multi-module; `./mvnw verify` from the root runs every test with no live infrastructure.
+The root POM inherits `spring-boot-starter-parent` (as springdoc-openapi does): gRPC and protobuf
+(and protoc) follow Boot's managed `grpc-java.version`/`protobuf-java.version` so tests run against what
+a Boot app resolves; if a version must ever differ, override Boot's property, never import a competing BOM. `spring-boot-spiffe-bom` is published flattened and parent-less; the `gpg`
+profile carries the Maven Central release plumbing.
 The demo app and the end-to-end scripts live in the separate `spring-boot-spiffe-sample` repo.
 
 ## Code comment style

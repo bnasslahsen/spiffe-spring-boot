@@ -15,6 +15,10 @@
     <name>Spring Boot SPIFFE :: IDIRA SWA agentless</name>
     <description>Optional identity source for IDIRA Secure Workload Access with no node agent: exchanges the platform credential (GCP metadata ID token) for SVIDs over IdentityExchange.</description>
 
+    <properties>
+        <automatic-module-name>io.github.springbootspiffe.swa.agentless</automatic-module-name>
+    </properties>
+
     <dependencies>
         <dependency>
             <groupId>io.github.spring-boot-spiffe</groupId>
@@ -63,7 +67,7 @@
             <extension>
                 <groupId>kr.motd.maven</groupId>
                 <artifactId>os-maven-plugin</artifactId>
-                <version>1.7.1</version>
+                <version>${os-maven-plugin.version}</version>
             </extension>
         </extensions>
         <plugins>

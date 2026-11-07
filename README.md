@@ -186,6 +186,23 @@ The IdentityExchange client is vendored from
 | `spring-boot-spiffe-autoconfigure` | All auto-configuration. Every integration is optional and conditional on its classpath |
 | `spring-boot-spiffe-starter` | The dependency an application adds |
 | `spring-boot-spiffe-swa-agentless` | Optional IDIRA SWA agentless identity source |
+| `spring-boot-spiffe-bom` | Bill of materials that keeps every module on one version |
+
+To pull several modules without repeating the version, import the BOM:
+
+```xml
+<dependencyManagement>
+    <dependencies>
+        <dependency>
+            <groupId>io.github.spring-boot-spiffe</groupId>
+            <artifactId>spring-boot-spiffe-bom</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+            <type>pom</type>
+            <scope>import</scope>
+        </dependency>
+    </dependencies>
+</dependencyManagement>
+```
 
 The Workload API protocol is vendored from the SPIFFE specification (`spiffe/workload.proto`), so the
 client depends only on java-spiffe-core's model and validation types and never on its platform-specific

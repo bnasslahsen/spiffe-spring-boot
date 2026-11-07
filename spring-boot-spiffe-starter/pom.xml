@@ -15,6 +15,10 @@
     <name>Spring Boot SPIFFE :: Starter</name>
     <description>Starter for SPIFFE workload identity in Spring Boot, backed by any SPIFFE Workload API (SPIRE, IDIRA SWA).</description>
 
+    <properties>
+        <automatic-module-name>io.github.springbootspiffe.starter</automatic-module-name>
+    </properties>
+
     <dependencies>
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -29,4 +33,41 @@
             <artifactId>spring-boot-spiffe-core</artifactId>
         </dependency>
     </dependencies>
+
+    <profiles>
+        <!-- Maven Central requires sources and javadoc jars even for this code-less starter, so they carry only META-INF/LICENSE. -->
+        <profile>
+            <id>gpg</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-jar-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>empty-sources-jar</id>
+                                <phase>package</phase>
+                                <goals>
+                                    <goal>jar</goal>
+                                </goals>
+                                <configuration>
+                                    <classifier>sources</classifier>
+                                </configuration>
+                            </execution>
+                            <execution>
+                                <id>empty-javadoc-jar</id>
+                                <phase>package</phase>
+                                <goals>
+                                    <goal>jar</goal>
+                                </goals>
+                                <configuration>
+                                    <classifier>javadoc</classifier>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>

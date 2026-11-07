@@ -14,6 +14,10 @@
     <name>Spring Boot SPIFFE :: Core</name>
     <description>Spring-free SPIFFE identity source: Workload API client, rotating TLS managers and JWT-SVID cache.</description>
 
+    <properties>
+        <automatic-module-name>io.github.springbootspiffe.core</automatic-module-name>
+    </properties>
+
     <dependencies>
         <dependency>
             <groupId>io.spiffe</groupId>
@@ -75,7 +79,7 @@
             <extension>
                 <groupId>kr.motd.maven</groupId>
                 <artifactId>os-maven-plugin</artifactId>
-                <version>1.7.1</version>
+                <version>${os-maven-plugin.version}</version>
             </extension>
         </extensions>
         <plugins>
