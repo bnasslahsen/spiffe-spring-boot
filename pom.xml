@@ -46,7 +46,7 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <spring-boot.version>4.1.0</spring-boot.version>
         <!-- protoc and protobuf-java must stay equal; 4.x gencode refuses to load on a 3.x runtime. -->
-        <grpc.version>1.81.0</grpc.version>
+        <grpc.version>1.85.1</grpc.version>
         <protobuf.version>4.34.2</protobuf.version>
         <!-- Pre-1.0 and pinned: only the model types and validators are used, never its Workload API client. -->
         <java-spiffe.version>0.8.17</java-spiffe.version>
