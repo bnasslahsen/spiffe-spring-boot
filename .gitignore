@@ -19,3 +19,4 @@ target/
 e2e/env/*.env
 !e2e/env/example.env
 e2e/out/
+node_modules/

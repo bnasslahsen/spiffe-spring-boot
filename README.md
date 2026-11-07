@@ -20,6 +20,20 @@ It works with:
 
 Requirements: Spring Boot 4.1 and Java 21.
 
+## How it works
+
+![How a Spring Boot application gets its SPIFFE identity from SPIRE or IDIRA SWA through the starter](docs/images/how-it-works.svg)
+
+1. **With a node agent** (SPIRE agent or `swa-agent`):
+   - The starter finds the agent's Workload API socket and streams the workload's X.509-SVID and trust bundles from it.
+   - It turns them into a rotating `spiffe` SSL bundle for Tomcat, Netty, `RestClient` and `WebClient`.
+   - It also serves JWT-SVIDs on demand.
+2. **With no agent at all** (IDIRA SWA agentless, e.g. on shared GKE):
+   - The optional agentless module presents the pod's Workload Identity token to swa-server's `IdentityExchange` and gets SVIDs back.
+   - Everything above it works the same way.
+
+Your code never touches certificates or tokens: it sets `server.ssl.bundle=spiffe` and, if it wants, an allow-list.
+
 ## Quick start
 
 ```xml
@@ -163,6 +177,8 @@ The IdentityExchange client is vendored from
 | `spiffe.swa.agentless.timeout` | `30s` | RPC and HTTP timeout |
 
 ## Modules
+
+![The modules: starter, autoconfigure, optional SWA agentless, and core](docs/images/modules.svg)
 
 | Module | Purpose |
 |---|---|

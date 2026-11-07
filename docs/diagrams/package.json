@@ -1,0 +1,11 @@
+{
+  "name": "spring-boot-spiffe-diagrams",
+  "private": true,
+  "description": "Regenerates docs/images/*.svg: npm install && node draw.mjs",
+  "type": "module",
+  "dependencies": {
+    "@fontsource/caveat": "^5.2.5",
+    "@fontsource/kalam": "^5.2.5",
+    "roughjs": "^4.6.6"
+  }
+}
