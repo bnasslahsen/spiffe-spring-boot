@@ -11,14 +11,14 @@
         <relativePath/>
     </parent>
 
-    <groupId>org.spring-boot-spiffe</groupId>
-    <artifactId>spring-boot-spiffe-parent</artifactId>
+    <groupId>org.spiffe-spring-boot</groupId>
+    <artifactId>spiffe-spring-boot-parent</artifactId>
     <version>0.1.0-SNAPSHOT</version>
     <packaging>pom</packaging>
 
     <name>Spring Boot SPIFFE</name>
     <description>Seamless SPIFFE workload identity for Spring Boot, backed by SPIRE or IDIRA Secure Workload Access.</description>
-    <url>https://github.com/spring-boot-spiffe/spring-boot-spiffe-starter</url>
+    <url>https://github.com/spiffe-spring-boot/spiffe-spring-boot</url>
 
     <licenses>
         <license>
@@ -36,23 +36,23 @@
     </developers>
 
     <scm child.scm.connection.inherit.append.path="false" child.scm.developerConnection.inherit.append.path="false" child.scm.url.inherit.append.path="false">
-        <url>https://github.com/spring-boot-spiffe/spring-boot-spiffe-starter</url>
-        <connection>scm:git:https://github.com/spring-boot-spiffe/spring-boot-spiffe-starter.git</connection>
-        <developerConnection>scm:git:https://github.com/spring-boot-spiffe/spring-boot-spiffe-starter.git</developerConnection>
+        <url>https://github.com/spiffe-spring-boot/spiffe-spring-boot</url>
+        <connection>scm:git:https://github.com/spiffe-spring-boot/spiffe-spring-boot.git</connection>
+        <developerConnection>scm:git:https://github.com/spiffe-spring-boot/spiffe-spring-boot.git</developerConnection>
         <tag>HEAD</tag>
     </scm>
 
     <issueManagement>
         <system>GitHub</system>
-        <url>https://github.com/spring-boot-spiffe/spring-boot-spiffe-starter/issues</url>
+        <url>https://github.com/spiffe-spring-boot/spiffe-spring-boot/issues</url>
     </issueManagement>
 
     <modules>
-        <module>spring-boot-spiffe-core</module>
-        <module>spring-boot-spiffe-autoconfigure</module>
-        <module>spring-boot-spiffe-swa-agentless</module>
-        <module>spring-boot-spiffe-starter</module>
-        <module>spring-boot-spiffe-bom</module>
+        <module>spiffe-spring-boot-core</module>
+        <module>spiffe-spring-boot-autoconfigure</module>
+        <module>spiffe-spring-boot-swa-agentless</module>
+        <module>spiffe-spring-boot-starter</module>
+        <module>spiffe-spring-boot-bom</module>
     </modules>
 
     <properties>
@@ -73,18 +73,18 @@
     <dependencyManagement>
         <dependencies>
             <dependency>
-                <groupId>org.spring-boot-spiffe</groupId>
-                <artifactId>spring-boot-spiffe-core</artifactId>
+                <groupId>org.spiffe-spring-boot</groupId>
+                <artifactId>spiffe-spring-boot-core</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>org.spring-boot-spiffe</groupId>
-                <artifactId>spring-boot-spiffe-autoconfigure</artifactId>
+                <groupId>org.spiffe-spring-boot</groupId>
+                <artifactId>spiffe-spring-boot-autoconfigure</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>org.spring-boot-spiffe</groupId>
-                <artifactId>spring-boot-spiffe-core</artifactId>
+                <groupId>org.spiffe-spring-boot</groupId>
+                <artifactId>spiffe-spring-boot-core</artifactId>
                 <version>${project.version}</version>
                 <type>test-jar</type>
             </dependency>
@@ -211,7 +211,7 @@
                         </executions>
                         <configuration>
                             <doclint>none</doclint>
-                            <excludePackageNames>org.springboot.spiffe.core.workloadapi.grpc:org.springboot.spiffe.swa.agentless.proto.*</excludePackageNames>
+                            <excludePackageNames>org.spiffespringboot.core.workloadapi.grpc:org.spiffespringboot.swa.agentless.proto.*</excludePackageNames>
                         </configuration>
                     </plugin>
                     <plugin>

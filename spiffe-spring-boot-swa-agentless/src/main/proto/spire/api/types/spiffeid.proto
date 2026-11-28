@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+// Vendored from github.com/spiffe/spire-api-sdk, reconstructed from the SWA Python SDK's FileDescriptorProto — see this repository's README.
+package spire.api.types;
+
+option go_package = "github.com/spiffe/spire-api-sdk/proto/spire/api/types";
+option java_package = "org.spiffespringboot.swa.agentless.proto.spire";
+option java_multiple_files = true;
+option java_outer_classname = "SpiffeIdProto";
+
+// A SPIFFE ID, split into its two halves; reassemble as "spiffe://" + trust_domain + path.
+message SPIFFEID {
+  // Trust domain of the SPIFFE ID, with no scheme: "example.org", not "spiffe://example.org".
+  string trust_domain = 1;
+
+  // Path of the SPIFFE ID, including the leading slash.
+  string path = 2;
+}

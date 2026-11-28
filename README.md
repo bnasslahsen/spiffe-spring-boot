@@ -16,7 +16,7 @@ It works with:
 |---|---|
 | **[SPIRE](https://github.com/spiffe/spire)** agent | Standard SPIFFE Workload API over a unix socket |
 | **IDIRA Secure Workload Access** (`swa-agent`) | Standard SPIFFE Workload API over a unix socket |
-| **IDIRA SWA, agentless** (no node agent, e.g. shared GKE) | Optional `spring-boot-spiffe-swa-agentless` module: the app exchanges its GCP metadata ID token for SVIDs through swa-server's `IdentityExchange` gRPC |
+| **IDIRA SWA, agentless** (no node agent, e.g. shared GKE) | Optional `spiffe-spring-boot-swa-agentless` module: the app exchanges its GCP metadata ID token for SVIDs through swa-server's `IdentityExchange` gRPC |
 
 Requirements: Spring Boot 4.2 and Java 21.
 
@@ -38,8 +38,8 @@ Your code never touches certificates or tokens: it sets `server.ssl.bundle=spiff
 
 ```xml
 <dependency>
-    <groupId>org.spring-boot-spiffe</groupId>
-    <artifactId>spring-boot-spiffe-starter</artifactId>
+    <groupId>org.spiffe-spring-boot</groupId>
+    <artifactId>spiffe-spring-boot-starter</artifactId>
     <version>0.1.0-SNAPSHOT</version>
 </dependency>
 ```
@@ -137,8 +137,8 @@ Use this mode where no node agent can run (a shared GKE cluster). Add the module
 
 ```xml
 <dependency>
-    <groupId>org.spring-boot-spiffe</groupId>
-    <artifactId>spring-boot-spiffe-swa-agentless</artifactId>
+    <groupId>org.spiffe-spring-boot</groupId>
+    <artifactId>spiffe-spring-boot-swa-agentless</artifactId>
     <version>0.1.0-SNAPSHOT</version>
 </dependency>
 ```
@@ -182,11 +182,11 @@ The IdentityExchange client is vendored from
 
 | Module | Purpose |
 |---|---|
-| `spring-boot-spiffe-core` | Spring-free code:<br>- a Workload API client built on `grpc-netty-shaded` (epoll on Linux, NIO unix sockets elsewhere, no extra native jars)<br>- the identity source<br>- rotating key and trust managers<br>- the JWT-SVID cache and validator |
-| `spring-boot-spiffe-autoconfigure` | All auto-configuration. Every integration is optional and conditional on its classpath |
-| `spring-boot-spiffe-starter` | The dependency an application adds |
-| `spring-boot-spiffe-swa-agentless` | Optional IDIRA SWA agentless identity source |
-| `spring-boot-spiffe-bom` | Bill of materials that keeps every module on one version |
+| `spiffe-spring-boot-core` | Spring-free code:<br>- a Workload API client built on `grpc-netty-shaded` (epoll on Linux, NIO unix sockets elsewhere, no extra native jars)<br>- the identity source<br>- rotating key and trust managers<br>- the JWT-SVID cache and validator |
+| `spiffe-spring-boot-autoconfigure` | All auto-configuration. Every integration is optional and conditional on its classpath |
+| `spiffe-spring-boot-starter` | The dependency an application adds |
+| `spiffe-spring-boot-swa-agentless` | Optional IDIRA SWA agentless identity source |
+| `spiffe-spring-boot-bom` | Bill of materials that keeps every module on one version |
 
 To pull several modules without repeating the version, import the BOM:
 
@@ -194,8 +194,8 @@ To pull several modules without repeating the version, import the BOM:
 <dependencyManagement>
     <dependencies>
         <dependency>
-            <groupId>org.spring-boot-spiffe</groupId>
-            <artifactId>spring-boot-spiffe-bom</artifactId>
+            <groupId>org.spiffe-spring-boot</groupId>
+            <artifactId>spiffe-spring-boot-bom</artifactId>
             <version>0.1.0-SNAPSHOT</version>
             <type>pom</type>
             <scope>import</scope>
@@ -223,7 +223,7 @@ No test needs live infrastructure:
 ## Sample and end-to-end tests
 
 The demo workload and the end-to-end scripts are in
-[`spring-boot-spiffe-sample`](https://github.com/spring-boot-spiffe/spring-boot-spiffe-sample). They deploy the sample to real infrastructure and check the following:
+[`spiffe-spring-boot-sample`](https://github.com/spiffe-spring-boot/spiffe-spring-boot-sample). They deploy the sample to real infrastructure and check the following:
 - `/whoami` returns an identity from the expected trust domain
 - an mTLS call is accepted, and the callee sees the caller's SPIFFE ID
 - a JWT-SVID call is accepted, and the callee sees `sub` set to the caller's ID

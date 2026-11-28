@@ -1,5 +1,5 @@
 {
-  "name": "spring-boot-spiffe-diagrams",
+  "name": "spiffe-spring-boot-diagrams",
   "private": true,
   "description": "Regenerates docs/images/*.svg: npm install && node draw.mjs",
   "type": "module",

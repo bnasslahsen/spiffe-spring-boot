@@ -1,7 +1,0 @@
-org.springboot.spiffe.autoconfigure.SpiffeWorkloadApiAutoConfiguration
-org.springboot.spiffe.autoconfigure.ssl.SpiffeSslAutoConfiguration
-org.springboot.spiffe.autoconfigure.web.SpiffeWebAutoConfiguration
-org.springboot.spiffe.autoconfigure.security.SpiffeSecurityAutoConfiguration
-org.springboot.spiffe.autoconfigure.jwt.SpiffeResourceServerAutoConfiguration
-org.springboot.spiffe.autoconfigure.jwt.SpiffeJwtClientAutoConfiguration
-org.springboot.spiffe.autoconfigure.actuate.SpiffeActuatorAutoConfiguration
