@@ -18,7 +18,11 @@ import io.github.springbootspiffe.swa.agentless.exchange.SwaIdentityException;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/** Where the trust domain's CA comes from: a file, memory, or the management service. */
+/**
+ * Where the trust domain's CA comes from: a file, memory, or the management service.
+ *
+ * @author bnasslahsen
+ */
 class RootCaProviderTest {
 
 	private static final String CERT = "-----BEGIN CERTIFICATE-----\nMIIB\n-----END CERTIFICATE-----\n";

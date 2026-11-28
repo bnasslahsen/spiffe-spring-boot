@@ -3,7 +3,11 @@ package io.github.springbootspiffe.autoconfigure.jwt;
 import java.net.URI;
 import java.util.Map;
 
-/** Picks the JWT-SVID audience for an outbound call: explicit request attribute, then the per-host map, then the default. */
+/**
+ * Picks the JWT-SVID audience for an outbound call: explicit request attribute, then the per-host map, then the default.
+ *
+ * @author bnasslahsen
+ */
 public final class SpiffeJwtAudienceResolver {
 
 	/** Request attribute (RestClient .attribute(...), WebClient .attribute(...)) naming the audience for one call. */

@@ -27,6 +27,11 @@ import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+/**
+ * Tests for {@link SwaAgentlessAutoConfiguration}: activation, precedence and misconfiguration.
+ *
+ * @author bnasslahsen
+ */
 class SwaAgentlessAutoConfigurationTest {
 
 	private static final String TD = "swa-java.demo";

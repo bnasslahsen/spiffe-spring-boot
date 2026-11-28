@@ -22,6 +22,11 @@ import static org.springframework.test.web.client.match.MockRestRequestMatchers.
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
+/**
+ * Tests for the JWT-SVID bearer interceptors on RestClient and WebClient.
+ *
+ * @author bnasslahsen
+ */
 class SpiffeJwtClientTest {
 
 	private final TestIdentitySource identity = new TestIdentitySource(TestPki.forTrustDomain("example.org"),

@@ -37,7 +37,11 @@ import io.grpc.netty.shaded.io.netty.channel.unix.DomainSocketAddress;
 import io.grpc.stub.ServerCallStreamObserver;
 import io.grpc.stub.StreamObserver;
 
-/** A scriptable SPIFFE Workload API, in-process or on a real unix socket, that enforces the workload.spiffe.io header like real agents. */
+/**
+ * A scriptable SPIFFE Workload API, in-process or on a real unix socket, that enforces the workload.spiffe.io header like real agents.
+ *
+ * @author bnasslahsen
+ */
 public final class FakeWorkloadApiServer implements AutoCloseable {
 
 	private static final Metadata.Key<String> SECURITY_HEADER = Metadata.Key.of("workload.spiffe.io",

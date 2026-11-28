@@ -11,7 +11,11 @@ import org.springframework.security.authorization.AuthorizationManager;
 import org.springframework.security.authorization.AuthorizationResult;
 import org.springframework.security.core.Authentication;
 
-/** Authorization rules on the caller's SPIFFE ID, which is the principal name for both x509 and JWT-SVID authentication. */
+/**
+ * Authorization rules on the caller's SPIFFE ID, which is the principal name for both x509 and JWT-SVID authentication.
+ *
+ * @author bnasslahsen
+ */
 public final class SpiffeAuthorizationManagers {
 
 	private SpiffeAuthorizationManagers() {

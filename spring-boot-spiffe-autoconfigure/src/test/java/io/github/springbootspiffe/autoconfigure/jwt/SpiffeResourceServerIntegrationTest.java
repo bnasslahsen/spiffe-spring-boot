@@ -28,6 +28,11 @@ import org.springframework.web.bind.annotation.RestController;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+/**
+ * Tests that the resource server accepts valid JWT-SVIDs and rejects the rest.
+ *
+ * @author bnasslahsen
+ */
 @SpringBootTest(classes = SpiffeResourceServerIntegrationTest.App.class,
 		webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
 		properties = { "spring.main.web-application-type=servlet", "spiffe.jwt.resource-server.audiences=orders",

@@ -10,7 +10,11 @@ import org.springframework.web.reactive.result.method.HandlerMethodArgumentResol
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.server.ServerWebExchange;
 
-/** Resolves {@code @SpiffePeer} parameters on WebFlux controllers. */
+/**
+ * Resolves {@code @SpiffePeer} parameters on WebFlux controllers.
+ *
+ * @author bnasslahsen
+ */
 public class SpiffePeerReactiveArgumentResolver implements HandlerMethodArgumentResolver {
 
 	@Override

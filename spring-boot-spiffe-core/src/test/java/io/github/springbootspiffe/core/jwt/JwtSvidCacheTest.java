@@ -16,6 +16,11 @@ import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
+/**
+ * Tests for {@link JwtSvidCache}: half-life refresh and per-audience caching.
+ *
+ * @author bnasslahsen
+ */
 class JwtSvidCacheTest {
 
 	private final JwtMinter minter = new JwtMinter("example.org");

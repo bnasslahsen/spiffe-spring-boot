@@ -20,7 +20,11 @@ import com.nimbusds.jwt.SignedJWT;
 import io.spiffe.bundle.jwtbundle.JwtBundle;
 import io.spiffe.spiffeid.TrustDomain;
 
-/** Signs JWT-SVIDs for one trust domain and publishes the matching JWKS, optionally leaving out iat as swa-server can. */
+/**
+ * Signs JWT-SVIDs for one trust domain and publishes the matching JWKS, optionally leaving out iat as swa-server can.
+ *
+ * @author bnasslahsen
+ */
 public final class JwtMinter {
 
 	private final TrustDomain trustDomain;

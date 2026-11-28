@@ -8,7 +8,11 @@ import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/** The JSON envelope a CA-bundle endpoint answers with, and the ways it can be wrong. */
+/**
+ * The JSON envelope a CA-bundle endpoint answers with, and the ways it can be wrong.
+ *
+ * @author bnasslahsen
+ */
 class BundleParsersTest {
 
 	private static final String CERT = "-----BEGIN CERTIFICATE-----\nMIIB\nAAAA\n-----END CERTIFICATE-----\n";

@@ -7,7 +7,11 @@ import java.util.Optional;
 import io.github.springbootspiffe.core.tls.SpiffeCertificates;
 import io.spiffe.spiffeid.SpiffeId;
 
-/** Where the caller's SPIFFE ID is kept on a request, and how it is read off a certificate chain. */
+/**
+ * Where the caller's SPIFFE ID is kept on a request, and how it is read off a certificate chain.
+ *
+ * @author bnasslahsen
+ */
 public final class SpiffePeers {
 
 	/** Request (servlet) or exchange (reactive) attribute holding the caller's SpiffeId. */

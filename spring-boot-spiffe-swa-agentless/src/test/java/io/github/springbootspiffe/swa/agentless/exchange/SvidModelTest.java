@@ -22,7 +22,11 @@ import io.github.springbootspiffe.swa.agentless.proto.identityexchange.X509Param
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/** The reconstructed messages and the two records built from them. */
+/**
+ * The reconstructed messages and the two records built from them.
+ *
+ * @author bnasslahsen
+ */
 class SvidModelTest {
 
 	private static final String TRUST_DOMAIN = "askben.cna";

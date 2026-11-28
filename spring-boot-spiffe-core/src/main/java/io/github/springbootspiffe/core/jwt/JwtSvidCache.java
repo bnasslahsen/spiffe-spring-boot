@@ -11,7 +11,11 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import io.spiffe.svid.jwtsvid.JwtSvid;
 
-/** Per-audience-set JWT-SVID cache; renews at half-life or inside the refresh margin, whichever comes first, and never reads iat. */
+/**
+ * Per-audience-set JWT-SVID cache; renews at half-life or inside the refresh margin, whichever comes first, and never reads iat.
+ *
+ * @author bnasslahsen
+ */
 public final class JwtSvidCache {
 
 	/** The backend call the cache wraps. */

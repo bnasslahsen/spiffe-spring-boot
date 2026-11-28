@@ -20,7 +20,11 @@ import io.spiffe.spiffeid.SpiffeId;
 import io.spiffe.spiffeid.TrustDomain;
 import io.spiffe.svid.x509svid.X509SvidValidator;
 
-/** Verifies swa-server by the SPIFFE identity in its certificate rather than by a hostname. */
+/**
+ * Verifies swa-server by the SPIFFE identity in its certificate rather than by a hostname.
+ *
+ * @author bnasslahsen
+ */
 public final class SpiffeTrust {
 
 	private SpiffeTrust() {

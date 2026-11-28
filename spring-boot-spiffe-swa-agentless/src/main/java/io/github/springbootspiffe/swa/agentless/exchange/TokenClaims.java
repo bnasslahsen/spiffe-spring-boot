@@ -6,7 +6,11 @@ import java.util.Set;
 
 import io.spiffe.exception.JwtSvidException;
 
-/** What a JWT-SVID says about itself, read from the token rather than from the message that wrapped it. */
+/**
+ * What a JWT-SVID says about itself, read from the token rather than from the message that wrapped it.
+ *
+ * @author bnasslahsen
+ */
 record TokenClaims(String subject, Instant expiresAt, Instant issuedAt) {
 
 	/** Everything null: a token this SDK could not read, which is never by itself a failure. */

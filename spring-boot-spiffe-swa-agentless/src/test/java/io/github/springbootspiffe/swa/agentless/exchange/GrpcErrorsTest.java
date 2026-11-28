@@ -7,7 +7,11 @@ import io.grpc.Status;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** The status-to-exception mapping, including the one case that turns on free text. */
+/**
+ * The status-to-exception mapping, including the one case that turns on free text.
+ *
+ * @author bnasslahsen
+ */
 class GrpcErrorsTest {
 
 	@Test

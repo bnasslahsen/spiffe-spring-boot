@@ -14,7 +14,11 @@ import org.springframework.web.server.ServerWebExchange;
 import org.springframework.web.server.WebFilter;
 import org.springframework.web.server.WebFilterChain;
 
-/** Reactive twin of SpiffePeerAuthorizationFilter. */
+/**
+ * Reactive twin of SpiffePeerAuthorizationFilter.
+ *
+ * @author bnasslahsen
+ */
 public class SpiffePeerWebFilter implements WebFilter {
 
 	private final SpiffeIdMatcher allowed;

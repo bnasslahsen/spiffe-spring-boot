@@ -11,7 +11,11 @@ import org.springframework.web.method.support.HandlerMethodArgumentResolver;
 import org.springframework.web.method.support.ModelAndViewContainer;
 import org.springframework.web.server.ResponseStatusException;
 
-/** Resolves {@code @SpiffePeer} parameters on Spring MVC controllers. */
+/**
+ * Resolves {@code @SpiffePeer} parameters on Spring MVC controllers.
+ *
+ * @author bnasslahsen
+ */
 public class SpiffePeerArgumentResolver implements HandlerMethodArgumentResolver {
 
 	@Override

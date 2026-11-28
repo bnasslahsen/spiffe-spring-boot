@@ -15,7 +15,11 @@ import java.util.Objects;
 import io.github.springbootspiffe.swa.agentless.exchange.IdentityTypes;
 import io.github.springbootspiffe.swa.agentless.exchange.SwaIdentityException;
 
-/** The attestation credential for {@code gcp_service_account}: a Google-signed OIDC ID token for the service account the runtime is running as, from the GCE/GKE metadata server. */
+/**
+ * The attestation credential for {@code gcp_service_account}: a Google-signed OIDC ID token for the service account the runtime is running as, from the GCE/GKE metadata server.
+ *
+ * @author bnasslahsen
+ */
 public class GcpMetadataCredentialSource implements WorkloadCredentialSource {
 
 	private final String baseUrl;

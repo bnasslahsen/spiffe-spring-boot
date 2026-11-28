@@ -16,7 +16,11 @@ import io.github.springbootspiffe.core.jwt.JwtSvidCache;
 import io.spiffe.bundle.jwtbundle.JwtBundleSet;
 import io.spiffe.svid.jwtsvid.JwtSvid;
 
-/** Snapshot holding, first-update latch, listener dispatch and JWT caching shared by every source. */
+/**
+ * Snapshot holding, first-update latch, listener dispatch and JWT caching shared by every source.
+ *
+ * @author bnasslahsen
+ */
 public abstract class AbstractSpiffeIdentitySource implements SpiffeIdentitySource {
 
 	private static final Logger log = Logger.getLogger(AbstractSpiffeIdentitySource.class.getName());

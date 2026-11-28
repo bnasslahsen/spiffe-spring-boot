@@ -9,7 +9,11 @@ import java.util.Optional;
 
 import io.spiffe.spiffeid.SpiffeId;
 
-/** Reads the SPIFFE ID out of a certificate's single URI SAN, as the X.509-SVID spec requires. */
+/**
+ * Reads the SPIFFE ID out of a certificate's single URI SAN, as the X.509-SVID spec requires.
+ *
+ * @author bnasslahsen
+ */
 public final class SpiffeCertificates {
 
 	private static final int URI_SAN = 6;

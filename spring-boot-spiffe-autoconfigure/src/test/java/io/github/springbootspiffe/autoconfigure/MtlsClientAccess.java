@@ -17,7 +17,11 @@ import io.github.springbootspiffe.core.tls.SpiffeIdMatcher;
 import io.github.springbootspiffe.core.tls.SpiffeKeyManager;
 import io.github.springbootspiffe.core.tls.SpiffeTrustManager;
 
-/** A JDK HttpClient that presents a test workload's SVID; a new client per call so every call is a fresh handshake. */
+/**
+ * A JDK HttpClient that presents a test workload's SVID; a new client per call so every call is a fresh handshake.
+ *
+ * @author bnasslahsen
+ */
 public final class MtlsClientAccess {
 
 	private final SpiffeIdentitySource identity;

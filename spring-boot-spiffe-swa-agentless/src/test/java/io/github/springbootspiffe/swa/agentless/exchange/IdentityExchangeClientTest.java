@@ -15,7 +15,11 @@ import io.grpc.Status;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/** The client against a real socket and a real TLS handshake. */
+/**
+ * The client against a real socket and a real TLS handshake.
+ *
+ * @author bnasslahsen
+ */
 class IdentityExchangeClientTest {
 
 	private static final String TRUST_DOMAIN = "askben.test";

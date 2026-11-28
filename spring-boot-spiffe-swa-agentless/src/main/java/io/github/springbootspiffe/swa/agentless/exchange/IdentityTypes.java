@@ -1,6 +1,10 @@
 package io.github.springbootspiffe.swa.agentless.exchange;
 
-/** The identity types the agentless exchange implements — both Google-issued, both strings rather than an enum. */
+/**
+ * The identity types the agentless exchange implements — both Google-issued, both strings rather than an enum.
+ *
+ * @author bnasslahsen
+ */
 public final class IdentityTypes {
 
 	/** A Google-signed OIDC ID token for a service account — from the GCE/GKE metadata server or {@code google-auth}. */

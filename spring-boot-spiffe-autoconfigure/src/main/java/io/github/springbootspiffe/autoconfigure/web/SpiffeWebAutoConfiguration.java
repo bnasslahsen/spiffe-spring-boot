@@ -23,7 +23,11 @@ import org.springframework.web.reactive.config.WebFluxConfigurer;
 import org.springframework.web.reactive.result.method.annotation.ArgumentResolverConfigurer;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
-/** Puts the mTLS caller's SPIFFE ID on every request, enforces spiffe.mtls.server.allowed-ids, and resolves @SpiffePeer. */
+/**
+ * Puts the mTLS caller's SPIFFE ID on every request, enforces spiffe.mtls.server.allowed-ids, and resolves @SpiffePeer.
+ *
+ * @author bnasslahsen
+ */
 @AutoConfiguration(after = SpiffeWorkloadApiAutoConfiguration.class,
 		afterName = "io.github.springbootspiffe.swa.agentless.SwaAgentlessAutoConfiguration")
 @ConditionalOnBean(SpiffeIdentitySource.class)

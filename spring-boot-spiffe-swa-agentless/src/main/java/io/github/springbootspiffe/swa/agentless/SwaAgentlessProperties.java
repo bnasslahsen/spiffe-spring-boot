@@ -4,7 +4,11 @@ import java.time.Duration;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
-/** IDIRA SWA agentless mode, under {@code spiffe.swa.agentless}; setting server-address turns it on. */
+/**
+ * IDIRA SWA agentless mode, under {@code spiffe.swa.agentless}; setting server-address turns it on.
+ *
+ * @author bnasslahsen
+ */
 @ConfigurationProperties("spiffe.swa.agentless")
 public class SwaAgentlessProperties {
 

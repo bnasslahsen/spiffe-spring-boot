@@ -9,7 +9,11 @@ import org.springframework.boot.context.properties.bind.Binder;
 import org.springframework.context.annotation.ConditionContext;
 import org.springframework.core.type.AnnotatedTypeMetadata;
 
-/** Matches when spiffe.jwt.resource-server.audiences has at least one entry, in either list or comma form. */
+/**
+ * Matches when spiffe.jwt.resource-server.audiences has at least one entry, in either list or comma form.
+ *
+ * @author bnasslahsen
+ */
 class OnJwtResourceServerCondition extends SpringBootCondition {
 
 	@Override

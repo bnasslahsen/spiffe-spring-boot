@@ -7,7 +7,11 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
 import org.springframework.context.annotation.Bean;
 import org.springframework.security.web.authentication.preauth.x509.X509PrincipalExtractor;
 
-/** Contributes the SPIFFE X.509 principal extractor when Spring Security is present. */
+/**
+ * Contributes the SPIFFE X.509 principal extractor when Spring Security is present.
+ *
+ * @author bnasslahsen
+ */
 @AutoConfiguration
 @ConditionalOnClass(X509PrincipalExtractor.class)
 @ConditionalOnBooleanProperty(name = "spiffe.enabled", matchIfMissing = true)

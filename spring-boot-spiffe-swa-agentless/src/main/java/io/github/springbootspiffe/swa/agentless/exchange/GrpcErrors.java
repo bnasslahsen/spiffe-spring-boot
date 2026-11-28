@@ -5,7 +5,11 @@ import java.util.Locale;
 import io.grpc.Status;
 import io.grpc.StatusRuntimeException;
 
-/** Maps a gRPC status onto this SDK's exception hierarchy, on the same rules as the Python SDK. */
+/**
+ * Maps a gRPC status onto this SDK's exception hierarchy, on the same rules as the Python SDK.
+ *
+ * @author bnasslahsen
+ */
 final class GrpcErrors {
 
 	private static final String[] EXPIRED_MARKERS = { "expired", "exp claim", "token expired" };

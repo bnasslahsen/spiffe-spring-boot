@@ -20,7 +20,11 @@ import io.spiffe.spiffeid.TrustDomain;
 import io.spiffe.svid.jwtsvid.JwtSvid;
 import io.spiffe.svid.x509svid.X509Svid;
 
-/** Turns Workload API protobuf responses into java-spiffe model objects, validating as it goes. */
+/**
+ * Turns Workload API protobuf responses into java-spiffe model objects, validating as it goes.
+ *
+ * @author bnasslahsen
+ */
 public final class WorkloadApiConversions {
 
 	private WorkloadApiConversions() {

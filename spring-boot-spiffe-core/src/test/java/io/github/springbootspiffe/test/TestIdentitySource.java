@@ -12,7 +12,11 @@ import io.github.springbootspiffe.core.X509Snapshot;
 import io.spiffe.bundle.jwtbundle.JwtBundleSet;
 import io.spiffe.svid.jwtsvid.JwtSvid;
 
-/** An in-memory identity source driven by a TestPki and JwtMinter, with on-demand rotation. */
+/**
+ * An in-memory identity source driven by a TestPki and JwtMinter, with on-demand rotation.
+ *
+ * @author bnasslahsen
+ */
 public final class TestIdentitySource extends AbstractSpiffeIdentitySource {
 
 	private final TestPki pki;

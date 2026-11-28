@@ -7,7 +7,11 @@ import java.util.function.Predicate;
 import io.spiffe.spiffeid.SpiffeId;
 import io.spiffe.spiffeid.TrustDomain;
 
-/** Decides which peer SPIFFE IDs are acceptable: exact IDs, whole trust domains, or path prefixes ending in /*. */
+/**
+ * Decides which peer SPIFFE IDs are acceptable: exact IDs, whole trust domains, or path prefixes ending in /*.
+ *
+ * @author bnasslahsen
+ */
 public final class SpiffeIdMatcher implements Predicate<SpiffeId> {
 
 	private static final SpiffeIdMatcher ANY = new SpiffeIdMatcher(List.of());

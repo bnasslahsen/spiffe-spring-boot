@@ -14,7 +14,11 @@ import io.grpc.netty.shaded.io.netty.channel.nio.NioEventLoopGroup;
 import io.grpc.netty.shaded.io.netty.channel.socket.nio.NioDomainSocketChannel;
 import io.grpc.netty.shaded.io.netty.channel.unix.DomainSocketAddress;
 
-/** Opens a plaintext gRPC channel to the Workload API: epoll on Linux, JDK NIO unix sockets elsewhere, plain TCP when asked. */
+/**
+ * Opens a plaintext gRPC channel to the Workload API: epoll on Linux, JDK NIO unix sockets elsewhere, plain TCP when asked.
+ *
+ * @author bnasslahsen
+ */
 public final class WorkloadApiChannels {
 
 	private WorkloadApiChannels() {

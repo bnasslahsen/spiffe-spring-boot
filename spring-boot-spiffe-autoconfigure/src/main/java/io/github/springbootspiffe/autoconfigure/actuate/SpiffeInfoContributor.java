@@ -9,7 +9,11 @@ import io.github.springbootspiffe.core.X509Snapshot;
 import org.springframework.boot.actuate.info.Info;
 import org.springframework.boot.actuate.info.InfoContributor;
 
-/** Adds the workload's SPIFFE ID and SVID validity under "spiffe" in /actuator/info; never keys or tokens. */
+/**
+ * Adds the workload's SPIFFE ID and SVID validity under "spiffe" in /actuator/info; never keys or tokens.
+ *
+ * @author bnasslahsen
+ */
 public class SpiffeInfoContributor implements InfoContributor {
 
 	private final SpiffeIdentitySource source;

@@ -17,6 +17,11 @@ import org.springframework.security.web.authentication.preauth.x509.X509Principa
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+/**
+ * Tests for the SPIFFE ID extractor, authorization managers and security auto-configuration.
+ *
+ * @author bnasslahsen
+ */
 class SpiffeSecurityTest {
 
 	private final TestPki pki = TestPki.forTrustDomain("example.org");

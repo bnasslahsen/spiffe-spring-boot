@@ -31,7 +31,11 @@ import org.bouncycastle.cert.jcajce.JcaX509CertificateConverter;
 import org.bouncycastle.cert.jcajce.JcaX509v3CertificateBuilder;
 import org.bouncycastle.operator.jcajce.JcaContentSignerBuilder;
 
-/** A throwaway SPIFFE trust domain CA that issues X.509-SVIDs shaped like SPIRE's and swa-agent's. */
+/**
+ * A throwaway SPIFFE trust domain CA that issues X.509-SVIDs shaped like SPIRE's and swa-agent's.
+ *
+ * @author bnasslahsen
+ */
 public final class TestPki {
 
 	private static final AtomicLong SERIALS = new AtomicLong(System.currentTimeMillis());

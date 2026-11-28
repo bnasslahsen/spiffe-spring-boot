@@ -6,7 +6,11 @@ import java.util.Objects;
 
 import io.github.springbootspiffe.swa.agentless.proto.spire.JWTSVID;
 
-/** A JWT-SVID issued by the SWA IdentityExchange service. */
+/**
+ * A JWT-SVID issued by the SWA IdentityExchange service.
+ *
+ * @author bnasslahsen
+ */
 public record JwtSvid(String token, String spiffeId, Instant expiresAt, Instant issuedAt, String hint) {
 
 	public JwtSvid {

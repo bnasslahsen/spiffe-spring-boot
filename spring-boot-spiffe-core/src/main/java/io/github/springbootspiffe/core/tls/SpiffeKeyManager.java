@@ -12,7 +12,11 @@ import javax.net.ssl.X509ExtendedKeyManager;
 
 import io.github.springbootspiffe.core.X509Snapshot;
 
-/** Presents whatever X.509 SVID is current at handshake time, so rotation needs no SSLContext rebuild. */
+/**
+ * Presents whatever X.509 SVID is current at handshake time, so rotation needs no SSLContext rebuild.
+ *
+ * @author bnasslahsen
+ */
 public final class SpiffeKeyManager extends X509ExtendedKeyManager {
 
 	public static final String ALIAS = "spiffe";

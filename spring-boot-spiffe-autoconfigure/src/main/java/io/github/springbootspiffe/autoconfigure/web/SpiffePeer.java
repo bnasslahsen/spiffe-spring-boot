@@ -6,7 +6,11 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
-/** Injects the mTLS caller's SPIFFE ID (an io.spiffe.spiffeid.SpiffeId or String) into a controller method parameter. */
+/**
+ * Injects the mTLS caller's SPIFFE ID (an io.spiffe.spiffeid.SpiffeId or String) into a controller method parameter.
+ *
+ * @author bnasslahsen
+ */
 @Target(ElementType.PARAMETER)
 @Retention(RetentionPolicy.RUNTIME)
 @Documented

@@ -27,6 +27,11 @@ import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+/**
+ * Tests that the SPIFFE trust manager accepts valid SVIDs and rejects foreign, forged, disallowed and expired ones.
+ *
+ * @author bnasslahsen
+ */
 class SpiffeTlsTest {
 
 	private static final String ALICE = "spiffe://example.org/ns/demo/sa/alice";

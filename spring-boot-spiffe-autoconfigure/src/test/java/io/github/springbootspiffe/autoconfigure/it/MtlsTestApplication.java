@@ -11,7 +11,11 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** A minimal app whose identity is a TestIdentitySource; works on both Tomcat and Reactor Netty. */
+/**
+ * A minimal app whose identity is a TestIdentitySource; works on both Tomcat and Reactor Netty.
+ *
+ * @author bnasslahsen
+ */
 @SpringBootConfiguration
 @EnableAutoConfiguration
 public class MtlsTestApplication {

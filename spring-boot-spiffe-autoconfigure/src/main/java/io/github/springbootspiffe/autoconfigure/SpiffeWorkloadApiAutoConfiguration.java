@@ -12,7 +12,11 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Conditional;
 import org.springframework.core.env.Environment;
 
-/** Connects to a SPIRE or swa-agent Workload API when one is reachable; otherwise contributes nothing. */
+/**
+ * Connects to a SPIRE or swa-agent Workload API when one is reachable; otherwise contributes nothing.
+ *
+ * @author bnasslahsen
+ */
 @AutoConfiguration(afterName = "io.github.springbootspiffe.swa.agentless.SwaAgentlessAutoConfiguration")
 @ConditionalOnBooleanProperty(name = "spiffe.enabled", matchIfMissing = true)
 @EnableConfigurationProperties(SpiffeProperties.class)

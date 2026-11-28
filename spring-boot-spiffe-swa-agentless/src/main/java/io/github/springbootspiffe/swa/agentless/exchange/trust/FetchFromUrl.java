@@ -11,7 +11,11 @@ import java.util.Objects;
 
 import io.github.springbootspiffe.swa.agentless.exchange.SwaIdentityException;
 
-/** Fetches the trust domain's CA bundle from an HTTP(S) URL, freshly on every call. */
+/**
+ * Fetches the trust domain's CA bundle from an HTTP(S) URL, freshly on every call.
+ *
+ * @author bnasslahsen
+ */
 public final class FetchFromUrl implements RootCaProvider {
 
 	private final URI uri;

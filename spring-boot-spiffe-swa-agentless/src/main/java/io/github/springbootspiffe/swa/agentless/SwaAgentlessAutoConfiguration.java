@@ -22,7 +22,11 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Bean;
 import org.springframework.util.StringUtils;
 
-/** Agentless IDIRA SWA identity: active once spiffe.swa.agentless.server-address is set, and then preferred over any Workload API socket. */
+/**
+ * Agentless IDIRA SWA identity: active once spiffe.swa.agentless.server-address is set, and then preferred over any Workload API socket.
+ *
+ * @author bnasslahsen
+ */
 @AutoConfiguration(before = SpiffeWorkloadApiAutoConfiguration.class)
 @ConditionalOnBooleanProperty(name = "spiffe.enabled", matchIfMissing = true)
 @ConditionalOnProperty(prefix = "spiffe.swa.agentless", name = "server-address")

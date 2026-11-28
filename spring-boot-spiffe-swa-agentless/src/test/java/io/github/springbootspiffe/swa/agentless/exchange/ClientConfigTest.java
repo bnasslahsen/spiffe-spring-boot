@@ -8,6 +8,11 @@ import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+/**
+ * Tests for the IdentityExchange client configuration and its validation.
+ *
+ * @author bnasslahsen
+ */
 class ClientConfigTest {
 
 	private static final byte[] SOME_BUNDLE = "-----BEGIN CERTIFICATE-----".getBytes();

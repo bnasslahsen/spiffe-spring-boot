@@ -9,7 +9,11 @@ import io.github.springbootspiffe.swa.agentless.proto.identityexchange.FetchJWTS
 import io.github.springbootspiffe.swa.agentless.proto.identityexchange.FetchJWTSVIDResponse;
 import io.github.springbootspiffe.swa.agentless.proto.identityexchange.IdentityExchangeGrpc;
 
-/** A client that has already proved who it is, and holds an X.509 SVID to say so. */
+/**
+ * A client that has already proved who it is, and holds an X.509 SVID to say so.
+ *
+ * @author bnasslahsen
+ */
 public final class AuthenticatedClient implements AutoCloseable {
 
 	private final X509Svid svid;

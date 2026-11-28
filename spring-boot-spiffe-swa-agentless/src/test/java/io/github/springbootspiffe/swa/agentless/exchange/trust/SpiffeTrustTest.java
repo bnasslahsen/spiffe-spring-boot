@@ -30,7 +30,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/** The trust decision, away from a socket: which issuer, and which identity. */
+/**
+ * The trust decision, away from a socket: which issuer, and which identity.
+ *
+ * @author bnasslahsen
+ */
 class SpiffeTrustTest {
 
 	private static final String TRUST_DOMAIN = "askben.test";

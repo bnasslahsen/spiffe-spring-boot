@@ -26,7 +26,11 @@ import io.grpc.stub.ClientResponseObserver;
 import io.grpc.stub.MetadataUtils;
 import io.spiffe.svid.jwtsvid.JwtSvid;
 
-/** Identity source that watches a SPIFFE Workload API (SPIRE agent, swa-agent) and reconnects with backoff when the stream drops. */
+/**
+ * Identity source that watches a SPIFFE Workload API (SPIRE agent, swa-agent) and reconnects with backoff when the stream drops.
+ *
+ * @author bnasslahsen
+ */
 public final class WorkloadApiIdentitySource extends AbstractSpiffeIdentitySource {
 
 	private static final Logger log = Logger.getLogger(WorkloadApiIdentitySource.class.getName());

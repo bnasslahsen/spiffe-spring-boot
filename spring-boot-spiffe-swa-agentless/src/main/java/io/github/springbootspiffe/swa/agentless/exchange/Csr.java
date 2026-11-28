@@ -13,7 +13,11 @@ import org.bouncycastle.operator.jcajce.JcaContentSignerBuilder;
 import org.bouncycastle.pkcs.PKCS10CertificationRequest;
 import org.bouncycastle.pkcs.jcajce.JcaPKCS10CertificationRequestBuilder;
 
-/** An ephemeral key pair and the DER-encoded PKCS#10 request that asks the trust domain to certify it. */
+/**
+ * An ephemeral key pair and the DER-encoded PKCS#10 request that asks the trust domain to certify it.
+ *
+ * @author bnasslahsen
+ */
 record Csr(byte[] der, PrivateKey privateKey) {
 
 	private static final String SUBJECT = "CN=swa-sdk";

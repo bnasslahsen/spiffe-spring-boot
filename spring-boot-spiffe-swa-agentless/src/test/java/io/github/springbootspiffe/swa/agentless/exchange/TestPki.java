@@ -25,7 +25,11 @@ import org.bouncycastle.operator.ContentSigner;
 import org.bouncycastle.operator.jcajce.JcaContentSignerBuilder;
 import org.bouncycastle.pkcs.jcajce.JcaPKCS10CertificationRequest;
 
-/** A throwaway certificate authority, so the TLS behaviour of this SDK can be tested without a live SWA server. */
+/**
+ * A throwaway certificate authority, so the TLS behaviour of this SDK can be tested without a live SWA server.
+ *
+ * @author bnasslahsen
+ */
 public final class TestPki {
 
 	private static final String CA_DN = "CN=swa-test-ca";

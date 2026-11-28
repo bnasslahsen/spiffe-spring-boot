@@ -11,7 +11,11 @@ import org.springframework.boot.context.properties.bind.Bindable;
 import org.springframework.boot.context.properties.bind.Binder;
 import org.springframework.core.env.Environment;
 
-/** Resolves the Workload API address from the Spring Environment, so tests and env vars go through the same path. */
+/**
+ * Resolves the Workload API address from the Spring Environment, so tests and env vars go through the same path.
+ *
+ * @author bnasslahsen
+ */
 final class WorkloadApiAddresses {
 
 	private WorkloadApiAddresses() {

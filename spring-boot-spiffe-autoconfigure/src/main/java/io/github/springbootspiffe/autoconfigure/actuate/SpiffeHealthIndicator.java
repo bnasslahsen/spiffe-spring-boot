@@ -9,7 +9,11 @@ import io.github.springbootspiffe.core.X509Snapshot;
 import org.springframework.boot.health.contributor.AbstractHealthIndicator;
 import org.springframework.boot.health.contributor.Health;
 
-/** UP while the X.509 SVID has more than min-remaining left; DOWN when it is missing, expired, or rotation has stalled. */
+/**
+ * UP while the X.509 SVID has more than min-remaining left; DOWN when it is missing, expired, or rotation has stalled.
+ *
+ * @author bnasslahsen
+ */
 public class SpiffeHealthIndicator extends AbstractHealthIndicator {
 
 	private final SpiffeIdentitySource source;

@@ -32,7 +32,11 @@ import io.github.springbootspiffe.swa.agentless.proto.identityexchange.FetchJWTS
 import io.github.springbootspiffe.swa.agentless.proto.identityexchange.FetchJWTSVIDResponse;
 import io.github.springbootspiffe.swa.agentless.proto.identityexchange.IdentityExchangeGrpc;
 
-/** A stand-in for swa-server: enough of {@code Exchange} and {@code FetchJWTSVID} to exercise the client against a real socket, a real TLS handshake and real generated stubs. */
+/**
+ * A stand-in for swa-server: enough of {@code Exchange} and {@code FetchJWTSVID} to exercise the client against a real socket, a real TLS handshake and real generated stubs.
+ *
+ * @author bnasslahsen
+ */
 public final class FakeExchangeServer implements AutoCloseable {
 
 	public static final String SPIFFE_PATH = "/gcp/service-account/project-id/prod-w00fo5/name/askben-agent";

@@ -10,7 +10,11 @@ import org.springframework.http.client.ClientHttpRequestExecution;
 import org.springframework.http.client.ClientHttpRequestInterceptor;
 import org.springframework.http.client.ClientHttpResponse;
 
-/** Adds "Authorization: Bearer &lt;JWT-SVID&gt;" for RestClient/RestTemplate calls whose audience can be resolved; leaves others untouched. */
+/**
+ * Adds "Authorization: Bearer &lt;JWT-SVID&gt;" for RestClient/RestTemplate calls whose audience can be resolved; leaves others untouched.
+ *
+ * @author bnasslahsen
+ */
 public class SpiffeJwtClientHttpRequestInterceptor implements ClientHttpRequestInterceptor {
 
 	private final SpiffeIdentitySource source;

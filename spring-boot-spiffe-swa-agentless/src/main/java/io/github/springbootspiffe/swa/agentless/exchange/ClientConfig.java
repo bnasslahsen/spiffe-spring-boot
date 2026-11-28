@@ -9,7 +9,11 @@ import io.grpc.ManagedChannelBuilder;
 import io.spiffe.exception.InvalidSpiffeIdException;
 import io.spiffe.spiffeid.TrustDomain;
 
-/** Connection configuration for {@link IdentityExchangeClient}. */
+/**
+ * Connection configuration for {@link IdentityExchangeClient}.
+ *
+ * @author bnasslahsen
+ */
 public final class ClientConfig {
 
 	private final String serverAddress;

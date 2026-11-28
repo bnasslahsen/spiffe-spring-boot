@@ -21,6 +21,11 @@ import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
 
+/**
+ * Tests for {@link SpiffeSslAutoConfiguration}: named bundles, rotation and opt-out.
+ *
+ * @author bnasslahsen
+ */
 class SpiffeSslAutoConfigurationTest {
 
 	private final TestPki pki = TestPki.forTrustDomain("example.org");

@@ -214,7 +214,7 @@ ${out.join('\n')}
   d.arrow([[1235, 653], [1235, 697]], { color: C.blue });
   d.arrow([[560, 240], [20, 240], [20, 840], [40, 840]], { color: C.green, dashed: true });
 
-  const deps = ['java-spiffe-core  (model + validation)', 'grpc-netty-shaded  (epoll / NIO sockets)', 'Spring Boot 4.1 · Java 21'];
+  const deps = ['java-spiffe-core  (model + validation)', 'grpc-netty-shaded  (epoll / NIO sockets)', 'Spring Boot 4.2 · Java 21'];
   deps.forEach((t, i) => d.box(150 + i * 420, 1000, 380, 64, { fill: C.dep, lines: [t], size: 16 }));
   for (const x of [340, 760, 1180]) d.arrow([[x, 953], [x, 996]], { color: '#868e96' });
 

@@ -16,7 +16,11 @@ import org.springframework.boot.health.contributor.HealthIndicator;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-/** Health indicator "spiffe" and the "spiffe" info contributor. */
+/**
+ * Health indicator "spiffe" and the "spiffe" info contributor.
+ *
+ * @author bnasslahsen
+ */
 @AutoConfiguration(after = SpiffeWorkloadApiAutoConfiguration.class,
 		afterName = "io.github.springbootspiffe.swa.agentless.SwaAgentlessAutoConfiguration")
 @ConditionalOnBean(SpiffeIdentitySource.class)

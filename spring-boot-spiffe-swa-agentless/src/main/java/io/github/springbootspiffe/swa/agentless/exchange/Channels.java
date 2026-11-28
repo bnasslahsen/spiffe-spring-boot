@@ -13,7 +13,11 @@ import io.grpc.ManagedChannel;
 import io.grpc.ManagedChannelBuilder;
 import io.grpc.TlsChannelCredentials;
 
-/** The two channels this SDK opens, and the settings that are not optional on either. */
+/**
+ * The two channels this SDK opens, and the settings that are not optional on either.
+ *
+ * @author bnasslahsen
+ */
 final class Channels {
 
 	private Channels() {

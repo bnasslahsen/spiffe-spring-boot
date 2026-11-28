@@ -11,7 +11,11 @@ import javax.net.ssl.TrustManager;
 import javax.net.ssl.TrustManagerFactory;
 import javax.net.ssl.TrustManagerFactorySpi;
 
-/** Wraps the live SPIFFE managers in factories, for APIs (Spring SslManagerBundle, Netty) that only accept factories. */
+/**
+ * Wraps the live SPIFFE managers in factories, for APIs (Spring SslManagerBundle, Netty) that only accept factories.
+ *
+ * @author bnasslahsen
+ */
 public final class SpiffeManagerFactories {
 
 	private static final Provider PROVIDER = new Provider("spiffe", "1.0", "SPIFFE managers") {

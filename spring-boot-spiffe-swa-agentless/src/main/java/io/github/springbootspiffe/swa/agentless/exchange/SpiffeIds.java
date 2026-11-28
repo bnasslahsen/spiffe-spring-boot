@@ -4,7 +4,11 @@ import io.spiffe.exception.InvalidSpiffeIdException;
 import io.spiffe.spiffeid.SpiffeId;
 import io.github.springbootspiffe.swa.agentless.proto.spire.SPIFFEID;
 
-/** The one place a {@code SPIFFEID} message becomes the string a cloud IAM binding names. */
+/**
+ * The one place a {@code SPIFFEID} message becomes the string a cloud IAM binding names.
+ *
+ * @author bnasslahsen
+ */
 final class SpiffeIds {
 
 	private SpiffeIds() {

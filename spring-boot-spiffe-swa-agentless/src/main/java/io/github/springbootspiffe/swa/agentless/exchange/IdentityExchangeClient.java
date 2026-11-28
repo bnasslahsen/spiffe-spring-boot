@@ -17,7 +17,11 @@ import io.github.springbootspiffe.swa.agentless.proto.identityexchange.IdentityE
 import io.github.springbootspiffe.swa.agentless.proto.identityexchange.JWTParams;
 import io.github.springbootspiffe.swa.agentless.proto.identityexchange.X509Params;
 
-/** Client for the SWA IdentityExchange service, exchanging a workload's platform credential for a SPIFFE SVID. */
+/**
+ * Client for the SWA IdentityExchange service, exchanging a workload's platform credential for a SPIFFE SVID.
+ *
+ * @author bnasslahsen
+ */
 public final class IdentityExchangeClient implements AutoCloseable {
 
 	private final ClientConfig config;

@@ -7,6 +7,11 @@ import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
+/**
+ * Tests for {@link SpiffeIdMatcher} patterns.
+ *
+ * @author bnasslahsen
+ */
 class SpiffeIdMatcherTest {
 
 	private static SpiffeId id(String value) {

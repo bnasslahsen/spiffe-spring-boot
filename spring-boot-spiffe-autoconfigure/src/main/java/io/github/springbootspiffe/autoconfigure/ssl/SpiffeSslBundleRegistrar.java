@@ -13,7 +13,11 @@ import io.github.springbootspiffe.core.tls.SpiffeIdMatcher;
 import org.springframework.boot.autoconfigure.ssl.SslBundleRegistrar;
 import org.springframework.boot.ssl.SslBundleRegistry;
 
-/** Registers the SPIFFE bundles and re-registers them on every SVID rotation, which is what makes Tomcat reload its certificate. */
+/**
+ * Registers the SPIFFE bundles and re-registers them on every SVID rotation, which is what makes Tomcat reload its certificate.
+ *
+ * @author bnasslahsen
+ */
 public class SpiffeSslBundleRegistrar implements SslBundleRegistrar, SpiffeIdentityListener {
 
 	private static final Logger log = Logger.getLogger(SpiffeSslBundleRegistrar.class.getName());

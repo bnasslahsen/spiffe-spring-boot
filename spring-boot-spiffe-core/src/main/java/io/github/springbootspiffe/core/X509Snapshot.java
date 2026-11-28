@@ -7,7 +7,11 @@ import java.util.Objects;
 import io.spiffe.bundle.x509bundle.X509BundleSet;
 import io.spiffe.svid.x509svid.X509Svid;
 
-/** One immutable X.509 SVID together with the bundles it should be checked against. */
+/**
+ * One immutable X.509 SVID together with the bundles it should be checked against.
+ *
+ * @author bnasslahsen
+ */
 public record X509Snapshot(X509Svid svid, X509BundleSet bundles, Instant receivedAt) {
 
 	public X509Snapshot {

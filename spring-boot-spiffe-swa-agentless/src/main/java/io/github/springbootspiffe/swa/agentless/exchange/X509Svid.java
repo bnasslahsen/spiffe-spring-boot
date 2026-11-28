@@ -13,7 +13,11 @@ import java.util.Objects;
 
 import com.google.protobuf.ByteString;
 
-/** An X.509 SVID issued by the SWA IdentityExchange service, together with the ephemeral private key that matches it. */
+/**
+ * An X.509 SVID issued by the SWA IdentityExchange service, together with the ephemeral private key that matches it.
+ *
+ * @author bnasslahsen
+ */
 public record X509Svid(String spiffeId, List<X509Certificate> certChain, PrivateKey privateKey, Instant expiresAt) {
 
 	public X509Svid {

@@ -17,7 +17,11 @@ import org.springframework.boot.ssl.SslManagerBundle;
 import org.springframework.boot.ssl.SslOptions;
 import org.springframework.boot.ssl.SslStoreBundle;
 
-/** An SslBundle with live managers (Netty, HTTP clients pick up rotation by themselves) and a store snapshot (Tomcat reloads it on update). */
+/**
+ * An SslBundle with live managers (Netty, HTTP clients pick up rotation by themselves) and a store snapshot (Tomcat reloads it on update).
+ *
+ * @author bnasslahsen
+ */
 public final class SpiffeSslBundle implements SslBundle {
 
 	private static final SecureRandom RANDOM = new SecureRandom();

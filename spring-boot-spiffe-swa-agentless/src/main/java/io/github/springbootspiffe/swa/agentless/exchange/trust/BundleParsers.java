@@ -2,7 +2,11 @@ package io.github.springbootspiffe.swa.agentless.exchange.trust;
 
 import java.nio.charset.StandardCharsets;
 
-/** The two response shapes a CA-bundle endpoint comes in. */
+/**
+ * The two response shapes a CA-bundle endpoint comes in.
+ *
+ * @author bnasslahsen
+ */
 public final class BundleParsers {
 
 	private static final ResponseParser PEM = body -> body;

@@ -16,7 +16,11 @@ import io.spiffe.exception.BundleNotFoundException;
 import io.spiffe.spiffeid.SpiffeId;
 import io.spiffe.svid.x509svid.X509SvidValidator;
 
-/** Verifies a peer X.509-SVID against the live bundles and the allowed SPIFFE IDs; being Extended, JSSE adds no hostname check on top. */
+/**
+ * Verifies a peer X.509-SVID against the live bundles and the allowed SPIFFE IDs; being Extended, JSSE adds no hostname check on top.
+ *
+ * @author bnasslahsen
+ */
 public final class SpiffeTrustManager extends X509ExtendedTrustManager {
 
 	private final Supplier<X509BundleSet> bundles;

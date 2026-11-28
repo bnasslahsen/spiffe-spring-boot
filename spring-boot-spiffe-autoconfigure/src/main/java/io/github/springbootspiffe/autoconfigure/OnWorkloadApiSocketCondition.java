@@ -9,7 +9,11 @@ import org.springframework.boot.autoconfigure.condition.SpringBootCondition;
 import org.springframework.context.annotation.ConditionContext;
 import org.springframework.core.type.AnnotatedTypeMetadata;
 
-/** Matches when a Workload API address is configured, exported in SPIFFE_ENDPOINT_SOCKET, or present at a well-known path. */
+/**
+ * Matches when a Workload API address is configured, exported in SPIFFE_ENDPOINT_SOCKET, or present at a well-known path.
+ *
+ * @author bnasslahsen
+ */
 class OnWorkloadApiSocketCondition extends SpringBootCondition {
 
 	@Override

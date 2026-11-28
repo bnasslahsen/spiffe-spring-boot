@@ -20,6 +20,11 @@ import org.springframework.boot.health.contributor.Status;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+/**
+ * Tests for the "spiffe" health indicator and info contributor.
+ *
+ * @author bnasslahsen
+ */
 class SpiffeActuatorTest {
 
 	private final TestPki pki = TestPki.forTrustDomain("example.org");

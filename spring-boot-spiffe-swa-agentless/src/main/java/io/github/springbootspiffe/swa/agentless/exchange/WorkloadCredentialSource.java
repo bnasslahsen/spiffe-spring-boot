@@ -1,6 +1,10 @@
 package io.github.springbootspiffe.swa.agentless.exchange;
 
-/** Where the workload's own platform-issued credential comes from — the thing swa-server attests before it will issue an SVID. */
+/**
+ * Where the workload's own platform-issued credential comes from — the thing swa-server attests before it will issue an SVID.
+ *
+ * @author bnasslahsen
+ */
 public interface WorkloadCredentialSource {
 
 	/** The attestation type this source produces a credential for, as swa-server names it. */

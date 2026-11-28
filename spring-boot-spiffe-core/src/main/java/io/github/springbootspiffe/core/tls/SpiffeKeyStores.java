@@ -6,7 +6,11 @@ import java.security.cert.X509Certificate;
 import io.github.springbootspiffe.core.SpiffeIdentityException;
 import io.github.springbootspiffe.core.X509Snapshot;
 
-/** In-memory PKCS#12 copies of a snapshot, for servers such as Tomcat that read key stores rather than key managers. */
+/**
+ * In-memory PKCS#12 copies of a snapshot, for servers such as Tomcat that read key stores rather than key managers.
+ *
+ * @author bnasslahsen
+ */
 public final class SpiffeKeyStores {
 
 	private SpiffeKeyStores() {

@@ -23,6 +23,11 @@ import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+/**
+ * Tests for {@link SpiffeWorkloadApiAutoConfiguration}: socket resolution and identity source creation.
+ *
+ * @author bnasslahsen
+ */
 class SpiffeWorkloadApiAutoConfigurationTest {
 
 	private static final String ALICE = "spiffe://example.org/ns/demo/sa/alice";

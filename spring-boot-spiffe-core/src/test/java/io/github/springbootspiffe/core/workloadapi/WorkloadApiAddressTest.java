@@ -10,6 +10,11 @@ import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
+/**
+ * Tests for {@link WorkloadApiAddress} parsing, precedence and socket probing.
+ *
+ * @author bnasslahsen
+ */
 class WorkloadApiAddressTest {
 
 	@Test

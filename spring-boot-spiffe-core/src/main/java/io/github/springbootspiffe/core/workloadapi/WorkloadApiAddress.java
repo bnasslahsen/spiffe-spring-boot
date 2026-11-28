@@ -7,7 +7,11 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.Predicate;
 
-/** Where the Workload API listens: a unix socket path or a tcp host:port, resolved from config, SPIFFE_ENDPOINT_SOCKET, or well-known agent paths. */
+/**
+ * Where the Workload API listens: a unix socket path or a tcp host:port, resolved from config, SPIFFE_ENDPOINT_SOCKET, or well-known agent paths.
+ *
+ * @author bnasslahsen
+ */
 public record WorkloadApiAddress(Kind kind, String target) {
 
 	public static final String ENDPOINT_SOCKET_ENV = "SPIFFE_ENDPOINT_SOCKET";

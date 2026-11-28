@@ -21,7 +21,11 @@ import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/** The metadata server, stood up locally. */
+/**
+ * The metadata server, stood up locally.
+ *
+ * @author bnasslahsen
+ */
 class GcpMetadataCredentialSourceTest {
 
 	private HttpServer server;

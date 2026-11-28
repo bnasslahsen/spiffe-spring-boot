@@ -18,7 +18,7 @@ It works with:
 | **IDIRA Secure Workload Access** (`swa-agent`) | Standard SPIFFE Workload API over a unix socket |
 | **IDIRA SWA, agentless** (no node agent, e.g. shared GKE) | Optional `spring-boot-spiffe-swa-agentless` module: the app exchanges its GCP metadata ID token for SVIDs through swa-server's `IdentityExchange` gRPC |
 
-Requirements: Spring Boot 4.1 and Java 21.
+Requirements: Spring Boot 4.2 and Java 21.
 
 ## How it works
 

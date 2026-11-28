@@ -12,7 +12,11 @@ import io.spiffe.exception.BundleNotFoundException;
 import io.spiffe.exception.JwtSvidException;
 import io.spiffe.svid.jwtsvid.JwtSvid;
 
-/** Validates an inbound JWT-SVID: signature against the live JWT bundles, expiry, audience, then the allowed SPIFFE IDs. */
+/**
+ * Validates an inbound JWT-SVID: signature against the live JWT bundles, expiry, audience, then the allowed SPIFFE IDs.
+ *
+ * @author bnasslahsen
+ */
 public final class SpiffeJwtValidator {
 
 	private final Supplier<JwtBundleSet> bundles;

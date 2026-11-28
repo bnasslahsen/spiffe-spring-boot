@@ -10,7 +10,11 @@ import org.springframework.web.reactive.function.client.ClientResponse;
 import org.springframework.web.reactive.function.client.ExchangeFilterFunction;
 import org.springframework.web.reactive.function.client.ExchangeFunction;
 
-/** WebClient twin of SpiffeJwtClientHttpRequestInterceptor. */
+/**
+ * WebClient twin of SpiffeJwtClientHttpRequestInterceptor.
+ *
+ * @author bnasslahsen
+ */
 public class SpiffeJwtExchangeFilterFunction implements ExchangeFilterFunction {
 
 	private final SpiffeIdentitySource source;

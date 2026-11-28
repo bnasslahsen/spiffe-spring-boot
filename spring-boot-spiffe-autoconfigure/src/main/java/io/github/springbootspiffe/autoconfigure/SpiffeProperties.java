@@ -10,7 +10,11 @@ import io.github.springbootspiffe.core.workloadapi.WorkloadApiAddress;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
-/** Configuration for SPIFFE identity, under the {@code spiffe} prefix. */
+/**
+ * Configuration for SPIFFE identity, under the {@code spiffe} prefix.
+ *
+ * @author bnasslahsen
+ */
 @ConfigurationProperties("spiffe")
 public class SpiffeProperties {
 

@@ -17,7 +17,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.awaitility.Awaitility.await;
 
-/** The same mTLS scenarios run against Tomcat and Reactor Netty. */
+/**
+ * The same mTLS scenarios run against Tomcat and Reactor Netty.
+ *
+ * @author bnasslahsen
+ */
 abstract class AbstractMtlsServerTest {
 
 	static final String BOB = "spiffe://example.org/ns/demo/sa/bob";

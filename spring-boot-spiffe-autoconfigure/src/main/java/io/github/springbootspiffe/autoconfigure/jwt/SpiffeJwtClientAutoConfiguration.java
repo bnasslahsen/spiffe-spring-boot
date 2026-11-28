@@ -18,7 +18,11 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.http.client.ClientHttpRequestInterceptor;
 import org.springframework.web.reactive.function.client.ExchangeFilterFunction;
 
-/** Contributes JWT-SVID bearer interceptors for RestClient/RestTemplate and WebClient, applied globally only when spiffe.jwt.client.auto-apply=true. */
+/**
+ * Contributes JWT-SVID bearer interceptors for RestClient/RestTemplate and WebClient, applied globally only when spiffe.jwt.client.auto-apply=true.
+ *
+ * @author bnasslahsen
+ */
 @AutoConfiguration(after = SpiffeWorkloadApiAutoConfiguration.class,
 		afterName = "io.github.springbootspiffe.swa.agentless.SwaAgentlessAutoConfiguration")
 @ConditionalOnBean(SpiffeIdentitySource.class)

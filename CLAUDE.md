@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-This repo is `spring-boot-spiffe-starter`: SPIFFE workload identity for Spring Boot 4.1 (Java 21), backed
+This repo is `spring-boot-spiffe-starter`: SPIFFE workload identity for Spring Boot 4.2 (Java 21), backed
 by any SPIFFE Workload API (SPIRE agent, IDIRA SWA swa-agent) or, optionally, SWA agentless mode.
 Maven multi-module; `./mvnw verify` from the root runs every test with no live infrastructure.
 The root POM inherits `spring-boot-starter-parent` (as springdoc-openapi does): gRPC and protobuf
@@ -13,4 +13,5 @@ The demo app and the end-to-end scripts live in the separate `spring-boot-spiffe
 
 Every source file keeps comments to one line at most — no multi-line `/* */` blocks, no
 multi-paragraph Javadoc. A Javadoc keeps only its one-line summary; drop `@param`/`@return`/extra
-prose. Default to no comment at all; add a single line only when the WHY is non-obvious.
+prose. The one exception: every top-level type's Javadoc ends with a blank ` *` line and
+`@author bnasslahsen`. Default to no comment at all; add a single line only when the WHY is non-obvious.

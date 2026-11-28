@@ -17,7 +17,11 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtException;
 
-/** A JwtDecoder that accepts only JWT-SVIDs signed by a trust domain in the live SPIFFE JWT bundles. */
+/**
+ * A JwtDecoder that accepts only JWT-SVIDs signed by a trust domain in the live SPIFFE JWT bundles.
+ *
+ * @author bnasslahsen
+ */
 public class SpiffeJwtDecoder implements JwtDecoder {
 
 	private final SpiffeJwtValidator validator;

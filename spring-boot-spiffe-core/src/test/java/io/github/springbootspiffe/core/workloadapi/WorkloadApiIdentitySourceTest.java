@@ -19,6 +19,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.awaitility.Awaitility.await;
 
+/**
+ * Tests for {@link WorkloadApiIdentitySource}: first SVID, timeout, rotation and federated bundles.
+ *
+ * @author bnasslahsen
+ */
 class WorkloadApiIdentitySourceTest {
 
 	private static final String ALICE = "spiffe://example.org/ns/demo/sa/alice";

@@ -23,7 +23,11 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.ReactiveJwtDecoder;
 
-/** Validates bearer JWT-SVIDs for Spring Security's resource server once spiffe.jwt.resource-server.audiences is set. */
+/**
+ * Validates bearer JWT-SVIDs for Spring Security's resource server once spiffe.jwt.resource-server.audiences is set.
+ *
+ * @author bnasslahsen
+ */
 @AutoConfiguration(after = SpiffeWorkloadApiAutoConfiguration.class,
 		afterName = "io.github.springbootspiffe.swa.agentless.SwaAgentlessAutoConfiguration",
 		beforeName = { "org.springframework.boot.security.oauth2.server.resource.autoconfigure.OAuth2ResourceServerAutoConfiguration",

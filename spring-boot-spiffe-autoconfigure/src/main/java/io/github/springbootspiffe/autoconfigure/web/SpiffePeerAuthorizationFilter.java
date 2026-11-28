@@ -14,7 +14,11 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.util.AntPathMatcher;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-/** Records the mTLS caller's SPIFFE ID on the request and, when an allow-list is set, refuses everyone else with 403. */
+/**
+ * Records the mTLS caller's SPIFFE ID on the request and, when an allow-list is set, refuses everyone else with 403.
+ *
+ * @author bnasslahsen
+ */
 public class SpiffePeerAuthorizationFilter extends OncePerRequestFilter {
 
 	private static final String CERTIFICATE_ATTRIBUTE = "jakarta.servlet.request.X509Certificate";

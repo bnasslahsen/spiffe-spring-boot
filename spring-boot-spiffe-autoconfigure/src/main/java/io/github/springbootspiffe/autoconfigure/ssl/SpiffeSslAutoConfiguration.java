@@ -16,7 +16,11 @@ import org.springframework.boot.autoconfigure.ssl.SslAutoConfiguration;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 
-/** Exposes the SVID as the "spiffe" SSL bundle, so server.ssl.bundle=spiffe or spring.http.clients.ssl.bundle=spiffe is all an app needs. */
+/**
+ * Exposes the SVID as the "spiffe" SSL bundle, so server.ssl.bundle=spiffe or spring.http.clients.ssl.bundle=spiffe is all an app needs.
+ *
+ * @author bnasslahsen
+ */
 @AutoConfiguration(before = SslAutoConfiguration.class, after = SpiffeWorkloadApiAutoConfiguration.class,
 		afterName = "io.github.springbootspiffe.swa.agentless.SwaAgentlessAutoConfiguration")
 @ConditionalOnBean(SpiffeIdentitySource.class)

@@ -7,7 +7,11 @@ import java.util.Objects;
 
 import io.github.springbootspiffe.swa.agentless.exchange.SwaIdentityException;
 
-/** A CA bundle that is already on disk, or already in memory. Read once and cached. */
+/**
+ * A CA bundle that is already on disk, or already in memory. Read once and cached.
+ *
+ * @author bnasslahsen
+ */
 public final class StaticBundle implements RootCaProvider {
 
 	private final Path path;

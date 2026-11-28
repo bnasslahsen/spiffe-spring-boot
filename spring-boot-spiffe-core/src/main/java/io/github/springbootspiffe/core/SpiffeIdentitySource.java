@@ -8,7 +8,11 @@ import io.spiffe.spiffeid.SpiffeId;
 import io.spiffe.svid.jwtsvid.JwtSvid;
 import io.spiffe.svid.x509svid.X509Svid;
 
-/** The workload's live SPIFFE identity, whether it comes from a node agent (SPIRE, swa-agent) or an agentless exchange. */
+/**
+ * The workload's live SPIFFE identity, whether it comes from a node agent (SPIRE, swa-agent) or an agentless exchange.
+ *
+ * @author bnasslahsen
+ */
 public interface SpiffeIdentitySource extends AutoCloseable {
 
 	/** The current snapshot; never null once the source has been constructed. */
