@@ -5,7 +5,7 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>io.github.spring-boot-spiffe</groupId>
+        <groupId>org.spring-boot-spiffe</groupId>
         <artifactId>spring-boot-spiffe-parent</artifactId>
         <version>0.1.0-SNAPSHOT</version>
     </parent>
@@ -15,7 +15,7 @@
     <description>Spring-free SPIFFE identity source: Workload API client, rotating TLS managers and JWT-SVID cache.</description>
 
     <properties>
-        <automatic-module-name>io.github.springbootspiffe.core</automatic-module-name>
+        <automatic-module-name>org.springboot.spiffe.core</automatic-module-name>
     </properties>
 
     <dependencies>

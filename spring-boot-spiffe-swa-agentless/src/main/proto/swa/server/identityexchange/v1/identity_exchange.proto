@@ -7,7 +7,7 @@ import "spire/api/types/jwtsvid.proto";
 import "spire/api/types/x509svid.proto";
 
 option go_package = "github.cyberng.com/Conjur/swa-customer-components/apps/proto/swa/server/identityexchange/v1;identityexchangev1";
-option java_package = "io.github.springbootspiffe.swa.agentless.proto.identityexchange";
+option java_package = "org.springboot.spiffe.swa.agentless.proto.identityexchange";
 option java_multiple_files = true;
 option java_outer_classname = "IdentityExchangeProto";
 

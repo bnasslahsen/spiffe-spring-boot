@@ -38,7 +38,7 @@ Your code never touches certificates or tokens: it sets `server.ssl.bundle=spiff
 
 ```xml
 <dependency>
-    <groupId>io.github.spring-boot-spiffe</groupId>
+    <groupId>org.spring-boot-spiffe</groupId>
     <artifactId>spring-boot-spiffe-starter</artifactId>
     <version>0.1.0-SNAPSHOT</version>
 </dependency>
@@ -137,7 +137,7 @@ Use this mode where no node agent can run (a shared GKE cluster). Add the module
 
 ```xml
 <dependency>
-    <groupId>io.github.spring-boot-spiffe</groupId>
+    <groupId>org.spring-boot-spiffe</groupId>
     <artifactId>spring-boot-spiffe-swa-agentless</artifactId>
     <version>0.1.0-SNAPSHOT</version>
 </dependency>
@@ -194,7 +194,7 @@ To pull several modules without repeating the version, import the BOM:
 <dependencyManagement>
     <dependencies>
         <dependency>
-            <groupId>io.github.spring-boot-spiffe</groupId>
+            <groupId>org.spring-boot-spiffe</groupId>
             <artifactId>spring-boot-spiffe-bom</artifactId>
             <version>0.1.0-SNAPSHOT</version>
             <type>pom</type>

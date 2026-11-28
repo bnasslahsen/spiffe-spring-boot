@@ -5,7 +5,7 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>io.github.spring-boot-spiffe</groupId>
+        <groupId>org.spring-boot-spiffe</groupId>
         <artifactId>spring-boot-spiffe-parent</artifactId>
         <version>0.1.0-SNAPSHOT</version>
     </parent>
@@ -16,12 +16,12 @@
     <description>Optional identity source for IDIRA Secure Workload Access with no node agent: exchanges the platform credential (GCP metadata ID token) for SVIDs over IdentityExchange.</description>
 
     <properties>
-        <automatic-module-name>io.github.springbootspiffe.swa.agentless</automatic-module-name>
+        <automatic-module-name>org.springboot.spiffe.swa.agentless</automatic-module-name>
     </properties>
 
     <dependencies>
         <dependency>
-            <groupId>io.github.spring-boot-spiffe</groupId>
+            <groupId>org.spring-boot-spiffe</groupId>
             <artifactId>spring-boot-spiffe-autoconfigure</artifactId>
         </dependency>
         <dependency>
@@ -45,7 +45,7 @@
         </dependency>
 
         <dependency>
-            <groupId>io.github.spring-boot-spiffe</groupId>
+            <groupId>org.spring-boot-spiffe</groupId>
             <artifactId>spring-boot-spiffe-core</artifactId>
             <type>test-jar</type>
             <scope>test</scope>

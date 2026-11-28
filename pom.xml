@@ -11,7 +11,7 @@
         <relativePath/>
     </parent>
 
-    <groupId>io.github.spring-boot-spiffe</groupId>
+    <groupId>org.spring-boot-spiffe</groupId>
     <artifactId>spring-boot-spiffe-parent</artifactId>
     <version>0.1.0-SNAPSHOT</version>
     <packaging>pom</packaging>
@@ -73,17 +73,17 @@
     <dependencyManagement>
         <dependencies>
             <dependency>
-                <groupId>io.github.spring-boot-spiffe</groupId>
+                <groupId>org.spring-boot-spiffe</groupId>
                 <artifactId>spring-boot-spiffe-core</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>io.github.spring-boot-spiffe</groupId>
+                <groupId>org.spring-boot-spiffe</groupId>
                 <artifactId>spring-boot-spiffe-autoconfigure</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>io.github.spring-boot-spiffe</groupId>
+                <groupId>org.spring-boot-spiffe</groupId>
                 <artifactId>spring-boot-spiffe-core</artifactId>
                 <version>${project.version}</version>
                 <type>test-jar</type>
@@ -211,7 +211,7 @@
                         </executions>
                         <configuration>
                             <doclint>none</doclint>
-                            <excludePackageNames>spire.*:swa.server.*</excludePackageNames>
+                            <excludePackageNames>org.springboot.spiffe.core.workloadapi.grpc:org.springboot.spiffe.swa.agentless.proto.*</excludePackageNames>
                         </configuration>
                     </plugin>
                     <plugin>

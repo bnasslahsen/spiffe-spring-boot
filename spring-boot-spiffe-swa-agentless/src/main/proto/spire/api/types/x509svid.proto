@@ -6,7 +6,7 @@ package spire.api.types;
 import "spire/api/types/spiffeid.proto";
 
 option go_package = "github.com/spiffe/spire-api-sdk/proto/spire/api/types";
-option java_package = "io.github.springbootspiffe.swa.agentless.proto.spire";
+option java_package = "org.springboot.spiffe.swa.agentless.proto.spire";
 option java_multiple_files = true;
 option java_outer_classname = "X509SvidProto";
 
