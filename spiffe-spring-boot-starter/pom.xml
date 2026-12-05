@@ -34,6 +34,13 @@
         <!-- Merges the coverage of core and autoconfigure, so core also gets credit for autoconfigure's tests. -->
         <profile>
             <id>coverage</id>
+            <!-- report-aggregate only reads direct, non-test dependencies; core otherwise arrives through autoconfigure. Coverage builds only. -->
+            <dependencies>
+                <dependency>
+                    <groupId>io.github.bnasslahsen</groupId>
+                    <artifactId>spiffe-spring-boot-core</artifactId>
+                </dependency>
+            </dependencies>
             <build>
                 <plugins>
                     <plugin>
