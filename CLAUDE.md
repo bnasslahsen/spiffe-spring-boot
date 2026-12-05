@@ -4,6 +4,8 @@ This repo is `spiffe-spring-boot` (github.com/bnasslahsen/spiffe-spring-boot): S
 by any SPIFFE Workload API implementation (such as a SPIRE agent). The project stays vendor-neutral: no
 vendor-specific modules or protocols.
 Maven multi-module; `./mvnw verify` from the root runs every test with no live infrastructure.
+`-Pcoverage` adds JaCoCo (aggregated in the starter); CI then runs `sonar:sonar` against SonarCloud
+(project `bnasslahsen_spiffe-spring-boot`) when the `SONAR_TOKEN` secret is set.
 The root POM inherits `spring-boot-starter-parent` (as springdoc-openapi does): gRPC and protobuf
 (and protoc) follow Boot's managed `grpc-java.version`/`protobuf-java.version` so tests run against what
 a Boot app resolves; if a version must ever differ, override Boot's property, never import a competing BOM. `spiffe-spring-boot-bom` is published flattened and parent-less; the `gpg`

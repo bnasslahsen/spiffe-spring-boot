@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added
+- SonarCloud analysis in CI, with JaCoCo coverage aggregated across modules (`./mvnw verify -Pcoverage`).
+
 ### Removed
 - The `spiffe-spring-boot-swa-agentless` module (IDIRA SWA agentless mode), to keep the project vendor-neutral.
   Identity now always comes from a SPIFFE Workload API, or from a `SpiffeIdentitySource` bean the application defines.

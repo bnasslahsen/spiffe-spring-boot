@@ -1,4 +1,4 @@
-# Builds and tests every module on Linux (epoll unix sockets) for each push and pull request.
+# Builds and tests every module on Linux (epoll unix sockets) for each push and pull request, then analyses it on SonarCloud.
 name: CI
 on:
   push:
@@ -17,15 +17,31 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    env:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # full history for SonarCloud blame and new-code detection
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
           cache: maven
       - name: Build and test
-        run: ./mvnw $MAVEN_ARGS verify
+        run: ./mvnw $MAVEN_ARGS verify -Pcoverage
+      - name: Cache SonarCloud packages
+        if: env.SONAR_TOKEN != ''
+        uses: actions/cache@v4
+        with:
+          path: ~/.sonar/cache
+          key: ${{ runner.os }}-sonar
+      # Skipped where the secret is unavailable, such as pull requests from forks.
+      - name: SonarCloud analysis
+        if: env.SONAR_TOKEN != ''
+        run: ./mvnw $MAVEN_ARGS sonar:sonar
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Upload test reports
         if: failure()
         uses: actions/upload-artifact@v4

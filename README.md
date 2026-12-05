@@ -1,6 +1,8 @@
 # Spring Boot SPIFFE Starter
 
 [![CI](https://github.com/bnasslahsen/spiffe-spring-boot/actions/workflows/ci.yml/badge.svg)](https://github.com/bnasslahsen/spiffe-spring-boot/actions/workflows/ci.yml)
+[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=bnasslahsen_spiffe-spring-boot&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=bnasslahsen_spiffe-spring-boot)
+[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=bnasslahsen_spiffe-spring-boot&metric=coverage)](https://sonarcloud.io/summary/new_code?id=bnasslahsen_spiffe-spring-boot)
 
 **Documentation: [bnasslahsen.github.io/spiffe-spring-boot](https://bnasslahsen.github.io/spiffe-spring-boot/)**: [getting started](https://bnasslahsen.github.io/spiffe-spring-boot/getting-started.html), [features](https://bnasslahsen.github.io/spiffe-spring-boot/features.html), [properties](https://bnasslahsen.github.io/spiffe-spring-boot/properties.html), [FAQ](https://bnasslahsen.github.io/spiffe-spring-boot/faq.html).
 
@@ -159,7 +161,10 @@ transport artifacts.
 
 ```sh
 ./mvnw verify
+./mvnw verify -Pcoverage   # also writes the aggregate JaCoCo report to spiffe-spring-boot-starter/target/site/jacoco-aggregate
 ```
+
+CI analyses every push to `main` and every pull request on [SonarCloud](https://sonarcloud.io/summary/new_code?id=bnasslahsen_spiffe-spring-boot).
 
 No test needs live infrastructure:
 - A fake Workload API serves real unix sockets and in-process channels, enforces the `workload.spiffe.io` header, and pushes rotations.
