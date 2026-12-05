@@ -9,6 +9,7 @@ import org.springframework.boot.ssl.SslBundleRegistry;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -31,7 +32,7 @@ public class SpiffeSslBundleRegistrar implements SslBundleRegistrar, SpiffeIdent
 
     private final Map<String, SpiffeIdMatcher> bundles;
 
-    private volatile SslBundleRegistry registry;
+    private final AtomicReference<SslBundleRegistry> registry = new AtomicReference<>();
 
     /**
      * Creates a registrar for the given bundles.
@@ -57,13 +58,13 @@ public class SpiffeSslBundleRegistrar implements SslBundleRegistrar, SpiffeIdent
     public void registerBundles(SslBundleRegistry registry) {
         X509Snapshot snapshot = this.source.snapshot();
         this.bundles.forEach((name, matcher) -> registry.registerBundle(name, new SpiffeSslBundle(this.source, matcher, snapshot)));
-        this.registry = registry;
+        this.registry.set(registry);
         this.source.addListener(this);
     }
 
     @Override
     public void onX509Update(X509Snapshot snapshot) {
-        SslBundleRegistry current = this.registry;
+        SslBundleRegistry current = this.registry.get();
         if (current == null) {
             return;
         }

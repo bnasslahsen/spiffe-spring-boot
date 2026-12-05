@@ -11,6 +11,7 @@ import org.springframework.security.authentication.TestingAuthenticationToken;
 import org.springframework.security.authorization.AuthorizationManager;
 import org.springframework.security.web.authentication.preauth.x509.X509PrincipalExtractor;
 
+import java.security.cert.X509Certificate;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -31,7 +32,8 @@ class SpiffeSecurityTest {
         SpiffeIdX509PrincipalExtractor extractor = new SpiffeIdX509PrincipalExtractor();
         assertThat(extractor.extractPrincipal(this.pki.issue("spiffe://example.org/a").leaf()))
                 .isEqualTo("spiffe://example.org/a");
-        assertThatThrownBy(() -> extractor.extractPrincipal(this.pki.issueWithoutUriSan().leaf()))
+        X509Certificate notAnSvid = this.pki.issueWithoutUriSan().leaf();
+        assertThatThrownBy(() -> extractor.extractPrincipal(notAnSvid))
                 .isInstanceOf(BadCredentialsException.class);
     }
 

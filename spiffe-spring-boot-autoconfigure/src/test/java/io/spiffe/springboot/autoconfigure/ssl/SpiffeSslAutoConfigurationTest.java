@@ -9,6 +9,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.autoconfigure.ssl.SslAutoConfiguration;
+import org.springframework.boot.ssl.NoSuchSslBundleException;
 import org.springframework.boot.ssl.SslBundle;
 import org.springframework.boot.ssl.SslBundles;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
@@ -18,6 +19,7 @@ import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.awaitility.Awaitility.await;
 
 /**
@@ -75,6 +77,7 @@ class SpiffeSslAutoConfigurationTest {
     @DisplayName("spiffe.ssl.enabled=false leaves the bundle registry alone")
     void disabled() {
         this.runner.withPropertyValues("spiffe.ssl.enabled=false")
-                .run(context -> assertThat(context.getBean(SslBundles.class).getBundleNames()).doesNotContain("spiffe"));
+                .run(context -> assertThatThrownBy(() -> context.getBean(SslBundles.class).getBundle("spiffe"))
+                        .isInstanceOf(NoSuchSslBundleException.class));
     }
 }

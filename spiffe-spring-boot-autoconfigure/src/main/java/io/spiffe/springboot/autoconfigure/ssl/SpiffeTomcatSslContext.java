@@ -33,13 +33,14 @@ final class SpiffeTomcatSslContext implements org.apache.tomcat.util.net.SSLCont
         this.trustManager = first(bundle.getManagers().getTrustManagers(), X509TrustManager.class);
     }
 
-    /** Already initialised with the SPIFFE managers; managers Tomcat would pass are ignored on purpose. */
     @Override
     public void init(KeyManager[] keyManagers, TrustManager[] trustManagers, SecureRandom random) {
+        // Already initialised with the SPIFFE managers; managers Tomcat would pass are ignored on purpose.
     }
 
     @Override
     public void destroy() {
+        // The bundle owns the context and its managers, which outlive Tomcat reloads.
     }
 
     @Override

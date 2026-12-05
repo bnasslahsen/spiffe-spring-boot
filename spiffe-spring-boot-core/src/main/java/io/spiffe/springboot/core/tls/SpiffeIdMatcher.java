@@ -26,6 +26,8 @@ import java.util.function.Predicate;
  */
 public final class SpiffeIdMatcher implements Predicate<SpiffeId> {
 
+    private static final String SCHEME = "spiffe://";
+
     private static final SpiffeIdMatcher ANY = new SpiffeIdMatcher(List.of());
 
     private final List<String> patterns;
@@ -127,11 +129,11 @@ public final class SpiffeIdMatcher implements Predicate<SpiffeId> {
     }
 
     private static boolean isTrustDomainOnly(String pattern) {
-        return pattern.startsWith("spiffe://") && pattern.indexOf('/', "spiffe://".length()) < 0;
+        return pattern.startsWith(SCHEME) && pattern.indexOf('/', SCHEME.length()) < 0;
     }
 
     private static void validate(String pattern) {
-        if (pattern == null || !pattern.startsWith("spiffe://")) {
+        if (pattern == null || !pattern.startsWith(SCHEME)) {
             throw new IllegalArgumentException("SPIFFE ID pattern must start with spiffe:// — got \"" + pattern + "\"");
         }
         if (isTrustDomainOnly(pattern)) {

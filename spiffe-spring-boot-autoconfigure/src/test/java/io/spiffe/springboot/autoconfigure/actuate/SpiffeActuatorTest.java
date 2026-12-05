@@ -62,6 +62,7 @@ class SpiffeActuatorTest {
 
             @Override
             public void close() {
+                // Nothing to release in this stub.
             }
         };
         Health health = new SpiffeHealthIndicator(source, Duration.ofMinutes(5)).health();

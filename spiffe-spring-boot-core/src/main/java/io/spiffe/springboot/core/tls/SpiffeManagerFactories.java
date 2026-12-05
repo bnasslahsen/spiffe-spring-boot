@@ -20,7 +20,9 @@ import java.security.Provider;
  */
 public final class SpiffeManagerFactories {
 
-    private static final Provider PROVIDER = new Provider("spiffe", "1.0", "SPIFFE managers") {
+    private static final String ALGORITHM = "spiffe";
+
+    private static final Provider PROVIDER = new Provider(ALGORITHM, "1.0", "SPIFFE managers") {
     };
 
     private SpiffeManagerFactories() {
@@ -52,17 +54,19 @@ public final class SpiffeManagerFactories {
             super(new KeyManagerFactorySpi() {
                 @Override
                 protected void engineInit(KeyStore ks, char[] password) {
+                    // The live SPIFFE key manager needs no key store.
                 }
 
                 @Override
                 protected void engineInit(ManagerFactoryParameters spec) {
+                    // Parameters are ignored: the factory always returns the wrapped live manager.
                 }
 
                 @Override
                 protected KeyManager[] engineGetKeyManagers() {
                     return new KeyManager[] { keyManager };
                 }
-            }, PROVIDER, "spiffe");
+            }, PROVIDER, ALGORITHM);
         }
     }
 
@@ -72,17 +76,19 @@ public final class SpiffeManagerFactories {
             super(new TrustManagerFactorySpi() {
                 @Override
                 protected void engineInit(KeyStore ks) {
+                    // The live SPIFFE trust manager needs no trust store.
                 }
 
                 @Override
                 protected void engineInit(ManagerFactoryParameters spec) {
+                    // Parameters are ignored: the factory always returns the wrapped live manager.
                 }
 
                 @Override
                 protected TrustManager[] engineGetTrustManagers() {
                     return new TrustManager[] { trustManager };
                 }
-            }, PROVIDER, "spiffe");
+            }, PROVIDER, ALGORITHM);
         }
     }
 }

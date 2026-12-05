@@ -35,7 +35,7 @@ final class SpiffeTomcatSslCustomizer implements WebServerFactoryCustomizer<Tomc
             return;
         }
         apply(protocol, protocol.getDefaultSSLHostConfigName(), ssl.getBundle());
-        ssl.getServerNameBundles().forEach((named) -> apply(protocol, named.serverName(), named.bundle()));
+        ssl.getServerNameBundles().forEach(named -> apply(protocol, named.serverName(), named.bundle()));
     }
 
     private void apply(AbstractHttp11Protocol<?> protocol, String hostName, String bundleName) {

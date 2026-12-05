@@ -218,7 +218,7 @@ public final class WorkloadApiIdentitySource extends AbstractSpiffeIdentitySourc
                 try {
                     onUpdate.accept(value);
                 } catch (RuntimeException ex) {
-                    log.log(Level.WARNING, "ignoring an unusable " + what + " update from the Workload API", ex);
+                    log.log(Level.WARNING, ex, () -> "ignoring an unusable " + what + " update from the Workload API");
                 }
             }
 
@@ -235,7 +235,7 @@ public final class WorkloadApiIdentitySource extends AbstractSpiffeIdentitySourc
                 Duration next = this.receivedAny ? Duration.ofMillis(500) : backoff;
                 boolean routine = status.getCode() == Status.Code.UNAVAILABLE || status.getCode() == Status.Code.CANCELLED;
                 log.log(routine ? Level.INFO : Level.WARNING,
-                        "Workload API " + what + " stream ended (" + status + "), retrying in " + next);
+                        () -> "Workload API " + what + " stream ended (" + status + "), retrying in " + next);
                 schedule(() -> restart.accept(nextBackoff(next)), next);
             }
 

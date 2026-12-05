@@ -66,7 +66,8 @@ class WorkloadApiIdentitySourceTest {
     @DisplayName("fails startup with a clear message when the agent never answers")
     void initTimeout() {
         this.server = FakeWorkloadApiServer.inProcess();
-        assertThatThrownBy(() -> connectInProcess(Duration.ofMillis(300)))
+        Duration timeout = Duration.ofMillis(300);
+        assertThatThrownBy(() -> connectInProcess(timeout))
                 .isInstanceOf(SpiffeIdentityException.class)
                 .hasMessageContaining("no X.509 SVID");
     }

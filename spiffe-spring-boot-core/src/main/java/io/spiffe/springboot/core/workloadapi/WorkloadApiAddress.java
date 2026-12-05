@@ -21,6 +21,10 @@ import java.util.function.Predicate;
  */
 public record WorkloadApiAddress(Kind kind, String target) {
 
+    private static final String UNIX_SCHEME = "unix://";
+
+    private static final String TCP_SCHEME = "tcp://";
+
     /** Environment variable that holds the Workload API address, as defined by the SPIFFE Workload Endpoint spec. */
     public static final String ENDPOINT_SOCKET_ENV = "SPIFFE_ENDPOINT_SOCKET";
 
@@ -57,8 +61,8 @@ public record WorkloadApiAddress(Kind kind, String target) {
             throw new IllegalArgumentException("Workload API address is empty");
         }
         String v = value.trim();
-        if (v.startsWith("unix://")) {
-            return unix(v.substring("unix://".length()));
+        if (v.startsWith(UNIX_SCHEME)) {
+            return unix(v.substring(UNIX_SCHEME.length()));
         }
         if (v.startsWith("unix:")) {
             return unix(v.substring("unix:".length()));
@@ -66,8 +70,8 @@ public record WorkloadApiAddress(Kind kind, String target) {
         if (v.startsWith("/")) {
             return unix(v);
         }
-        if (v.startsWith("tcp://")) {
-            String hostPort = v.substring("tcp://".length());
+        if (v.startsWith(TCP_SCHEME)) {
+            String hostPort = v.substring(TCP_SCHEME.length());
             if (!hostPort.matches("[^/:]+:\\d+")) {
                 throw new IllegalArgumentException("tcp Workload API address must be tcp://host:port — got " + value);
             }
@@ -138,6 +142,6 @@ public record WorkloadApiAddress(Kind kind, String target) {
 
     @Override
     public String toString() {
-        return (isUnix() ? "unix://" : "tcp://") + this.target;
+        return (isUnix() ? UNIX_SCHEME : TCP_SCHEME) + this.target;
     }
 }

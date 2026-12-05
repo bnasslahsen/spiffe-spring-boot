@@ -72,6 +72,7 @@ public class SpiffeJwtClientAutoConfiguration {
             }
 
             @Bean
+            @SuppressWarnings({ "removal", "java:S5738" }) // kept while Boot still ships RestTemplate support
             RestTemplateCustomizer spiffeJwtRestTemplateCustomizer(SpiffeJwtClientHttpRequestInterceptor interceptor) {
                 return template -> template.getInterceptors().add(interceptor);
             }

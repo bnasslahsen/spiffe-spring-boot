@@ -74,6 +74,12 @@
         <sonar.organization>bnasslahsen</sonar.organization>
         <sonar.projectKey>bnasslahsen_spiffe-spring-boot</sonar.projectKey>
         <sonar.exclusions>**/generated-sources/**</sonar.exclusions>
+        <!-- Rules that do not fit: auto-configurations must stay instantiable by Spring (S1118); the decoder only converts the Dates java-spiffe returns into Instants (S2143). -->
+        <sonar.issue.ignore.multicriteria>autoconfig,date</sonar.issue.ignore.multicriteria>
+        <sonar.issue.ignore.multicriteria.autoconfig.ruleKey>java:S1118</sonar.issue.ignore.multicriteria.autoconfig.ruleKey>
+        <sonar.issue.ignore.multicriteria.autoconfig.resourceKey>**/*AutoConfiguration.java</sonar.issue.ignore.multicriteria.autoconfig.resourceKey>
+        <sonar.issue.ignore.multicriteria.date.ruleKey>java:S2143</sonar.issue.ignore.multicriteria.date.ruleKey>
+        <sonar.issue.ignore.multicriteria.date.resourceKey>**/SpiffeJwtDecoder.java</sonar.issue.ignore.multicriteria.date.resourceKey>
         <sonar.coverage.jacoco.xmlReportPaths>${maven.multiModuleProjectDirectory}/spiffe-spring-boot-starter/target/site/jacoco-aggregate/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
     </properties>
 
