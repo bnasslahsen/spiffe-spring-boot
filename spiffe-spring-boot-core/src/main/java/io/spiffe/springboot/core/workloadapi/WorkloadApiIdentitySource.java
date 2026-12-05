@@ -255,7 +255,7 @@ public final class WorkloadApiIdentitySource extends AbstractSpiffeIdentitySourc
         if (!this.closed) {
             try {
                 this.scheduler.schedule(task, delay.toMillis(), TimeUnit.MILLISECONDS);
-            } catch (java.util.concurrent.RejectedExecutionException ignored) {
+            } catch (java.util.concurrent.RejectedExecutionException _) {
                 // Closed concurrently.
             }
         }

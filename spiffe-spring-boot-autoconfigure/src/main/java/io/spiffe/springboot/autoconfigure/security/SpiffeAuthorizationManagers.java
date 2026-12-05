@@ -73,7 +73,7 @@ public final class SpiffeAuthorizationManagers {
         }
         try {
             return matcher.matches(SpiffeId.parse(authentication.getName()));
-        } catch (RuntimeException ex) {
+        } catch (RuntimeException _) {
             return false;
         }
     }
