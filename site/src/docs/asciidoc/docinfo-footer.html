@@ -3,8 +3,14 @@
   <p><a href="https://github.com/bnasslahsen/spiffe-spring-boot">GitHub</a> · <a href="https://github.com/bnasslahsen/spiffe-spring-boot/issues">Issues</a> · <a href="https://github.com/bnasslahsen/spiffe-spring-boot-sample">Sample</a></p>
 </footer>
 <script>
-  // Moves the site menu into the left sidebar, opens the current page and makes its links local so section tracking works.
+  // Puts the brand and GitHub link in the top bar around the theme switch, moves the site menu into the left sidebar, opens the current page and makes its links local so section tracking works.
   (function () {
+    var head = document.getElementById('site-banner'), banner = document.getElementById('banner');
+    if (head && banner) {
+      banner.prepend(head.querySelector('.brand'));
+      banner.append(head.querySelector('.gh'));
+      head.remove();
+    }
     var menu = document.getElementById('site-menu'), toc = document.getElementById('toc');
     if (!menu) { return; }
     var page = location.pathname.split('/').pop() || 'index.html';
