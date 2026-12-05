@@ -56,12 +56,12 @@
         <java.version>17</java.version>
         <!-- Pre-1.0 and pinned: only the model types and validators are used, never its Workload API client. -->
         <java-spiffe.version>0.9.0</java-spiffe.version>
-        <bouncycastle.version>1.82</bouncycastle.version>
+        <bouncycastle.version>1.87</bouncycastle.version>
         <os-maven-plugin.version>1.7.1</os-maven-plugin.version>
         <xolstice-protobuf-maven-plugin.version>0.6.1</xolstice-protobuf-maven-plugin.version>
         <maven-gpg-plugin.version>3.2.8</maven-gpg-plugin.version>
-        <maven-release-plugin.version>3.1.1</maven-release-plugin.version>
-        <central-publishing-maven-plugin.version>0.11.0</central-publishing-maven-plugin.version>
+        <maven-release-plugin.version>3.3.1</maven-release-plugin.version>
+        <central-publishing-maven-plugin.version>0.12.0</central-publishing-maven-plugin.version>
         <skipPublishing>false</skipPublishing>
         <jacoco-maven-plugin.version>0.8.15</jacoco-maven-plugin.version>
         <sonar-maven-plugin.version>5.7.0.6970</sonar-maven-plugin.version>

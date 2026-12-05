@@ -23,7 +23,7 @@
         <!-- Appended to the docs stylesheet URL so a deploy never pairs new pages with a cached docs.css; CI passes the commit. -->
         <site.css.rev>${spiffe-spring-boot.version}</site.css.rev>
         <site.build.directory>${project.build.directory}/site</site.build.directory>
-        <spring-asciidoctor-backends.version>0.0.5</spring-asciidoctor-backends.version>
+        <spring-asciidoctor-backends.version>0.0.7</spring-asciidoctor-backends.version>
     </properties>
 
     <build>
@@ -31,7 +31,7 @@
             <plugin>
                 <groupId>org.asciidoctor</groupId>
                 <artifactId>asciidoctor-maven-plugin</artifactId>
-                <version>2.2.1</version>
+                <version>3.2.0</version>
                 <configuration>
                     <attributes>
                         <project-version>${spiffe-spring-boot.version}</project-version>
@@ -69,7 +69,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-resources-plugin</artifactId>
-                <version>3.3.1</version>
+                <version>3.5.0</version>
                 <executions>
                     <execution>
                         <id>copy-site-assets</id>
@@ -118,7 +118,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-antrun-plugin</artifactId>
-                <version>3.1.0</version>
+                <version>3.2.0</version>
                 <executions>
                     <execution>
                         <id>delete-unreferenced-assets</id>
