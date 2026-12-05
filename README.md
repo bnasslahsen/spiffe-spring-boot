@@ -46,13 +46,10 @@ server:
   ssl:
     bundle: spiffe          # the server presents its SVID and verifies callers against the trust bundle
     client-auth: need
-spiffe:
-  mtls:
-    server:
-      allowed-ids: spiffe://example.org/ns/shop/sa/frontend   # who may call us; empty = anyone in the bundle
 ```
 
-That is the whole integration. The starter finds the agent socket in this order:
+That is the whole integration. To accept only some callers, add an allow-list later
+([authorizing callers](https://bnasslahsen.github.io/spiffe-spring-boot/features.html#peer-authorization)). The starter finds the agent socket in this order:
 1. `spiffe.workload-api.socket`
 2. `SPIFFE_ENDPOINT_SOCKET`
 3. the first well-known socket path that exists:

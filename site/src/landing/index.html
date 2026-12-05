@@ -89,11 +89,7 @@
 <span class="k">server</span>:
   <span class="k">ssl</span>:
     <span class="k">bundle</span>: <span class="s">spiffe</span>        <span class="c"># mTLS with the workload's SVID</span>
-    <span class="k">client-auth</span>: <span class="s">need</span>
-<span class="k">spiffe</span>:
-  <span class="k">mtls</span>:
-    <span class="k">server</span>:
-      <span class="k">allowed-ids</span>: <span class="s">spiffe://example.org/ns/shop/*</span></code></pre>
+    <span class="k">client-auth</span>: <span class="s">need</span></code></pre>
       </div>
     </div>
   </section>
@@ -102,7 +98,7 @@
     <h2 id="steps-title" class="center">Secure a service in three steps</h2>
     <ol class="step-list">
       <li><span class="num">1</span><h3>Add the starter</h3><p>One Maven or Gradle dependency. No keystores, no secrets, no extra code.</p></li>
-      <li><span class="num">2</span><h3>Point TLS at <code>spiffe</code></h3><p>Set <code>server.ssl.bundle=spiffe</code>, and optionally list the SPIFFE IDs allowed to call you.</p></li>
+      <li><span class="num">2</span><h3>Point TLS at <code>spiffe</code></h3><p>Set <code>server.ssl.bundle=spiffe</code>. The server and every HTTP client now use the workload's SVID.</p></li>
       <li><span class="num">3</span><h3>Deploy next to an agent</h3><p>The starter finds the agent socket (SPIRE or any Workload API) by itself and keeps the identity rotated.</p></li>
     </ol>
   </section>

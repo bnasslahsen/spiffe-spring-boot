@@ -70,40 +70,9 @@ server.ssl.client-auth=need
 
 The server now presents the workload's X.509-SVID and accepts any caller whose SVID chains to a trusted bundle.
 When the agent rotates the SVID, the server picks up the new one without a restart.
+That is all you need to ship. To accept only some callers, add an xref:features.adoc#peer-authorization[allow-list] later.
 
-== Step 3: Choose who may call you
-
-Callers from your trust domain can all connect so far. Restrict them to the SPIFFE IDs you expect:
-
-[source,yaml,indent=0]
-----
-spiffe:
-  mtls:
-    server:
-      allowed-ids:
-        - spiffe://example.org/ns/shop/sa/frontend    # one exact workload
-        - spiffe://example.org/ns/ops/*               # anything under a path
-----
-
-A request with no SVID gets `401`; a caller that is not on the list gets `403`.
-Health probes under `/actuator/**` and `/error` are not checked; change that with `spiffe.mtls.server.exclude-paths`.
-
-To know who is calling inside a controller, declare a `@SpiffePeer` argument:
-
-[source,java,indent=0]
-----
-@RestController
-class HelloController {
-
-	@GetMapping("/hello")
-	String hello(@SpiffePeer SpiffeId caller) {
-		return "Hello, " + caller;
-	}
-
-}
-----
-
-== Step 4: Call another service over mTLS
+== Step 3: Call another service over mTLS
 
 Build a `RestClient` from the same bundle. It presents your SVID and only trusts servers whose SVID chains to your trust bundle; to accept one service only, give it its own xref:features.adoc#per-service-bundles[bundle with an allow-list]:
 
@@ -130,7 +99,7 @@ class OrdersClient {
 To make *every* client built by Spring Boot use the bundle, set `spring.http.clients.ssl.bundle=spiffe` instead.
 `WebClient` works the same way through `WebClientSsl`.
 
-== Step 5: Run it next to an agent
+== Step 4: Run it next to an agent
 
 The starter looks for the Workload API socket in this order:
 
@@ -176,7 +145,7 @@ SPIFFE identity spiffe://example.org/ns/shop/sa/orders obtained from the Workloa
 TIP: If no socket is found, the starter configures nothing and the app starts as if it were not there, which keeps local development on plain HTTP simple.
 If a socket is found but no SVID arrives within `spiffe.workload-api.init-timeout` (30s by default), startup fails with a message that says what to check.
 
-== Step 6: Check it works
+== Step 5: Check it works
 
 With Actuator on the classpath, the `spiffe` health indicator reports the identity and goes DOWN if rotation stalls:
 
@@ -211,6 +180,7 @@ class WhoAmIController {
 [.next-steps]
 == Next steps
 
+* xref:features.adoc#peer-authorization[Choose who may call you] with an allow-list of SPIFFE IDs, and read the caller with `@SpiffePeer`.
 * xref:features.adoc#jwt-svid-client[Add JWT-SVIDs] to calls that cross a TLS-terminating proxy.
 * xref:features.adoc#spring-security[Use Spring Security] to authorize by SPIFFE ID per endpoint.
 * xref:properties.adoc[Browse every property].
