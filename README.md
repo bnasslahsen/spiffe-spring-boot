@@ -19,7 +19,7 @@ gets:
 The identity always comes from a SPIFFE Workload API, such as a **[SPIRE](https://github.com/spiffe/spire)** agent's, over a unix socket (or TCP).
 Any SPIFFE Workload API implementation works.
 
-Requirements: Spring Boot 4.2 and Java 21.
+Requirements: Spring Boot 4.2 and Java 25.
 
 ## How it works
 
@@ -135,23 +135,6 @@ ID patterns accept three forms everywhere:
 | `spiffe-spring-boot-core` | Spring-free code:<br>- a Workload API client built on `grpc-netty-shaded` (epoll on Linux, NIO unix sockets elsewhere, no extra native jars)<br>- the identity source<br>- rotating key and trust managers<br>- the JWT-SVID cache and validator |
 | `spiffe-spring-boot-autoconfigure` | All auto-configuration. Every integration is optional and conditional on its classpath |
 | `spiffe-spring-boot-starter` | The dependency an application adds |
-| `spiffe-spring-boot-bom` | Bill of materials that keeps every module on one version |
-
-To pull several modules without repeating the version, import the BOM:
-
-```xml
-<dependencyManagement>
-    <dependencies>
-        <dependency>
-            <groupId>io.github.bnasslahsen</groupId>
-            <artifactId>spiffe-spring-boot-bom</artifactId>
-            <version>0.1.0-SNAPSHOT</version>
-            <type>pom</type>
-            <scope>import</scope>
-        </dependency>
-    </dependencies>
-</dependencyManagement>
-```
 
 The Workload API protocol is vendored from the SPIFFE specification (`spiffe/workload.proto`), so the
 client depends only on java-spiffe-core's model and validation types and never on its platform-specific

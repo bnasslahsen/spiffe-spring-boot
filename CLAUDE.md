@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-This repo is `spiffe-spring-boot` (github.com/bnasslahsen/spiffe-spring-boot): SPIFFE workload identity for Spring Boot 4.2 (Java 21), backed
+This repo is `spiffe-spring-boot` (github.com/bnasslahsen/spiffe-spring-boot): SPIFFE workload identity for Spring Boot 4.2 (Java 25), backed
 by any SPIFFE Workload API implementation (such as a SPIRE agent). The project stays vendor-neutral: no
 vendor-specific modules or protocols.
 Maven multi-module; `./mvnw verify` from the root runs every test with no live infrastructure.
@@ -8,7 +8,7 @@ Maven multi-module; `./mvnw verify` from the root runs every test with no live i
 (project `bnasslahsen_spiffe-spring-boot`) when the `SONAR_TOKEN` secret is set.
 The root POM inherits `spring-boot-starter-parent` (as springdoc-openapi does): gRPC and protobuf
 (and protoc) follow Boot's managed `grpc-java.version`/`protobuf-java.version` so tests run against what
-a Boot app resolves; if a version must ever differ, override Boot's property, never import a competing BOM. `spiffe-spring-boot-bom` is published flattened and parent-less; the `gpg`
+a Boot app resolves; if a version must ever differ, override Boot's property, never import a competing BOM. The `gpg`
 profile carries the Maven Central release plumbing.
 Naming follows Boot's third-party rule (the `spring-boot` prefix is reserved for Spring): groupId
 `io.github.bnasslahsen` (a staging namespace until the move to the spiffe org), artifacts `spiffe-spring-boot-*`,

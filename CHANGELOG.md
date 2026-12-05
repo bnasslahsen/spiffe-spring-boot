@@ -6,6 +6,7 @@
 - SonarCloud analysis in CI, with JaCoCo coverage aggregated across modules (`./mvnw verify -Pcoverage`).
 
 ### Removed
+- The `spiffe-spring-boot-bom` module: applications add only the starter, which already brings every module at one version.
 - The `spiffe-spring-boot-swa-agentless` module (IDIRA SWA agentless mode), to keep the project vendor-neutral.
   Identity now always comes from a SPIFFE Workload API, or from a `SpiffeIdentitySource` bean the application defines.
 
@@ -22,6 +23,7 @@
   `;` parameters, `%` escapes, empty segments or backslashes); any other path is enforced.
 
 ### Changed
+- Java 25 is now the minimum (was Java 21).
 - Maven groupId is now `io.github.bnasslahsen` (was `org.spiffe-spring-boot`); artifact IDs are unchanged.
 - Java packages moved from `org.spiffespringboot.*` to `io.spiffe.springboot.*`.
 - `SpiffeIdentityException` moved to `io.spiffe.springboot.core.exception`.

@@ -7,7 +7,7 @@ You will add the starter, enable mTLS with one property, restrict who may call y
 
 == Prerequisites
 
-* Java 21 or later and Spring Boot {spring-boot-version}.
+* Java 25 or later and Spring Boot {spring-boot-version}.
 * A SPIFFE agent on the machine or node where the app runs: a https://spiffe.io/docs/latest/try/[SPIRE agent] or any other SPIFFE Workload API implementation.
 
 == Step 1: Add the starter

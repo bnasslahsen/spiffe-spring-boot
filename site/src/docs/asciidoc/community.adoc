@@ -23,7 +23,7 @@ Good first contributions: documentation fixes, tests for edge cases, and support
 [cols="2,3",options="header"]
 |===
 | Repository | Contents
-| {repo}[spiffe-spring-boot] | The starter, its auto-configuration and the BOM
+| {repo}[spiffe-spring-boot] | The starter and its auto-configuration
 | {sample-repo}[spiffe-spring-boot-sample] | The demo workload and the end-to-end test scripts
 | https://github.com/bnasslahsen/spiffe-spring-boot/tree/main/site[spiffe-spring-boot/site] | This website (built and deployed by the repository's "Site" workflow)
 |===

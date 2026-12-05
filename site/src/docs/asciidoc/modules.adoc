@@ -1,6 +1,6 @@
-= Modules and the BOM
+= Modules
 include::_attributes.adoc[]
-:description: The SPIFFE Spring Boot artifacts, the BOM, Maven and Gradle coordinates, the dependencies they bring, and their Java module names.
+:description: The SPIFFE Spring Boot artifacts, the dependencies they bring, and their Java module names.
 
 Most applications need exactly one dependency: `spiffe-spring-boot-starter`.
 The other modules exist so that each concern stays small and optional.
@@ -19,48 +19,7 @@ image::img/modules.svg[The modules: starter, autoconfigure and core,width=100%]
 
 | `spiffe-spring-boot-core`
 | Spring-free code: a Workload API client built on `grpc-netty-shaded`, the identity source, rotating key and trust managers, and the JWT-SVID cache and validator.
-
-| `spiffe-spring-boot-bom`
-| A bill of materials that keeps every module on one version.
 |===
-
-== Using the BOM
-
-Import the BOM to keep every module on one version, and leave the versions out of the individual dependencies:
-
-[source,xml,indent=0,subs="verbatim,attributes",role="primary"]
-.Maven
-----
-<dependencyManagement>
-    <dependencies>
-        <dependency>
-            <groupId>{group-id}</groupId>
-            <artifactId>spiffe-spring-boot-bom</artifactId>
-            <version>{project-version}</version>
-            <type>pom</type>
-            <scope>import</scope>
-        </dependency>
-    </dependencies>
-</dependencyManagement>
-
-<dependencies>
-    <dependency>
-        <groupId>{group-id}</groupId>
-        <artifactId>spiffe-spring-boot-starter</artifactId>
-    </dependency>
-</dependencies>
-----
-
-[source,kotlin,indent=0,subs="verbatim,attributes",role="secondary"]
-.Gradle
-----
-dependencies {
-    implementation(platform("{group-id}:spiffe-spring-boot-bom:{project-version}"))
-    implementation("{group-id}:spiffe-spring-boot-starter")
-}
-----
-
-The BOM is published without a parent, so importing it never pulls in Spring Boot's dependency management or anyone else's.
 
 == Dependencies worth knowing
 
