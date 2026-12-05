@@ -163,10 +163,9 @@ ${out.join('\n')}
   d.text(750, 52, "What's inside — the modules", { size: 40, cls: 'h', anchor: 'middle' });
 
   d.box(560, 85, 380, 70, { fill: C.code, title: 'your Spring Boot app' });
-  d.arrow([[750, 158], [750, 198]], { label: 'one dependency', lx: 760, ly: 184, anchor: 'start' });
-  d.box(560, 200, 380, 80, { fill: C.starter, title: 'spiffe-spring-boot-starter', lines: ['no code: spring-boot-starter + autoconfigure'], color: C.green });
+  d.arrow([[750, 158], [750, 316]], { label: 'one dependency', lx: 760, ly: 240, anchor: 'start' });
 
-  d.frame(40, 320, 1420, 260, 'spiffe-spring-boot-autoconfigure', C.green, '#f4fcf5');
+  d.frame(40, 320, 1420, 260, 'spiffe-spring-boot-starter   (all the auto-configuration)', C.green, '#f4fcf5');
   const ac = [
     ['SpiffeWorkloadApiAutoConfiguration', 'finds the socket → SpiffeIdentitySource'],
     ['SpiffeSslAutoConfiguration', 'rotating "spiffe" SslBundle · Tomcat SSL context'],
@@ -176,7 +175,6 @@ ${out.join('\n')}
     ['SpiffeActuatorAutoConfiguration', 'health "spiffe" · info "spiffe"'],
   ];
   ac.forEach(([t, l], i) => d.box(65 + (i % 3) * 460, 375 + Math.floor(i / 3) * 95, 450, 74, { fill: '#ffffff', title: t, lines: [l], size: 15, titleSize: 17 }));
-  d.arrow([[700, 283], [700, 322]], { color: C.green });
 
   d.frame(40, 630, 1420, 250, 'spiffe-spring-boot-core   (plain Java, no Spring)', C.blue, '#f3f9ff');
   const core = [
@@ -190,7 +188,7 @@ ${out.join('\n')}
   d.arrow([[505, 583], [505, 627]], { color: C.blue });
   d.arrow([[1235, 583], [1235, 627]], { color: C.blue });
 
-  // core depends on java-spiffe and gRPC only; Spring Boot is the auto-configuration's dependency.
+  // core depends on java-spiffe and gRPC only; Spring Boot is the starter's dependency.
   const deps = [
     ['java-spiffe-core', 'SPIFFE ID, SVID and bundle model'],
     ['grpc-netty-shaded + protobuf', 'versions managed by Spring Boot'],
@@ -202,7 +200,6 @@ ${out.join('\n')}
 
   d.note(1100, 85, 330, 150, ['every integration is optional:', 'it switches on only when its', 'Spring module is on your', 'classpath.'], 2);
   d.logo(574, 97, 46, L.spring);
-  d.logo(570, 207, 38, L.spring);
   d.logo(1408, 330, 40, L.spring);
   d.logo(1408, 642, 40, L.spiffe);
   d.logo(1190, 705, 30, L.spiffe);

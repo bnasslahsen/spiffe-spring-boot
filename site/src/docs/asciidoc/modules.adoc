@@ -3,19 +3,16 @@ include::_attributes.adoc[]
 :description: The SPIFFE Spring Boot artifacts, the dependencies they bring, and their Java module names.
 
 Most applications need exactly one dependency: `spiffe-spring-boot-starter`.
-The other modules exist so that each concern stays small and optional.
+It holds all the auto-configuration and brings in the Spring-free core.
 
-image::img/modules.svg[The modules: starter, autoconfigure and core,width=100%]
+image::img/modules.svg[The modules: starter and core,width=100%]
 
 [cols="2,3",options="header"]
 |===
 | Artifact | Purpose
 
 | `spiffe-spring-boot-starter`
-| The dependency an application adds. It has no code and brings in the auto-configuration, which brings in the core.
-
-| `spiffe-spring-boot-autoconfigure`
-| All the auto-configuration. Every integration (servlet, WebFlux, Spring Security, HTTP clients, Actuator) is optional and only activates when its classes are on the classpath.
+| The dependency an application adds, with all the auto-configuration. Every integration (servlet, WebFlux, Spring Security, HTTP clients, Actuator) is optional and only activates when its classes are on the classpath.
 
 | `spiffe-spring-boot-core`
 | Spring-free code: a Workload API client built on `grpc-netty-shaded`, the identity source, rotating key and trust managers, and the JWT-SVID cache and validator.
@@ -23,17 +20,14 @@ image::img/modules.svg[The modules: starter, autoconfigure and core,width=100%]
 
 == What each module depends on
 
-Each module depends only on the one below it, so an application gets all three through the starter, at one version.
+The starter depends on the core, so an application gets both through the starter, at one version.
 
 [cols="2,3",options="header"]
 |===
 | Artifact | Dependencies
 
 | `spiffe-spring-boot-starter`
-| `spring-boot-starter` and `spiffe-spring-boot-autoconfigure`.
-
-| `spiffe-spring-boot-autoconfigure`
-| `spiffe-spring-boot-core` and `spring-boot-autoconfigure`. Optional, so they come from your application: `spring-webmvc`, `spring-webflux`, `spring-boot-tomcat`, `spring-boot-restclient`, `spring-boot-webclient`, `spring-security-web`, `spring-security-oauth2-jose`, `spring-boot-health` and `spring-boot-actuator-autoconfigure`.
+| `spiffe-spring-boot-core` and `spring-boot-starter`. Optional, so they come from your application: `spring-webmvc`, `spring-webflux`, `spring-boot-tomcat`, `spring-boot-restclient`, `spring-boot-webclient`, `spring-security-web`, `spring-security-oauth2-jose`, `spring-boot-health` and `spring-boot-actuator-autoconfigure`.
 
 | `spiffe-spring-boot-core`
 | `java-spiffe-core` (without its old Bouncy Castle artifacts), `grpc-netty-shaded`, `grpc-protobuf`, `grpc-stub` and `protobuf-java`. No Spring.
@@ -53,6 +47,5 @@ Every jar declares an `Automatic-Module-Name`, so it can be used from a modular 
 |===
 | Artifact | Module name
 | `spiffe-spring-boot-core` | `io.spiffe.springboot.core`
-| `spiffe-spring-boot-autoconfigure` | `io.spiffe.springboot.autoconfigure`
-| `spiffe-spring-boot-starter` | `io.spiffe.springboot.starter`
+| `spiffe-spring-boot-starter` | `io.spiffe.springboot.autoconfigure`
 |===

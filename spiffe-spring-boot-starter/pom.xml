@@ -10,37 +10,152 @@
         <version>0.1.0-SNAPSHOT</version>
     </parent>
 
-    <!-- The one dependency an application adds. -->
+    <!-- The dependency an application adds: all the auto-configuration, on top of the Spring-free core. -->
     <artifactId>spiffe-spring-boot-starter</artifactId>
     <name>Spring Boot SPIFFE :: Starter</name>
-    <description>Starter for SPIFFE workload identity in Spring Boot, backed by any SPIFFE Workload API (such as a SPIRE agent).</description>
+    <description>Starter for SPIFFE workload identity in Spring Boot: an identity source, a rotating "spiffe" SSL bundle, peer authorization, JWT-SVID client and resource server support, and actuator endpoints, backed by any SPIFFE Workload API (such as a SPIRE agent).</description>
 
     <properties>
-        <automatic-module-name>io.spiffe.springboot.starter</automatic-module-name>
+        <automatic-module-name>io.spiffe.springboot.autoconfigure</automatic-module-name>
     </properties>
 
     <dependencies>
         <dependency>
+            <groupId>io.github.bnasslahsen</groupId>
+            <artifactId>spiffe-spring-boot-core</artifactId>
+        </dependency>
+        <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter</artifactId>
         </dependency>
+
+        <!-- Every integration below is optional: each auto-configuration only activates when its module is on the application's classpath. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-restclient</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-webclient</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <!-- Lets an embedded Tomcat use the SPIFFE trust manager; Boot otherwise hands Tomcat only the bundle's stores. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-tomcat</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-webmvc</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-webflux</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-web</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-oauth2-jose</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-health</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-actuator-autoconfigure</artifactId>
+            <optional>true</optional>
+        </dependency>
+
         <dependency>
             <groupId>io.github.bnasslahsen</groupId>
-            <artifactId>spiffe-spring-boot-autoconfigure</artifactId>
+            <artifactId>spiffe-spring-boot-core</artifactId>
+            <type>test-jar</type>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.bouncycastle</groupId>
+            <artifactId>bcpkix-jdk18on</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.grpc</groupId>
+            <artifactId>grpc-inprocess</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webmvc</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webflux</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-restclient</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webclient</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security-oauth2-resource-server</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+            <scope>test</scope>
         </dependency>
     </dependencies>
 
+    <build>
+        <plugins>
+            <!-- Since JDK 23 javac only runs processors declared here, never ones found on the classpath. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <annotationProcessorPaths>
+                        <path>
+                            <groupId>org.springframework.boot</groupId>
+                            <artifactId>spring-boot-configuration-processor</artifactId>
+                        </path>
+                        <path>
+                            <groupId>org.springframework.boot</groupId>
+                            <artifactId>spring-boot-autoconfigure-processor</artifactId>
+                        </path>
+                    </annotationProcessorPaths>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+
     <profiles>
-        <!-- Merges the coverage of core and autoconfigure, so core also gets credit for autoconfigure's tests. -->
+        <!-- Merges the coverage of core and this module, so core also gets credit for these tests. -->
         <profile>
             <id>coverage</id>
-            <!-- report-aggregate only reads direct, non-test dependencies; core otherwise arrives through autoconfigure. Coverage builds only. -->
-            <dependencies>
-                <dependency>
-                    <groupId>io.github.bnasslahsen</groupId>
-                    <artifactId>spiffe-spring-boot-core</artifactId>
-                </dependency>
-            </dependencies>
             <build>
                 <plugins>
                     <plugin>
@@ -53,39 +168,8 @@
                                 <goals>
                                     <goal>report-aggregate</goal>
                                 </goals>
-                            </execution>
-                        </executions>
-                    </plugin>
-                </plugins>
-            </build>
-        </profile>
-        <!-- Maven Central requires sources and javadoc jars even for this code-less starter, so they carry only META-INF/LICENSE. -->
-        <profile>
-            <id>gpg</id>
-            <build>
-                <plugins>
-                    <plugin>
-                        <groupId>org.apache.maven.plugins</groupId>
-                        <artifactId>maven-jar-plugin</artifactId>
-                        <executions>
-                            <execution>
-                                <id>empty-sources-jar</id>
-                                <phase>package</phase>
-                                <goals>
-                                    <goal>jar</goal>
-                                </goals>
                                 <configuration>
-                                    <classifier>sources</classifier>
-                                </configuration>
-                            </execution>
-                            <execution>
-                                <id>empty-javadoc-jar</id>
-                                <phase>package</phase>
-                                <goals>
-                                    <goal>jar</goal>
-                                </goals>
-                                <configuration>
-                                    <classifier>javadoc</classifier>
+                                    <includeCurrentProject>true</includeCurrentProject>
                                 </configuration>
                             </execution>
                         </executions>

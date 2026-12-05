@@ -49,7 +49,6 @@
 
     <modules>
         <module>spiffe-spring-boot-core</module>
-        <module>spiffe-spring-boot-autoconfigure</module>
         <module>spiffe-spring-boot-starter</module>
     </modules>
 
@@ -79,11 +78,6 @@
             <dependency>
                 <groupId>io.github.bnasslahsen</groupId>
                 <artifactId>spiffe-spring-boot-core</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.bnasslahsen</groupId>
-                <artifactId>spiffe-spring-boot-autoconfigure</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>

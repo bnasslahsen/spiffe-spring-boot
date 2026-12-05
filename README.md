@@ -126,15 +126,14 @@ ID patterns accept three forms everywhere:
 
 ## Modules
 
-![The modules: starter, autoconfigure and core](site/src/docs/asciidoc/img/modules.svg)
+![The modules: starter and core](site/src/docs/asciidoc/img/modules.svg)
 
 | Module | Purpose | Depends on |
 |---|---|---|
-| `spiffe-spring-boot-starter` | The dependency an application adds. No code | `spring-boot-starter`, `spiffe-spring-boot-autoconfigure` |
-| `spiffe-spring-boot-autoconfigure` | All auto-configuration. Every integration is optional and conditional on its classpath | `spiffe-spring-boot-core`, `spring-boot-autoconfigure`; optional: Spring MVC, WebFlux, Tomcat, `RestClient`, `WebClient`, Spring Security (web, OAuth2 JOSE), health and actuator |
+| `spiffe-spring-boot-starter` | The dependency an application adds: all the auto-configuration. Every integration is optional and conditional on its classpath | `spiffe-spring-boot-core`, `spring-boot-starter`; optional: Spring MVC, WebFlux, Tomcat, `RestClient`, `WebClient`, Spring Security (web, OAuth2 JOSE), health and actuator |
 | `spiffe-spring-boot-core` | Spring-free code:<br>- a Workload API client built on `grpc-netty-shaded` (epoll on Linux, NIO unix sockets elsewhere, no extra native jars)<br>- the identity source<br>- rotating key and trust managers<br>- the JWT-SVID cache and validator | `java-spiffe-core`, `grpc-netty-shaded`, `grpc-protobuf`, `grpc-stub`, `protobuf-java` |
 
-Each module depends only on the one below it, so the starter reaches the core through the auto-configuration.
+The starter depends on the core, and the core never depends on Spring.
 
 The Workload API protocol is vendored from the SPIFFE specification (`spiffe/workload.proto`), so the
 client depends only on java-spiffe-core's model and validation types and never on its platform-specific
