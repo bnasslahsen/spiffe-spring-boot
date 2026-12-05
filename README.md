@@ -19,7 +19,7 @@ gets:
 The identity always comes from a SPIFFE Workload API, such as a **[SPIRE](https://github.com/spiffe/spire)** agent's, over a unix socket (or TCP).
 Any SPIFFE Workload API implementation works.
 
-Requirements: Spring Boot 4.2 and Java 25.
+Requirements: Spring Boot 4.2 and Java 17 or later (the project itself is built with Java 25).
 
 ## How it works
 

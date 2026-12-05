@@ -123,7 +123,7 @@ public final class FakeWorkloadApiServer implements AutoCloseable {
             this.server.shutdownNow();
             try {
                 this.server.awaitTermination(5, TimeUnit.SECONDS);
-            } catch (InterruptedException _) {
+            } catch (InterruptedException ignored) {
                 Thread.currentThread().interrupt();
             }
         }
@@ -134,7 +134,7 @@ public final class FakeWorkloadApiServer implements AutoCloseable {
         if (this.socket != null) {
             try {
                 Files.deleteIfExists(this.socket);
-            } catch (IOException _) {
+            } catch (IOException ignored) {
                 // Best effort.
             }
         }
@@ -200,7 +200,7 @@ public final class FakeWorkloadApiServer implements AutoCloseable {
         if (this.socket != null) {
             try {
                 Files.deleteIfExists(this.socket.getParent());
-            } catch (IOException _) {
+            } catch (IOException ignored) {
                 // Best effort.
             }
         }

@@ -1,4 +1,4 @@
-# Builds and tests every module on Linux (epoll unix sockets) for each push and pull request, then analyses it on SonarCloud.
+# Builds and tests every module on Linux (epoll unix sockets) with Java 25, analyses it on SonarCloud, and reruns the tests on the Java 17 baseline.
 name: CI
 on:
   push:
@@ -54,3 +54,21 @@ jobs:
         with:
           name: surefire-reports
           path: '**/target/surefire-reports/'
+  # The jars target Java 17 (Spring Boot 4.2's baseline): run every test on a Java 17 runtime too.
+  java-17:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: Cache the Maven wrapper distribution
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/wrapper
+          key: maven-wrapper-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
+      - name: Test on Java 17
+        run: ./mvnw $MAVEN_ARGS verify -Dmaven.javadoc.skip

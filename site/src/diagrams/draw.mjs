@@ -192,7 +192,7 @@ ${out.join('\n')}
   const deps = [
     ['java-spiffe-core', 'SPIFFE ID, SVID and bundle model'],
     ['grpc-netty-shaded + protobuf', 'versions managed by Spring Boot'],
-    ['Spring Boot 4.2 · Java 25', 'web, security, actuator: optional'],
+    ['Spring Boot 4.2 · Java 17+', 'web, security, actuator: optional'],
   ];
   deps.forEach((l, i) => d.box(150 + i * 420, 922, 380, 76, { fill: C.dep, lines: l, size: 16 }));
   for (const x of [340, 760]) d.arrow([[x, 883], [x, 918]], { color: '#868e96' });

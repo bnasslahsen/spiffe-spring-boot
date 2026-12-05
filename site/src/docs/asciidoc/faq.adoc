@@ -13,7 +13,7 @@ You only need the basics, which fit in one table on the xref:overview.adoc#spiff
 [[which-versions]]
 === Which Java and Spring Boot versions are supported?
 
-Java 25 or later and Spring Boot {spring-boot-version} (the 4.2 line).
+Java 17 or later, the same baseline as Spring Boot {spring-boot-version} (the 4.2 line). The jars target Java 17 and CI runs every test on Java 17 and Java 25; the project itself is built with Java 25.
 
 [[kubernetes-only]]
 === Does it only work on Kubernetes?

@@ -45,7 +45,7 @@ public final class WorkloadApiChannels {
             this.channel.shutdownNow();
             try {
                 this.channel.awaitTermination(2, TimeUnit.SECONDS);
-            } catch (InterruptedException _) {
+            } catch (InterruptedException ignored) {
                 Thread.currentThread().interrupt();
             }
             if (this.eventLoop != null) {

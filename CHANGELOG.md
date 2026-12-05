@@ -23,7 +23,8 @@
   `;` parameters, `%` escapes, empty segments or backslashes); any other path is enforced.
 
 ### Changed
-- Java 25 is now the minimum (was Java 21).
+- Java 17 is now the minimum, the same baseline as Spring Boot 4.2 (was Java 21). The project itself is built with Java 25,
+  and CI runs every test on Java 17 too.
 - The default `spiffe.workload-api.known-sockets` now lists SPIRE's socket paths only; for any other agent set
   `SPIFFE_ENDPOINT_SOCKET` or `spiffe.workload-api.socket`.
 - Leaner dependencies: the unused optional `spring-boot-servlet`, `jakarta.servlet-api`, `spring-security-config` and

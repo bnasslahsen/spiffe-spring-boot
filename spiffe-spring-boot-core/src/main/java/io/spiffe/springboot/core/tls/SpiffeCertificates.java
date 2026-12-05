@@ -34,7 +34,7 @@ public final class SpiffeCertificates {
     public static Optional<SpiffeId> spiffeId(X509Certificate certificate) {
         try {
             return Optional.of(requireSpiffeId(certificate));
-        } catch (CertificateException _) {
+        } catch (CertificateException ignored) {
             return Optional.empty();
         }
     }

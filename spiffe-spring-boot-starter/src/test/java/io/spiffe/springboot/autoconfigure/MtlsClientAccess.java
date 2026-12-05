@@ -44,11 +44,10 @@ public final class MtlsClientAccess {
         SSLContext context = SSLContext.getInstance("TLS");
         context.init(presentSvid ? new KeyManager[] { new SpiffeKeyManager(this.identity::snapshot) } : null,
                 new TrustManager[] { new SpiffeTrustManager(this.identity::x509Bundles, SpiffeIdMatcher.any()) }, null);
-        try (HttpClient client = HttpClient.newBuilder().sslContext(context).connectTimeout(Duration.ofSeconds(5)).build()) {
-            HttpResponse<String> response = client.send(HttpRequest.newBuilder(URI.create(url)).GET().build(),
-                    HttpResponse.BodyHandlers.ofString());
-            SSLSession session = response.sslSession().orElseThrow();
-            return new Result(response.statusCode(), response.body(), (X509Certificate) session.getPeerCertificates()[0]);
-        }
+        HttpClient client = HttpClient.newBuilder().sslContext(context).connectTimeout(Duration.ofSeconds(5)).build();
+        HttpResponse<String> response = client.send(HttpRequest.newBuilder(URI.create(url)).GET().build(),
+                HttpResponse.BodyHandlers.ofString());
+        SSLSession session = response.sslSession().orElseThrow();
+        return new Result(response.statusCode(), response.body(), (X509Certificate) session.getPeerCertificates()[0]);
     }
 }

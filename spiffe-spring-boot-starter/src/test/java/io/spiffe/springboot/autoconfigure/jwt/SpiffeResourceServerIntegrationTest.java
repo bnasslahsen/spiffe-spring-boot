@@ -48,13 +48,11 @@ class SpiffeResourceServerIntegrationTest {
     JwtDecoder decoder;
 
     private int call(String token) throws Exception {
-        try (HttpClient client = HttpClient.newHttpClient()) {
-            HttpRequest.Builder request = HttpRequest.newBuilder(URI.create("http://localhost:" + this.port + "/api/whoami"));
-            if (token != null) {
-                request.header("Authorization", "Bearer " + token);
-            }
-            return client.send(request.build(), HttpResponse.BodyHandlers.ofString()).statusCode();
+        HttpRequest.Builder request = HttpRequest.newBuilder(URI.create("http://localhost:" + this.port + "/api/whoami"));
+        if (token != null) {
+            request.header("Authorization", "Bearer " + token);
         }
+        return HttpClient.newHttpClient().send(request.build(), HttpResponse.BodyHandlers.ofString()).statusCode();
     }
 
     @Test
