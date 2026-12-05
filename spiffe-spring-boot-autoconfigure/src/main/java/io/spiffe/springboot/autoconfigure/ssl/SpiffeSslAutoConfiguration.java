@@ -7,10 +7,13 @@ import io.spiffe.springboot.core.tls.SpiffeIdMatcher;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBooleanProperty;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.ssl.SslAutoConfiguration;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.boot.ssl.SslBundles;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -19,14 +22,19 @@ import java.util.Map;
  * Exposes the SVID as the "spiffe" SSL bundle, so server.ssl.bundle=spiffe or spring.http.clients.ssl.bundle=spiffe is
  * all an app needs.
  * <p>
- * Active when a {@link SpiffeIdentitySource} bean exists and {@code spiffe.ssl.enabled} is not {@code false}. Runs
- * before Spring Boot's {@link SslAutoConfiguration}, so the bundles are registered alongside any
- * {@code spring.ssl.bundle.*} ones.
+ * Active when a {@link SpiffeIdentitySource} bean exists and neither {@code spiffe.enabled} nor
+ * {@code spiffe.ssl.enabled} is {@code false}. Runs before Spring Boot's {@link SslAutoConfiguration}, so the bundles
+ * are registered alongside any {@code spring.ssl.bundle.*} ones.
+ * <p>
+ * On an embedded Tomcat, which Spring Boot configures from a bundle's key and trust stores only, it also hands each
+ * connector serving a SPIFFE bundle an SSL context built from the bundle's managers, so the SPIFFE trust manager and
+ * its allow-list apply to inbound handshakes as they do on Reactor Netty.
  *
  * @author bnasslahsen
  */
 @AutoConfiguration(before = SslAutoConfiguration.class, after = SpiffeWorkloadApiAutoConfiguration.class)
 @ConditionalOnBean(SpiffeIdentitySource.class)
+@ConditionalOnBooleanProperty(name = "spiffe.enabled", matchIfMissing = true)
 @ConditionalOnBooleanProperty(name = "spiffe.ssl.enabled", matchIfMissing = true)
 @EnableConfigurationProperties(SpiffeProperties.class)
 public class SpiffeSslAutoConfiguration {
@@ -55,5 +63,16 @@ public class SpiffeSslAutoConfiguration {
         bundles.put(ssl.getBundleName(), SpiffeIdMatcher.of(ssl.getAllowedIds()));
         ssl.getBundles().forEach((name, bundle) -> bundles.put(name, SpiffeIdMatcher.of(bundle.getAllowedIds())));
         return new SpiffeSslBundleRegistrar(source, bundles);
+    }
+
+    /** Boot configures Tomcat from a bundle's stores only; this makes Tomcat use the SPIFFE managers instead. */
+    @Configuration(proxyBeanMethods = false)
+    @ConditionalOnClass(name = "org.springframework.boot.tomcat.TomcatWebServerFactory")
+    static class TomcatSslConfiguration {
+
+        @Bean
+        SpiffeTomcatSslCustomizer spiffeTomcatSslCustomizer(SslBundles sslBundles) {
+            return new SpiffeTomcatSslCustomizer(sslBundles);
+        }
     }
 }

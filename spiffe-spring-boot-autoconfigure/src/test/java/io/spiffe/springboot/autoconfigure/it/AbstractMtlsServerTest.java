@@ -27,6 +27,11 @@ abstract class AbstractMtlsServerTest {
 
     static final String CAROL = "spiffe://example.org/ns/demo/sa/carol";
 
+    static final String DAVE = "spiffe://example.org/ns/demo/sa/dave";
+
+    /** The SSL bundle's own allow-list: bob and carol pass the handshake, dave does not. */
+    static final String SSL_ALLOWED_IDS = "spiffe.ssl.allowed-ids=" + BOB + "," + CAROL;
+
     @LocalServerPort
     int port;
 
@@ -38,6 +43,9 @@ abstract class AbstractMtlsServerTest {
 
     final io.spiffe.springboot.autoconfigure.MtlsClientAccess carol = new io.spiffe.springboot.autoconfigure.MtlsClientAccess(
             new TestIdentitySource(MtlsTestApplication.PKI, CAROL));
+
+    final io.spiffe.springboot.autoconfigure.MtlsClientAccess dave = new io.spiffe.springboot.autoconfigure.MtlsClientAccess(
+            new TestIdentitySource(MtlsTestApplication.PKI, DAVE));
 
     String url(String path) {
         return "https://localhost:" + this.port + path;
@@ -57,6 +65,13 @@ abstract class AbstractMtlsServerTest {
     @DisplayName("spiffe.mtls.server.allowed-ids refuses a valid SVID that is not on the list")
     void disallowedCaller() throws Exception {
         assertThat(this.carol.get(url("/hello")).status()).isEqualTo(403);
+    }
+
+    @Test
+    @DisplayName("spiffe.ssl.allowed-ids refuses a valid SVID that is not on the bundle's list at the handshake")
+    void bundleAllowListAppliesAtHandshake() {
+        // dave chains to the trust bundle, so only a SPIFFE-aware trust manager can refuse him before any HTTP exchange.
+        assertThatThrownBy(() -> this.dave.get(url("/hello"))).isInstanceOf(Exception.class);
     }
 
     @Test

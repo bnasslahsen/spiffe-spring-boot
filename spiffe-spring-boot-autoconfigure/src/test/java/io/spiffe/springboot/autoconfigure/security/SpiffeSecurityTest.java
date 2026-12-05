@@ -53,6 +53,13 @@ class SpiffeSecurityTest {
     }
 
     @Test
+    @DisplayName("hasSpiffeId with no pattern is refused instead of granting every SPIFFE ID")
+    void emptyPatternsAreRefused() {
+        assertThatThrownBy(SpiffeAuthorizationManagers::hasSpiffeId).isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("at least one");
+    }
+
+    @Test
     @DisplayName("the extractor bean appears with Spring Security and disappears without it")
     void autoConfiguration() {
         ApplicationContextRunner runner = new ApplicationContextRunner()

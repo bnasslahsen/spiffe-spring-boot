@@ -31,18 +31,22 @@ public final class SpiffeAuthorizationManagers {
      * <p>
      * Each pattern is either an exact SPIFFE ID ({@code spiffe://example.org/service}), a path prefix ending in
      * {@code /*} ({@code spiffe://example.org/ns/prod/*}), or a whole trust domain ({@code spiffe://example.org}).
-     * The patterns are validated eagerly, when this method is called. Note that an empty pattern list yields a matcher
-     * that accepts any SPIFFE ID, so every authenticated caller whose principal name is a valid SPIFFE ID is granted.
-     * Callers that cannot be matched (see the class description) are denied.
+     * The patterns are validated eagerly, when this method is called, and at least one is required: an empty list is
+     * refused rather than read as "accept any SPIFFE ID". Callers that cannot be matched (see the class description) are
+     * denied.
      *
      * @param <T>      the type of the secured object
      * @param patterns the SPIFFE ID patterns to accept
      * @return an {@link AuthorizationManager} that grants access only to callers whose SPIFFE ID matches a pattern
-     * @throws IllegalArgumentException if a pattern does not start with {@code spiffe://}
+     * @throws IllegalArgumentException if no pattern is given, or a pattern does not start with {@code spiffe://}
      * @throws io.spiffe.exception.InvalidSpiffeIdException if a pattern is not a valid SPIFFE ID or trust domain
      * @throws NullPointerException     if {@code patterns} or one of its elements is {@code null}
      */
     public static <T> AuthorizationManager<T> hasSpiffeId(String... patterns) {
+        if (patterns.length == 0) {
+            // SpiffeIdMatcher reads an empty list as "any SPIFFE ID", which must never be what an explicit rule means.
+            throw new IllegalArgumentException("hasSpiffeId requires at least one SPIFFE ID pattern");
+        }
         SpiffeIdMatcher matcher = SpiffeIdMatcher.of(List.of(patterns));
         return new AuthorizationManager<>() {
             @Override

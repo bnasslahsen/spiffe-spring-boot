@@ -62,8 +62,7 @@ Anything in Spring Boot that accepts a bundle name accepts it:
 
 When the agent pushes a new SVID, the starter updates the bundle:
 
-* *Tomcat* reloads its certificate from the bundle.
-* *Reactor Netty* and every HTTP client read the current SVID at each TLS handshake through live key and trust managers.
+* *Tomcat*, *Reactor Netty* and every HTTP client read the current SVID at each TLS handshake through live key and trust managers.
 
 Neither needs a restart, and the integration tests rotate both servers while they run.
 

@@ -7,6 +7,13 @@
   Identity now always comes from a SPIFFE Workload API, or from a `SpiffeIdentitySource` bean the application defines.
 
 ### Fixed
+- Tomcat now enforces `spiffe.ssl.allowed-ids` during the TLS handshake, as Reactor Netty does. Spring Boot configures
+  Tomcat from a bundle's stores only, so it accepted any SVID from a trusted trust domain; the starter now gives Tomcat
+  an SSL context built from the bundle's SPIFFE key and trust managers.
+- `spiffe.enabled=false` now also switches off the SSL bundle, JWT resource server and actuator auto-configurations,
+  even when the application defines its own `SpiffeIdentitySource`.
+- `SpiffeAuthorizationManagers.hasSpiffeId()` with no pattern now throws `IllegalArgumentException` instead of
+  granting every SPIFFE ID.
 - `spiffe.mtls.server.exclude-paths` could be bypassed with a non-canonical path: `/actuator/..;/admin` matched
   `/actuator/**` while the container served `/admin`. Exclusion now applies only to canonical paths (no dot segments,
   `;` parameters, `%` escapes, empty segments or backslashes); any other path is enforced.

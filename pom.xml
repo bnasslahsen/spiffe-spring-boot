@@ -206,6 +206,8 @@
                         </executions>
                         <configuration>
                             <doclint>all,-missing</doclint>
+                            <!-- Classpath, not module path: tomcat-embed-core repackages jakarta.servlet, a split package for JPMS. -->
+                            <legacyMode>true</legacyMode>
                             <excludePackageNames>io.spiffe.springboot.core.workloadapi.grpc:*.internal</excludePackageNames>
                         </configuration>
                     </plugin>

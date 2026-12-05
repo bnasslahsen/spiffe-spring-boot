@@ -84,8 +84,7 @@ If no agent is found, nothing is configured and the app starts exactly as it wou
 ### Rotation
 
 When the agent pushes a new SVID, the starter re-registers the `spiffe` SSL bundle:
-- **Tomcat** reloads its certificate from the bundle's key store snapshot.
-- **Reactor Netty** and every HTTP client use live key and trust managers that read the current SVID at each handshake.
+- **Tomcat**, **Reactor Netty** and every HTTP client use live key and trust managers that read the current SVID at each handshake.
 
 Neither needs a restart. The integration tests cover both servers.
 
@@ -94,7 +93,7 @@ Neither needs a restart. The integration tests cover both servers.
 - **Hostname verification.** SVIDs normally carry no DNS SAN, so this verification is replaced by a SPIFFE ID check:
   - The JDK `HttpClient`, Reactor Netty and `RestClient`/`WebClient` built on them all work, because the starter's `X509ExtendedTrustManager` does the check instead.
   - Apache HttpClient 5 always adds its own hostname verifier. Prefer the JDK or Reactor client factory for SPIFFE calls.
-- **Tomcat and peer allow-lists.** Tomcat builds its trust from the bundle's trust store, so the TLS layer accepts any SVID from a trusted trust domain. Per-ID enforcement happens in the peer authorization filter (or in Spring Security). On Netty it happens in both places.
+- **Two allow-lists, two layers.** `spiffe.ssl.allowed-ids` is enforced during the TLS handshake, on Tomcat and Reactor Netty alike, so a caller that is not on it never reaches the application. `spiffe.mtls.server.allowed-ids` is enforced per request by the peer authorization filter, which also honours `spiffe.mtls.server.exclude-paths`.
 
 ## Configuration reference
 

@@ -42,16 +42,16 @@ The starter's trust manager checks the peer's SPIFFE ID instead, which works wit
 *Apache HttpClient 5* always adds its own hostname verifier on top. Use the JDK or Reactor Netty client factory for calls that use SPIFFE identities.
 
 [[tomcat-allow-list]]
-=== Tomcat accepts a caller that is not on `spiffe.ssl.allowed-ids`. Is that a bug?
+=== Does Tomcat enforce `spiffe.ssl.allowed-ids`?
 
-No. Tomcat builds its trust from the bundle's trust store, so at the TLS layer it accepts any SVID from a trusted trust domain.
-Per-ID enforcement happens in the starter's xref:features.adoc#peer-authorization[peer authorization filter] or in xref:features.adoc#spring-security[Spring Security]; set `spiffe.mtls.server.allowed-ids` for that.
-On Reactor Netty the check happens both at the TLS layer and in the filter.
+Yes, during the TLS handshake, as Reactor Netty does.
+Spring Boot configures Tomcat from a bundle's key and trust stores only, which would accept any SVID from a trusted trust domain, so the starter hands Tomcat an SSL context built from the `spiffe` bundle's own key and trust managers instead.
+For per-request rules, with exclude paths, use the xref:features.adoc#peer-authorization[peer authorization filter] (`spiffe.mtls.server.allowed-ids`) or xref:features.adoc#spring-security[Spring Security].
 
 [[restart-on-rotation]]
 === Do I need to restart the app when the certificate rotates?
 
-No. Tomcat reloads the certificate from the updated bundle, and Reactor Netty and the HTTP clients read the current SVID at every handshake.
+No. Tomcat, Reactor Netty and the HTTP clients read the current SVID at every handshake.
 The `spiffe` health indicator goes DOWN if no new SVID arrives in time (`spiffe.health.min-remaining`), so you hear about a stalled rotation before the certificate expires.
 
 [[startup-timeout]]

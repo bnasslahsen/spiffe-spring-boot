@@ -8,6 +8,7 @@ import io.spiffe.springboot.core.jwt.SpiffeJwtValidator;
 import io.spiffe.springboot.core.tls.SpiffeIdMatcher;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBooleanProperty;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
@@ -26,7 +27,8 @@ import java.util.Set;
  * Validates bearer JWT-SVIDs for Spring Security's resource server once spiffe.jwt.resource-server.audiences is set.
  * <p>
  * Active when Spring Security's {@link JwtDecoder} is on the classpath, a {@link SpiffeIdentitySource} bean exists,
- * and {@code spiffe.jwt.resource-server.audiences} has at least one entry. Runs before Spring Boot's OAuth2 resource
+ * {@code spiffe.enabled} is not {@code false}, and {@code spiffe.jwt.resource-server.audiences} has at least one
+ * entry. Runs before Spring Boot's OAuth2 resource
  * server auto-configurations, so its decoder wins over an issuer-based one. In a servlet application it registers a
  * {@link SpiffeJwtDecoder}; in a reactive one, a {@link ReactiveJwtDecoder} that runs the same validation on the
  * bounded-elastic scheduler. Each backs off if the application defines its own decoder of that kind.
@@ -38,6 +40,7 @@ import java.util.Set;
                 "org.springframework.boot.security.oauth2.server.resource.autoconfigure.reactive.ReactiveOAuth2ResourceServerAutoConfiguration" })
 @ConditionalOnClass(JwtDecoder.class)
 @ConditionalOnBean(SpiffeIdentitySource.class)
+@ConditionalOnBooleanProperty(name = "spiffe.enabled", matchIfMissing = true)
 @Conditional(OnJwtResourceServerCondition.class)
 @EnableConfigurationProperties(SpiffeProperties.class)
 public class SpiffeResourceServerAutoConfiguration {

@@ -7,6 +7,7 @@ import org.springframework.boot.actuate.autoconfigure.info.ConditionalOnEnabledI
 import org.springframework.boot.actuate.info.InfoContributor;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBooleanProperty;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -18,7 +19,7 @@ import org.springframework.context.annotation.Configuration;
 /**
  * Health indicator "spiffe" and the "spiffe" info contributor.
  * <p>
- * Active when a {@link SpiffeIdentitySource} bean exists. The {@link SpiffeHealthIndicator} is registered when Spring
+ * Active when a {@link SpiffeIdentitySource} bean exists and {@code spiffe.enabled} is not {@code false}. The {@link SpiffeHealthIndicator} is registered when Spring
  * Boot's health support is on the classpath and the {@code spiffe} health indicator is enabled
  * ({@code management.health.spiffe.enabled}, defaulting to {@code management.health.defaults.enabled}); it backs
  * off when a bean named {@code spiffeHealthIndicator} exists, and uses {@code spiffe.health.min-remaining} as its
@@ -30,6 +31,7 @@ import org.springframework.context.annotation.Configuration;
  */
 @AutoConfiguration(after = SpiffeWorkloadApiAutoConfiguration.class)
 @ConditionalOnBean(SpiffeIdentitySource.class)
+@ConditionalOnBooleanProperty(name = "spiffe.enabled", matchIfMissing = true)
 @EnableConfigurationProperties(SpiffeProperties.class)
 public class SpiffeActuatorAutoConfiguration {
 
