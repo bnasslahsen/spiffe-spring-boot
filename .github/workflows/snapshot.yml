@@ -1,0 +1,47 @@
+# Publishes the -SNAPSHOT version to the Maven Central snapshot repository (io.github.bnasslahsen namespace).
+name: Snapshot
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'site/**', '.github/workflows/site.yml']
+  workflow_dispatch:
+concurrency:
+  group: snapshot
+  cancel-in-progress: true
+permissions:
+  contents: read
+env:
+  MAVEN_ARGS: -B -V --no-transfer-progress
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      CENTRAL_USERNAME: ${{ secrets.CENTRAL_USERNAME }}
+      CENTRAL_TOKEN: ${{ secrets.CENTRAL_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+          # Writes a settings.xml server "central" that reads the token from these environment variables.
+          server-id: central
+          server-username: CENTRAL_USERNAME
+          server-password: CENTRAL_TOKEN
+      - name: Cache the Maven wrapper distribution
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/wrapper
+          key: maven-wrapper-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
+      - name: Check the version is a snapshot
+        id: version
+        run: |
+          version=$(./mvnw -q help:evaluate -Dexpression=project.version -DforceStdout)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          case "$version" in *-SNAPSHOT) echo "Publishing $version";; *) echo "::notice::$version is not a snapshot; nothing to publish";; esac
+      # Snapshots need no signature; skipped where the secrets are unavailable, such as forks.
+      - name: Deploy the snapshot
+        if: env.CENTRAL_TOKEN != '' && endsWith(steps.version.outputs.version, '-SNAPSHOT')
+        run: ./mvnw $MAVEN_ARGS -Pgpg -DskipTests -Dgpg.skip deploy
