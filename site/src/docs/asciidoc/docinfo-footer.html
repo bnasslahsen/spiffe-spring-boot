@@ -1,0 +1,16 @@
+<footer id="site-footer">
+  <p>SPIFFE Spring Boot is an independent open-source project under the <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache License 2.0</a>. It is not affiliated with or endorsed by the SPIFFE project, the Cloud Native Computing Foundation, The Linux Foundation, or Broadcom. Spring® and Spring Boot® are trademarks of Broadcom Inc. and/or its subsidiaries. SPIFFE® and SPIRE® are registered trademarks of The Linux Foundation. Other names are trademarks of their respective owners.</p>
+  <p><a href="https://github.com/bnasslahsen/spiffe-spring-boot">GitHub</a> · <a href="https://github.com/bnasslahsen/spiffe-spring-boot/issues">Issues</a> · <a href="https://github.com/bnasslahsen/spiffe-spring-boot-sample">Sample</a></p>
+</footer>
+<script>
+  (function () {
+    var nav = document.getElementById('site-nav'), banner = document.getElementById('banner');
+    if (nav && banner) { banner.insertBefore(nav, banner.firstChild); }
+    var page = location.pathname.split('/').pop() || 'index.html';
+    document.querySelectorAll('.site-nav ul a').forEach(function (a) {
+      if (a.getAttribute('href') === page) { a.setAttribute('aria-current', 'page'); }
+    });
+    var back = document.querySelector('#back-to-index a');
+    if (back) { back.textContent = 'Home'; }
+  })();
+</script>

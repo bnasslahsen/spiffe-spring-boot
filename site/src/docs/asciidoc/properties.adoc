@@ -1,0 +1,33 @@
+= Configuration Properties Reference
+include::_attributes.adoc[]
+:description: Complete reference of the spiffe.* configuration properties of SPIFFE Spring Boot, with defaults and descriptions generated from the starter's metadata.
+
+Every setting the starter reads, generated from the starter's own configuration metadata, so this page always matches the code.
+Your IDE completes all of them in `application.yaml` and `application.properties`.
+
+Durations accept Spring Boot's usual formats, such as `30s`, `5m` or `1h`.
+Every `allowed-ids` property accepts an exact ID, a path prefix ending in `/*`, or a whole trust domain (xref:features.adoc#id-patterns[ID patterns]).
+
+[[core]]
+== Core properties
+
+include::_properties-core.adoc[]
+
+[[swa-agentless]]
+== IDIRA SWA agentless properties
+
+These apply only with the `spiffe-spring-boot-swa-agentless` module. Setting `spiffe.swa.agentless.server-address` turns agentless mode on.
+
+include::_properties-swa.adoc[]
+
+== Spring Boot properties you will use with it
+
+[cols="3,4",options="header"]
+|===
+| Property | Typical value
+| `server.ssl.bundle` | `spiffe`: the server presents the workload's SVID
+| `server.ssl.client-auth` | `need` (or `want` when some paths must stay reachable without a certificate)
+| `spring.http.clients.ssl.bundle` | `spiffe`: every Boot-built HTTP client uses mTLS
+| `management.health.spiffe.enabled` | `false` to drop the `spiffe` health indicator
+| `management.info.spiffe.enabled` | `false` to drop the `spiffe` info contributor
+|===

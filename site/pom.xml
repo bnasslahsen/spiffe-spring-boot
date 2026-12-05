@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- Builds the static site into target/site, which the "Site" workflow deploys to GitHub Pages. -->
+    <groupId>org.spiffe-spring-boot</groupId>
+    <artifactId>spiffe-spring-boot-site</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+    <name>SPIFFE Spring Boot website</name>
+
+    <properties>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <!-- Documented release; the starter is not on Maven Central yet. -->
+        <spiffe-spring-boot.version>0.1.0-SNAPSHOT</spiffe-spring-boot.version>
+        <spring-boot.version>4.2.0</spring-boot.version>
+        <!-- Feeds the canonical links, Open Graph tags, robots.txt and sitemap.xml. -->
+        <site.url>https://bnasslahsen.github.io/spiffe-spring-boot</site.url>
+        <maven.build.timestamp.format>yyyy-MM-dd</maven.build.timestamp.format>
+        <build.date>${maven.build.timestamp}</build.date>
+        <site.build.directory>${project.build.directory}/site</site.build.directory>
+        <spring-asciidoctor-backends.version>0.0.5</spring-asciidoctor-backends.version>
+    </properties>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.asciidoctor</groupId>
+                <artifactId>asciidoctor-maven-plugin</artifactId>
+                <version>2.2.1</version>
+                <configuration>
+                    <attributes>
+                        <project-version>${spiffe-spring-boot.version}</project-version>
+                        <spring-boot-version>${spring-boot.version}</spring-boot-version>
+                        <site-url>${site.url}</site-url>
+                        <!-- No "Last updated" timestamp, so a rebuild with no source change leaves docs/ identical. -->
+                        <reproducible/>
+                        <!-- shared = docinfo.html and docinfo-header.html on every page; private = <page>-docinfo.html. -->
+                        <docinfo>shared,private</docinfo>
+                    </attributes>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>generate-html-documentation</id>
+                        <phase>generate-resources</phase>
+                        <goals>
+                            <goal>process-asciidoc</goal>
+                        </goals>
+                        <configuration>
+                            <backend>spring-html</backend>
+                            <outputDirectory>${site.build.directory}</outputDirectory>
+                        </configuration>
+                    </execution>
+                </executions>
+                <dependencies>
+                    <dependency>
+                        <groupId>io.spring.asciidoctor.backends</groupId>
+                        <artifactId>spring-asciidoctor-backends</artifactId>
+                        <version>${spring-asciidoctor-backends.version}</version>
+                    </dependency>
+                </dependencies>
+            </plugin>
+            <!-- Runs after Asciidoctor (declared later, same phase): adds the landing page, shared assets and SEO files. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-resources-plugin</artifactId>
+                <version>3.3.1</version>
+                <executions>
+                    <execution>
+                        <id>copy-site-assets</id>
+                        <phase>generate-resources</phase>
+                        <goals>
+                            <goal>copy-resources</goal>
+                        </goals>
+                        <configuration>
+                            <overwrite>true</overwrite>
+                            <outputDirectory>${site.build.directory}</outputDirectory>
+                            <useDefaultDelimiters>false</useDefaultDelimiters>
+                            <delimiters>
+                                <delimiter>${*}</delimiter>
+                            </delimiters>
+                            <resources>
+                                <!-- Only these files carry ${site.url}; the rest is copied untouched. -->
+                                <resource>
+                                    <directory>src/landing</directory>
+                                    <filtering>true</filtering>
+                                    <includes>
+                                        <include>index.html</include>
+                                        <include>404.html</include>
+                                        <include>robots.txt</include>
+                                        <include>sitemap.xml</include>
+                                    </includes>
+                                </resource>
+                                <resource>
+                                    <directory>src/landing</directory>
+                                    <excludes>
+                                        <exclude>index.html</exclude>
+                                        <exclude>404.html</exclude>
+                                        <exclude>robots.txt</exclude>
+                                        <exclude>sitemap.xml</exclude>
+                                    </excludes>
+                                </resource>
+                                <resource>
+                                    <directory>src/docs/asciidoc/img</directory>
+                                    <targetPath>${site.build.directory}/img</targetPath>
+                                </resource>
+                            </resources>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <!-- The spring-html backend always copies Font Awesome and sourcemaps that no page references. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-antrun-plugin</artifactId>
+                <version>3.1.0</version>
+                <executions>
+                    <execution>
+                        <id>delete-unreferenced-assets</id>
+                        <phase>generate-resources</phase>
+                        <goals>
+                            <goal>run</goal>
+                        </goals>
+                        <configuration>
+                            <target>
+                                <delete includeemptydirs="true">
+                                    <fileset dir="${site.build.directory}">
+                                        <include name="fonts/**"/>
+                                        <include name="css/font-awesome.css"/>
+                                        <include name="**/*.map"/>
+                                        <include name="_*.html"/>
+                                        <include name="img/banner-logo.svg"/>
+                                        <include name="img/doc-background*.svg"/>
+                                    </fileset>
+                                </delete>
+                            </target>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>

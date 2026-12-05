@@ -2,6 +2,7 @@
 
 [![CI](https://github.com/bnasslahsen/spiffe-spring-boot/actions/workflows/ci.yml/badge.svg)](https://github.com/bnasslahsen/spiffe-spring-boot/actions/workflows/ci.yml)
 
+**Documentation: [bnasslahsen.github.io/spiffe-spring-boot](https://bnasslahsen.github.io/spiffe-spring-boot/)**: [getting started](https://bnasslahsen.github.io/spiffe-spring-boot/getting-started.html), [features](https://bnasslahsen.github.io/spiffe-spring-boot/features.html), [properties](https://bnasslahsen.github.io/spiffe-spring-boot/properties.html), [FAQ](https://bnasslahsen.github.io/spiffe-spring-boot/faq.html).
 
 This starter gives a Spring Boot application a [SPIFFE](https://spiffe.io) workload identity with no
 identity code in the application. Add one dependency, deploy next to a SPIFFE node agent, and the app

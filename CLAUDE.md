@@ -9,6 +9,8 @@ a Boot app resolves; if a version must ever differ, override Boot's property, ne
 profile carries the Maven Central release plumbing.
 Naming follows Boot's third-party rule (the `spring-boot` prefix is reserved for Spring): groupId
 `org.spiffe-spring-boot`, artifacts `spiffe-spring-boot-*`, packages `org.spiffespringboot.*`.
+The documentation site lives in `site/` (its own Maven build, not a reactor module) and the `Site` workflow
+deploys it to https://bnasslahsen.github.io/spiffe-spring-boot/.
 The demo app and the end-to-end scripts live in the separate `spiffe-spring-boot-sample` repo.
 
 ## Code comment style

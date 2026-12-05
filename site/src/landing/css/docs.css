@@ -1,0 +1,61 @@
+/* Rebrands the spring-html backend: project palette, no Spring artwork, and the shared top navigation. */
+:root {
+  --brand-1: #06b6d4;
+  --brand-2: #6366f1;
+  --color-accent-3: #0891b2;
+  --link-font-color: #0e7490;
+  --hover-link-font-color: #155e75;
+  --layout-banner-height: 64px;
+  --color-accent-1: #eef4f8;
+  --color-accent-2: #dde8f0;
+  --panel-group-background-color: #e2e8f0;
+  --selected-background-color: #0e7490;
+  --tabs-border-color: #0e7490;
+  --tabs-selected-background-color: #0e7490;
+  --tabs-selected-font-color: #ffffff;
+  --toc-active-background-color: #0e7490;
+  --toc-active-font-color: #ffffff;
+  --asciidoctor-admonition-important-background: #b42318;
+}
+html.dark-theme {
+  --color-accent-3: #22d3ee;
+  --link-font-color: #38bdf8;
+  --hover-link-font-color: #7dd3fc;
+  --selected-background-color: #0891b2;
+  --tabs-border-color: #0891b2;
+  --tabs-selected-background-color: #0891b2;
+  --tabs-selected-font-color: #ffffff;
+  --toc-active-background-color: #0891b2;
+  --toc-active-font-color: #ffffff;
+}
+
+#banner { background-image: none !important; display: flex; align-items: center; gap: 1rem; padding: 0 1.25rem; }
+#doc, html.dark-theme #doc { background-image: none !important; }
+#banner-container { border-bottom: 1px solid var(--panel-border-color); }
+
+.site-nav { display: flex; align-items: center; gap: 1.5rem; flex: 1; min-width: 0; font-size: .95rem; }
+.site-nav .brand { display: flex; align-items: center; gap: .55rem; font-weight: 700; color: var(--body-font-dark-color); text-decoration: none; white-space: nowrap; }
+.site-nav .brand img { width: 30px; height: 30px; }
+.site-nav .brand span b { background: linear-gradient(90deg, var(--brand-1), var(--brand-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.site-nav ul { display: flex; gap: 1.1rem; list-style: none; margin: 0; padding: 0; overflow-x: auto; scrollbar-width: none; }
+.site-nav ul a { color: var(--body-font-color); text-decoration: none; white-space: nowrap; padding: .3rem 0; border-bottom: 2px solid transparent; }
+.site-nav ul a:hover, .site-nav ul a[aria-current="page"] { color: var(--body-font-dark-color); border-bottom-color: var(--color-accent-3); }
+.site-nav ul a[aria-current="page"] { font-weight: 600; color: var(--link-font-color); }
+.site-nav .gh { margin-left: auto; display: flex; color: var(--body-font-dark-color); }
+.site-nav .gh svg { width: 22px; height: 22px; fill: currentColor; }
+#switch-theme { position: static !important; flex: none; }
+/* Before the script moves it into the banner, keep the nav readable at the top of the article. */
+#doc > .site-nav { margin-bottom: 1.5rem; flex-wrap: wrap; }
+@media screen and (max-width: 800px) {
+  .site-nav ul { display: none; }
+  #doc > .site-nav ul { display: flex; flex-wrap: wrap; }
+}
+
+.doc .site-callout { border-left: 4px solid var(--color-accent-3); background: var(--color-accent-1); padding: .9rem 1.1rem; border-radius: 6px; }
+.doc table.tableblock { width: 100% !important; table-layout: fixed; display: table; }
+@media screen and (max-width: 800px) { .doc table.tableblock { display: block; table-layout: auto; } }
+.doc table.tableblock code { overflow-wrap: anywhere; }
+.doc .next-steps ul { list-style: none; padding-left: 0; }
+.doc .next-steps li::before { content: "→ "; color: var(--color-accent-3); font-weight: 700; }
+#site-footer { margin: 3rem 0 1rem; padding-top: 1rem; border-top: 1px solid var(--panel-border-color); font-size: .85rem; color: var(--body-font-light-color); }
+#site-footer a { color: inherit; }

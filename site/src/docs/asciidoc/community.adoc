@@ -1,0 +1,46 @@
+= Community, Contributing and Resources
+include::_attributes.adoc[]
+:description: Get help with SPIFFE Spring Boot, contribute to it, and find the SPIFFE, SPIRE and Spring Boot resources behind it.
+
+SPIFFE Spring Boot is open source under the Apache License 2.0, and contributions are welcome.
+
+== Get help
+
+* *Questions and bugs:* open an issue on {repo}/issues[GitHub]. Include your Spring Boot version, your backend (SPIRE, SWA agent or agentless) and the startup log.
+* *Security issues:* do not open a public issue; use GitHub's private vulnerability reporting on the repository.
+
+== Contribute
+
+. Fork {repo}[the repository] and create a branch.
+. Build and run every test with `./mvnw verify`. No agent, cluster or cloud account is needed.
+. Sign off each commit (`git commit -s`) to certify the https://developercertificate.org/[Developer Certificate of Origin].
+. Open a pull request.
+
+Good first contributions: documentation fixes, tests for edge cases, and support for more well-known socket paths.
+
+== Repositories
+
+[cols="2,3",options="header"]
+|===
+| Repository | Contents
+| {repo}[spiffe-spring-boot] | The starter, its auto-configuration and the BOM
+| {sample-repo}[spiffe-spring-boot-sample] | The demo workload and the end-to-end test scripts
+| https://github.com/bnasslahsen/spiffe-spring-boot/tree/main/site[spiffe-spring-boot/site] | This website (built and deployed by the repository's "Site" workflow)
+|===
+
+== Learn more about SPIFFE
+
+* https://spiffe.io/docs/latest/spiffe-about/overview/[SPIFFE overview]: the concepts behind workload identity.
+* https://github.com/spiffe/spiffe/blob/main/standards/SPIFFE_Workload_API.md[SPIFFE Workload API specification]: the protocol the starter speaks.
+* https://spiffe.io/docs/latest/try/[Try SPIRE]: run a SPIRE server and agent locally.
+* https://github.com/spiffe/spiffe-csi[SPIFFE CSI driver]: mount the Workload API socket into Kubernetes pods.
+* https://github.com/spiffe/java-spiffe[java-spiffe]: the SPIFFE library whose model types the starter uses.
+* https://docs.spring.io/spring-boot/reference/features/ssl.html[Spring Boot SSL bundles]: the mechanism the `spiffe` bundle plugs into.
+
+== License and trademarks
+
+The code and this site are licensed under the https://www.apache.org/licenses/LICENSE-2.0[Apache License 2.0].
+
+SPIFFE Spring Boot is an independent project. It is not affiliated with or endorsed by the SPIFFE project, the Cloud Native Computing Foundation, or Broadcom.
+SPIFFE® and SPIRE® are registered trademarks of The Linux Foundation. Spring® and Spring Boot® are trademarks of Broadcom Inc. and/or its subsidiaries. IDIRA and Google Cloud are trademarks of their respective owners.
+They are used here only to identify those projects and products.

@@ -1,0 +1,11 @@
+:idprefix:
+:idseparator: -
+:toc: left
+:toclevels: 2
+:sectanchors:
+:icons: font
+:hide-uri-scheme:
+:tabsize: 4
+:repo: https://github.com/bnasslahsen/spiffe-spring-boot
+:sample-repo: https://github.com/bnasslahsen/spiffe-spring-boot-sample
+:group-id: org.spiffe-spring-boot

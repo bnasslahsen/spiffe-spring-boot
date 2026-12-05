@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SPIFFE Spring Boot: zero-trust workload identity and mTLS for Spring Boot</title>
+<meta name="description" content="Give every Spring Boot service a SPIFFE identity, automatic mutual TLS, certificate rotation and caller authorization, with one dependency and no identity code. Works with SPIRE and IDIRA Secure Workload Access.">
+<link rel="canonical" href="${site.url}/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#0b1220">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SPIFFE Spring Boot">
+<meta property="og:title" content="SPIFFE Spring Boot: zero-trust identity for Spring Boot">
+<meta property="og:description" content="SPIFFE identities, automatic mTLS, rotation and caller authorization for Spring Boot, with one dependency and no identity code.">
+<meta property="og:url" content="${site.url}/">
+<meta property="og:image" content="${site.url}/img/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="${site.url}/img/og-card.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  "name": "SPIFFE Spring Boot",
+  "description": "A Spring Boot starter that gives applications a SPIFFE workload identity, automatic mutual TLS, certificate rotation, caller authorization and JWT-SVID support, backed by SPIRE or IDIRA Secure Workload Access.",
+  "url": "${site.url}/",
+  "codeRepository": "https://github.com/bnasslahsen/spiffe-spring-boot",
+  "programmingLanguage": "Java",
+  "runtimePlatform": "Spring Boot 4.2, Java 21",
+  "license": "https://www.apache.org/licenses/LICENSE-2.0",
+  "keywords": "SPIFFE, SPIRE, Spring Boot, mTLS, workload identity, zero trust, X.509-SVID, JWT-SVID"
+}
+</script>
+<script>
+  (function () {
+    var saved = localStorage.getItem('theme');
+    if (saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches) {
+      document.documentElement.classList.add('dark-theme');
+    }
+  })();
+</script>
+<link rel="stylesheet" href="css/landing.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <nav class="wrap nav" aria-label="Site">
+    <a class="brand" href="index.html"><img src="img/logo.svg" alt="" width="32" height="32"><span><b>SPIFFE</b> Spring Boot</span></a>
+    <ul class="nav-links">
+      <li><a href="overview.html">Overview</a></li>
+      <li><a href="getting-started.html">Getting started</a></li>
+      <li><a href="features.html">Features</a></li>
+      <li><a href="backends.html">Backends</a></li>
+      <li><a href="properties.html">Properties</a></li>
+      <li><a href="faq.html">FAQ</a></li>
+    </ul>
+    <button class="theme" type="button" aria-label="Toggle dark theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+    <a class="gh" href="https://github.com/bnasslahsen/spiffe-spring-boot" aria-label="SPIFFE Spring Boot on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <img class="mascot" src="img/mascot.svg" alt="The SPIFFE Spring Boot mascot: a robot agent holding its passport" width="150" height="150">
+        <p class="eyebrow">Open source · Apache 2.0 · Spring Boot® 4.2 · Java 21</p>
+        <h1>Zero-trust identity for Spring Boot, with <span class="grad">zero identity code</span>.</h1>
+        <p class="lead">SPIFFE Spring Boot gives every service a cryptographic SPIFFE® identity, mutual TLS, automatic certificate rotation and caller authorization. Add one dependency, deploy next to a SPIFFE agent, and you are done.</p>
+        <div class="cta">
+          <a class="btn primary" href="getting-started.html">Get started</a>
+          <a class="btn ghost" href="https://github.com/bnasslahsen/spiffe-spring-boot">View on GitHub</a>
+        </div>
+        <p class="works">Works with <strong>SPIRE®</strong>, <strong>IDIRA Secure Workload Access</strong>, and any SPIFFE Workload API.</p>
+      </div>
+      <div class="code-window" aria-label="The whole integration: one dependency and two properties">
+        <div class="code-bar"><span></span><span></span><span></span><em>the whole integration</em></div>
+        <pre><code><span class="c">&lt;!-- pom.xml --&gt;</span>
+<span class="t">&lt;dependency&gt;</span>
+  <span class="t">&lt;groupId&gt;</span>org.spiffe-spring-boot<span class="t">&lt;/groupId&gt;</span>
+  <span class="t">&lt;artifactId&gt;</span>spiffe-spring-boot-starter<span class="t">&lt;/artifactId&gt;</span>
+<span class="t">&lt;/dependency&gt;</span>
+
+<span class="c"># application.yaml</span>
+<span class="k">server</span>:
+  <span class="k">ssl</span>:
+    <span class="k">bundle</span>: <span class="s">spiffe</span>        <span class="c"># mTLS with the workload's SVID</span>
+    <span class="k">client-auth</span>: <span class="s">need</span>
+<span class="k">spiffe</span>:
+  <span class="k">mtls</span>:
+    <span class="k">server</span>:
+      <span class="k">allowed-ids</span>: <span class="s">spiffe://example.org/ns/shop/*</span></code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="steps wrap" aria-labelledby="steps-title">
+    <h2 id="steps-title" class="center">Secure a service in three steps</h2>
+    <ol class="step-list">
+      <li><span class="num">1</span><h3>Add the starter</h3><p>One Maven or Gradle dependency. No keystores, no secrets, no extra code.</p></li>
+      <li><span class="num">2</span><h3>Point TLS at <code>spiffe</code></h3><p>Set <code>server.ssl.bundle=spiffe</code>, and optionally list the SPIFFE IDs allowed to call you.</p></li>
+      <li><span class="num">3</span><h3>Deploy next to an agent</h3><p>The starter finds the SPIRE or SWA agent socket by itself and keeps the identity rotated.</p></li>
+    </ol>
+  </section>
+
+  <section class="features" aria-labelledby="features-title">
+    <div class="wrap">
+      <h2 id="features-title" class="center">Everything a service needs to prove who it is</h2>
+      <p class="sub center">Each feature switches on only when you use it, through standard Spring Boot mechanisms.</p>
+      <div class="grid">
+        <article class="card">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/><path d="m9 12 2 2 4-4"/></svg>
+          <h3>Automatic mutual TLS</h3>
+          <p>A rotating <code>spiffe</code> SSL bundle for Tomcat, Reactor Netty, <code>RestClient</code> and <code>WebClient</code>.</p>
+          <a href="features.html#ssl-bundle">SSL bundle →</a>
+        </article>
+        <article class="card">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>
+          <h3>Rotation without restarts</h3>
+          <p>New SVIDs from the agent apply live on servers and clients. Health turns DOWN if rotation ever stalls.</p>
+          <a href="features.html#rotation">Rotation →</a>
+        </article>
+        <article class="card">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
+          <h3>Authorize by SPIFFE ID</h3>
+          <p>An allow-list property, a <code>@SpiffePeer</code> controller argument, or Spring Security rules per endpoint.</p>
+          <a href="features.html#peer-authorization">Authorization →</a>
+        </article>
+        <article class="card">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h10M7 14h6"/></svg>
+          <h3>JWT-SVIDs both ways</h3>
+          <p>Bearer tokens on outbound calls, validated on inbound ones through Spring Security's resource server.</p>
+          <a href="features.html#jwt-svid-client">JWT-SVIDs →</a>
+        </article>
+        <article class="card">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="9"/></svg>
+          <h3>Agent or agentless</h3>
+          <p>SPIRE and IDIRA SWA agents over the Workload API, or IDIRA SWA with no node agent on shared GKE.</p>
+          <a href="backends.html">Backends →</a>
+        </article>
+        <article class="card">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>
+          <h3>Observable</h3>
+          <p>A <code>spiffe</code> health indicator and info contributor show the identity, its source and its validity.</p>
+          <a href="features.html#actuator">Actuator →</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="how wrap" aria-labelledby="how-title">
+    <h2 id="how-title" class="center">How it works</h2>
+    <p class="sub center">The agent attests your workload and streams its identity. The starter turns it into Spring Boot configuration.</p>
+    <figure>
+      <img src="img/how-it-works.svg" alt="A Spring Boot application gets its SPIFFE identity from a SPIRE or IDIRA SWA agent over the Workload API, or from swa-server in agentless mode, through the starter" width="1500" height="1120" loading="lazy" decoding="async">
+      <figcaption><a href="overview.html#how-it-works">Read the full explanation →</a></figcaption>
+    </figure>
+  </section>
+
+  <section class="showcase" aria-labelledby="code-title">
+    <div class="wrap">
+      <h2 id="code-title" class="center">Your code stays plain Spring</h2>
+      <div class="two">
+        <div class="code-window small">
+          <div class="code-bar"><span></span><span></span><span></span><em>Who called me?</em></div>
+          <pre><code><span class="a">@GetMapping</span>(<span class="s">"/hello"</span>)
+<span class="k">String</span> hello(<span class="a">@SpiffePeer</span> <span class="k">SpiffeId</span> caller) {
+    <span class="k">return</span> <span class="s">"Hello, "</span> + caller;
+}</code></pre>
+        </div>
+        <div class="code-window small">
+          <div class="code-bar"><span></span><span></span><span></span><em>Call a peer over mTLS</em></div>
+          <pre><code><span class="k">RestClient</span> orders = builder
+    .baseUrl(<span class="s">"https://orders:8443"</span>)
+    .apply(ssl.fromBundle(<span class="s">"spiffe"</span>))
+    .build();</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="proof wrap" aria-labelledby="proof-title">
+    <h2 id="proof-title" class="center">Built to be trusted</h2>
+    <ul class="stats">
+      <li><strong>0</strong><span>lines of identity code in your application</span></li>
+      <li><strong>130</strong><span>tests that run with no agent, cluster or cloud account</span></li>
+      <li><strong>3</strong><span>backends verified end to end on real infrastructure</span></li>
+      <li><strong>0</strong><span>restarts when certificates rotate</span></li>
+    </ul>
+    <p class="center"><a href="demos.html">See the demos and end-to-end results →</a></p>
+  </section>
+
+  <section class="band">
+    <div class="wrap band-inner">
+      <div>
+        <h2>Ready to drop the keystores?</h2>
+        <p>Go from plain HTTP to mutual TLS with SPIFFE identities in a few minutes.</p>
+      </div>
+      <div class="cta">
+        <a class="btn light" href="getting-started.html">Get started</a>
+        <a class="btn outline" href="faq.html">Read the FAQ</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap foot-grid">
+    <div>
+      <a class="brand" href="index.html"><img src="img/logo.svg" alt="" width="28" height="28"><span><b>SPIFFE</b> Spring Boot</span></a>
+      <p>SPIFFE workload identity for Spring Boot, released under the Apache License 2.0.</p>
+    </div>
+    <nav aria-label="Documentation">
+      <h3>Docs</h3>
+      <ul><li><a href="overview.html">Overview</a></li><li><a href="getting-started.html">Getting started</a></li><li><a href="features.html">Features</a></li><li><a href="properties.html">Properties</a></li></ul>
+    </nav>
+    <nav aria-label="More">
+      <h3>More</h3>
+      <ul><li><a href="backends.html">Backends</a></li><li><a href="modules.html">Modules</a></li><li><a href="demos.html">Demos</a></li><li><a href="faq.html">FAQ</a></li></ul>
+    </nav>
+    <nav aria-label="Community">
+      <h3>Community</h3>
+      <ul><li><a href="https://github.com/bnasslahsen/spiffe-spring-boot">GitHub</a></li><li><a href="https://github.com/bnasslahsen/spiffe-spring-boot/issues">Issues</a></li><li><a href="community.html">Contributing</a></li></ul>
+    </nav>
+  </div>
+  <p class="wrap legal">SPIFFE Spring Boot is an independent project, not affiliated with or endorsed by the SPIFFE project, the Cloud Native Computing Foundation, The Linux Foundation, or Broadcom. Spring® and Spring Boot® are trademarks of Broadcom Inc. and/or its subsidiaries. SPIFFE® and SPIRE® are registered trademarks of The Linux Foundation. Other names are trademarks of their respective owners.</p>
+</footer>
+
+<script>
+  document.querySelector('.theme').addEventListener('click', function () {
+    var dark = document.documentElement.classList.toggle('dark-theme');
+    localStorage.setItem('theme', dark ? 'dark' : 'light');
+  });
+</script>
+</body>
+</html>
