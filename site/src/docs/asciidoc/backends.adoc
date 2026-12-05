@@ -50,6 +50,9 @@ When several sources are possible, the starter uses the first that applies:
 
 If none applies, no identity source is created and every SPIFFE feature stays off.
 
+An address set explicitly is used as is: the starter does not check that the socket exists, so with no agent behind it startup fails after `spiffe.workload-api.init-timeout`.
+A malformed address fails startup straight away instead of silently turning SPIFFE off.
+
 [.next-steps]
 == Next steps
 

@@ -1,5 +1,7 @@
 package io.spiffe.springboot.core.workloadapi;
 
+import io.spiffe.workloadapi.Address;
+
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -26,7 +28,7 @@ public record WorkloadApiAddress(Kind kind, String target) {
     private static final String TCP_SCHEME = "tcp://";
 
     /** Environment variable that holds the Workload API address, as defined by the SPIFFE Workload Endpoint spec. */
-    public static final String ENDPOINT_SOCKET_ENV = "SPIFFE_ENDPOINT_SOCKET";
+    public static final String ENDPOINT_SOCKET_ENV = Address.SOCKET_ENV_VARIABLE;
 
     /** Default SPIRE agent socket locations (plain and SPIFFE CSI driver), in probe order. */
     public static final List<String> KNOWN_SOCKETS = List.of(

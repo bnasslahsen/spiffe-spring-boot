@@ -86,7 +86,7 @@ spiffe:
 ----
 
 A request with no SVID gets `401`; a caller that is not on the list gets `403`.
-Health probes under `/actuator/**` and `/error` are never blocked; change that with `spiffe.mtls.server.exclude-paths`.
+Health probes under `/actuator/**` and `/error` are not checked; change that with `spiffe.mtls.server.exclude-paths`.
 
 To know who is calling inside a controller, declare a `@SpiffePeer` argument:
 
@@ -105,7 +105,7 @@ class HelloController {
 
 == Step 4: Call another service over mTLS
 
-Build a `RestClient` from the same bundle. It presents your SVID and checks the server's SPIFFE identity:
+Build a `RestClient` from the same bundle. It presents your SVID and only trusts servers whose SVID chains to your trust bundle; to accept one service only, give it its own xref:features.adoc#per-service-bundles[bundle with an allow-list]:
 
 [source,java,indent=0]
 ----

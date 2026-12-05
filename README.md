@@ -73,20 +73,19 @@ If no agent is found, nothing is configured and the app starts exactly as it wou
 | `SpiffeIdentitySource` bean | a Workload API socket is resolvable and the application defines no `SpiffeIdentitySource` bean of its own | inject it: `spiffeId()`, `x509Svid()`, `fetchJwtSvid(aud)`, `addListener(...)` |
 | **`spiffe` SSL bundle** | an identity source exists | `server.ssl.bundle=spiffe`, `spring.http.clients.ssl.bundle=spiffe`, `RestClientSsl.fromBundle("spiffe")`, `WebClientSsl.fromBundle("spiffe")` |
 | Extra bundles with their own peer allow-list | `spiffe.ssl.bundles.<name>.allowed-ids` | `ssl.fromBundle("<name>")` for a client that must only talk to one service |
-| Peer authorization filter (servlet and WebFlux) | web app, plus `spiffe.mtls.server.allowed-ids` set | 401 without an SVID, 403 for a SPIFFE ID that is not allowed |
+| Peer authorization filter (servlet and WebFlux) | web app; enforces once `spiffe.mtls.server.allowed-ids` is set | 401 without an SVID, 403 for a SPIFFE ID that is not allowed; always records the caller for `@SpiffePeer` |
 | `@SpiffePeer` argument | web app | `String hello(@SpiffePeer SpiffeId caller)` |
 | `SpiffeIdX509PrincipalExtractor` | Spring Security on the classpath | `http.x509(x -> x.x509PrincipalExtractor(extractor))` |
 | `SpiffeAuthorizationManagers` | Spring Security | `.requestMatchers("/admin").access(hasSpiffeId("spiffe://td/ns/ops/*"))` |
-| `SpiffeJwtDecoder` (servlet and reactive) | `spiffe.jwt.resource-server.audiences` set | Boot's resource server then accepts bearer JWT-SVIDs, checked against the agent's JWT bundles |
+| `SpiffeJwtDecoder` (servlet) and a `ReactiveJwtDecoder` (WebFlux) | `spiffe.jwt.resource-server.audiences` set | Boot's resource server then accepts bearer JWT-SVIDs, checked against the agent's JWT bundles |
 | JWT-SVID client interceptors | always (beans); globally only with `spiffe.jwt.client.auto-apply=true` | `RestClient.builder().requestInterceptor(spiffeJwtClientHttpRequestInterceptor)`; set the audience per call with `.attribute(SpiffeJwtAudienceResolver.AUDIENCE_ATTRIBUTE, "aud")` or per host with `spiffe.jwt.client.audiences.<host>` |
 | Health `spiffe` and info `spiffe` | actuator on the classpath | DOWN when the SVID is missing, expired or under `spiffe.health.min-remaining`, which means rotation has stalled |
 
 ### Rotation
 
 When the agent pushes a new SVID, the starter re-registers the `spiffe` SSL bundle:
-- **Tomcat**, **Reactor Netty** and every HTTP client use live key and trust managers that read the current SVID at each handshake.
-
-Neither needs a restart. The integration tests cover both servers.
+**Tomcat**, **Reactor Netty** and every HTTP client use live key and trust managers that read the current SVID at each
+handshake, so nothing needs a restart. The integration tests rotate both servers.
 
 ### Caveats worth knowing
 

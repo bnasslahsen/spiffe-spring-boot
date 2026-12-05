@@ -48,10 +48,7 @@ The tests deploy the demo to real infrastructure and assert on its responses:
 | Suite | Checks
 
 | `spire`
-| Two workloads get their identities from a SPIRE server, agent and CSI driver. alice calls bob over mTLS and bob's `@SpiffePeer` sees alice. bob calling alice gets `403` because he is not on her allow-list. A JWT-SVID call succeeds and the callee sees `sub` = alice; a token for the wrong audience gets `401`. `/actuator/health/spiffe` is UP. One workload sets no `SPIFFE_ENDPOINT_SOCKET`, which proves the starter finds the socket on its own.
-
-| `cross`
-| Calls between two separate trust domains fail the TLS handshake, because neither trusts the other's bundle.
+| Two workloads, carol and dave, get their identities from a SPIRE server, agent and CSI driver. carol calls dave over mTLS and dave's `@SpiffePeer` sees carol. dave calling carol gets `403`, because dave is not on carol's allow-list. A JWT-SVID call succeeds and the callee sees `sub` = carol. `/actuator/health/spiffe` is UP. dave sets no `SPIFFE_ENDPOINT_SOCKET`, which proves the starter finds the socket on its own.
 
 | `rotation`
 | A workload with a 6-minute SVID gets a new certificate serial with no pod restart, and mTLS keeps working.
@@ -62,7 +59,7 @@ The tests deploy the demo to real infrastructure and assert on its responses:
 [cols="1,2,3",options="header"]
 |===
 | Date | SPIRE | Result
-| 2026-11-07 | Helm chart 0.30.4 (SPIRE 1.15.5) | `spire` 6/6, `cross` 2/2, `rotation` 2/2 passed
+| 2026-11-07 | Helm chart 0.30.4 (SPIRE 1.15.5) | `spire` 6/6, `rotation` 2/2 passed
 |===
 
 == Tested without infrastructure, too

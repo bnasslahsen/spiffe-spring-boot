@@ -9,10 +9,9 @@ import org.springframework.security.oauth2.jwt.BadJwtException;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtException;
+import org.springframework.security.oauth2.jwt.MappedJwtClaimSetConverter;
 
 import java.text.ParseException;
-import java.util.Date;
-import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
@@ -21,12 +20,15 @@ import java.util.Map;
  * Validation is delegated to {@link SpiffeJwtValidator}: signature against the current JWT bundles, expiry, audience,
  * then the allowed SPIFFE IDs. A token that fails validation yields a {@link BadJwtException} (an invalid bearer
  * token for Spring Security); a missing JWT bundle set or another identity source failure yields a plain
- * {@link JwtException}. On success, the returned {@link Jwt} carries the token's header and the JWT-SVID claims, with
- * {@link Date} claims converted to {@link java.time.Instant}.
+ * {@link JwtException}. On success, the returned {@link Jwt} carries the token's header and the JWT-SVID claims,
+ * converted as Spring Security's own decoders do ({@link MappedJwtClaimSetConverter#withDefaults}).
  *
  * @author bnasslahsen
  */
 public class SpiffeJwtDecoder implements JwtDecoder {
+
+    // The same claim conversion as Spring Security's own decoders: exp, iat and nbf become Instants, aud a list.
+    private static final MappedJwtClaimSetConverter CLAIMS = MappedJwtClaimSetConverter.withDefaults(Map.of());
 
     private final SpiffeJwtValidator validator;
 
@@ -55,9 +57,7 @@ public class SpiffeJwtDecoder implements JwtDecoder {
         } catch (ParseException ex) {
             throw new BadJwtException("cannot parse JWT-SVID header", ex);
         }
-        Map<String, Object> claims = new LinkedHashMap<>();
-        // Dates become Instants for Spring's claim accessors; a missing iat simply stays missing.
-        svid.getClaims().forEach((name, value) -> claims.put(name, value instanceof Date date ? date.toInstant() : value));
+        Map<String, Object> claims = CLAIMS.convert(svid.getClaims());
         return Jwt.withTokenValue(token).headers(h -> h.putAll(headers)).claims(c -> c.putAll(claims)).build();
     }
 }

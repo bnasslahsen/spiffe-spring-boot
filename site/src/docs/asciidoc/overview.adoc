@@ -92,7 +92,7 @@ See xref:backends.adoc[Backends] for the details.
 
 * It is *not an identity provider*. It does not run SPIRE or any other agent; it consumes the identity they issue.
 * It does *not replace your authorization rules*. It tells you reliably _who_ is calling; you decide _what_ they may do.
-* It does *not change apps that run without an agent*. If no Workload API socket is found, nothing is configured and the app starts exactly as before.
+* It does *not change apps that run without an agent*. If no Workload API socket is found, no SPIFFE feature switches on and the app starts exactly as before.
 
 [.next-steps]
 == Next steps

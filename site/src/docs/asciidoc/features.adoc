@@ -3,19 +3,20 @@ include::_attributes.adoc[]
 :description: Everything SPIFFE Spring Boot auto-configures: the spiffe SSL bundle, rotation, per-service bundles, SPIFFE ID authorization, @SpiffePeer, Spring Security, JWT-SVIDs and Actuator.
 
 Everything on this page is auto-configured. Each feature only switches on when its trigger is present, so you pay for nothing you do not use.
+Every feature also requires `spiffe.enabled` (`true` by default), and all of them except the Spring Security helpers need an identity source.
 
 [cols="2,3",options="header"]
 |===
 | Feature | Activated when
 
 | <<identity-source,`SpiffeIdentitySource` bean>> | a Workload API socket is found and the application defines no `SpiffeIdentitySource` bean of its own
-| <<ssl-bundle,`spiffe` SSL bundle>> | an identity source exists
+| <<ssl-bundle,`spiffe` SSL bundle>> | an identity source exists, unless `spiffe.ssl.enabled=false`
 | <<per-service-bundles,Extra bundles with their own allow-list>> | `spiffe.ssl.bundles.<name>.allowed-ids` is set
-| <<peer-authorization,Peer authorization filter>> | web app and `spiffe.mtls.server.allowed-ids` is set
+| <<peer-authorization,Peer authorization filter>> | web app (servlet or WebFlux); it enforces once `spiffe.mtls.server.allowed-ids` is set, and otherwise only records the caller for `@SpiffePeer`
 | <<spiffe-peer,`@SpiffePeer` argument>> | web app (servlet or WebFlux)
 | <<spring-security,Spring Security integration>> | Spring Security is on the classpath
 | <<jwt-svid-client,JWT-SVID client support>> | always as beans; on every client with `spiffe.jwt.client.auto-apply=true`
-| <<jwt-svid-resource-server,JWT-SVID resource server>> | `spiffe.jwt.resource-server.audiences` is set
+| <<jwt-svid-resource-server,JWT-SVID resource server>> | Spring Security's `JwtDecoder` is on the classpath and `spiffe.jwt.resource-server.audiences` is set
 | <<actuator,Health and info>> | Actuator is on the classpath
 |===
 
@@ -57,14 +58,18 @@ Anything in Spring Boot that accepts a bundle name accepts it:
 | One `WebClient` | `builder.apply(webClientSsl.fromBundle("spiffe"))`
 |===
 
+To restrict which peers the `spiffe` bundle accepts, set `spiffe.ssl.allowed-ids` (<<id-patterns,patterns>>).
+It applies during the TLS handshake on both sides: a server using the bundle refuses other clients, and a client using it refuses other servers.
+Tomcat and Reactor Netty enforce it; other embedded servers are not wired for it, so use the <<peer-authorization,peer authorization filter>> there.
+An empty list accepts any SVID that chains to a trusted bundle.
+
 [[rotation]]
 === Rotation without restarts
 
 When the agent pushes a new SVID, the starter updates the bundle:
 
-* *Tomcat*, *Reactor Netty* and every HTTP client read the current SVID at each TLS handshake through live key and trust managers.
-
-Neither needs a restart, and the integration tests rotate both servers while they run.
+*Tomcat*, *Reactor Netty* and every HTTP client read the current SVID at each TLS handshake through live key and trust managers, so nothing needs a restart.
+The integration tests rotate both servers while they run.
 
 [[spiffe-id-check]]
 === SPIFFE ID checks instead of hostnames
@@ -77,7 +82,8 @@ See the xref:faq.adoc#hostname-verification[FAQ] for the one client that needs c
 == One bundle per upstream service
 
 When a client must only ever talk to one service, give it its own bundle and allow-list.
-The TLS handshake then fails for any other server, even one from your own trust domain:
+The TLS handshake then fails for any other server, even one from your own trust domain.
+A bundle named `spiffe` here replaces the default bundle's allow-list:
 
 [source,yaml,indent=0]
 ----
@@ -111,7 +117,9 @@ spiffe:
 
 * No client certificate: `401 Unauthorized`.
 * A SPIFFE ID that is not allowed: `403 Forbidden`.
-* An empty list turns enforcement off.
+* An empty list enforces nothing; the filter still records the caller for <<spiffe-peer,`@SpiffePeer`>>.
+
+Exclude paths only apply to canonical request paths. A path with `.` or `..` segments, `;` parameters, `%` escapes, `//` or `\` is always enforced, so `/actuator/..;/admin` cannot slip past `/actuator/**`.
 
 [[id-patterns]]
 === ID patterns
@@ -126,10 +134,12 @@ Every `allowed-ids` property in the starter accepts three forms:
 | `spiffe://example.org` | any ID in the trust domain
 |===
 
+Patterns are checked at startup: an invalid one fails the application rather than silently matching nothing.
+
 [[spiffe-peer]]
 == Knowing who called: `@SpiffePeer`
 
-Controllers can receive the caller's SPIFFE ID as an argument, in Spring MVC and WebFlux alike:
+Controllers can receive the caller's SPIFFE ID as an argument, in Spring MVC and WebFlux alike, as a `SpiffeId` or a `String`:
 
 [source,java,indent=0]
 ----
@@ -139,13 +149,15 @@ Map<String, String> hello(@SpiffePeer SpiffeId caller) {
 }
 ----
 
+Without a client certificate the request gets `401`; use `@SpiffePeer(required = false)` to receive `null` instead.
+
 [[spring-security]]
 == Spring Security
 
 With Spring Security on the classpath, the starter provides:
 
 * `SpiffeIdX509PrincipalExtractor`, which makes the SPIFFE ID the authenticated principal of an X.509 login;
-* `SpiffeAuthorizationManagers.hasSpiffeId(...)` and `inTrustDomain(...)`, which authorize requests on that ID with the same <<id-patterns,patterns>>.
+* `SpiffeAuthorizationManagers.hasSpiffeId(...)` and `inTrustDomain(...)`, which authorize requests on that ID with the same <<id-patterns,patterns>>. `hasSpiffeId()` needs at least one pattern.
 
 [source,java,indent=0]
 ----
@@ -179,8 +191,10 @@ RestClient payments = builder
 The audience of each token is resolved in this order:
 
 . a request attribute: `.attribute(SpiffeJwtAudienceResolver.AUDIENCE_ATTRIBUTE, "payments")`;
-. the target host: `spiffe.jwt.client.audiences.<host>`;
+. the target host: `spiffe.jwt.client.audiences.<host:port>`, then `spiffe.jwt.client.audiences.<host>` (a `host:port` key only matches URLs with that explicit port);
 . the default: `spiffe.jwt.client.default-audience`.
+
+When no audience applies, the request goes out without a token. A request that already has an `Authorization` header keeps it.
 
 [source,yaml,indent=0]
 ----
@@ -230,7 +244,8 @@ String payments(@AuthenticationPrincipal Jwt jwt) {
 }
 ----
 
-Both servlet (`SpiffeJwtDecoder`) and reactive applications are supported.
+Servlet applications get a `SpiffeJwtDecoder`; reactive ones a `ReactiveJwtDecoder` named `spiffeReactiveJwtDecoder` that runs the same validation off the event loop.
+The starter is configured before Spring Boot's own resource server, so its decoder wins over one built from `issuer-uri` or `jwk-set-uri`.
 
 [[actuator]]
 == Health and info
@@ -241,6 +256,26 @@ With Actuator present, the starter contributes:
 * a `spiffe` *info contributor* with the SPIFFE ID, the identity source and the SVID validity.
 
 Disable either one the usual Spring Boot way: `management.health.spiffe.enabled=false` or `management.info.spiffe.enabled=false`.
+Spring Boot's own SSL health and info contributors list the `spiffe` bundle too; they only report a certificate once it has expired, while the `spiffe` indicator warns before.
+
+[[replacing-beans]]
+== Replacing the starter's beans
+
+Define one of these beans and the starter backs off from its own:
+
+[cols="2,3",options="header"]
+|===
+| Feature | Bean
+
+| Identity source | any `SpiffeIdentitySource`
+| SSL bundles | a `SpiffeSslBundleRegistrar`
+| Peer authorization (servlet) | a bean named `spiffePeerAuthorizationFilter`
+| Peer authorization (WebFlux) | a `SpiffePeerWebFilter`
+| Spring Security principal | a `SpiffeIdX509PrincipalExtractor`
+| JWT-SVID client | a `SpiffeJwtAudienceResolver`, `SpiffeJwtClientHttpRequestInterceptor` or `SpiffeJwtExchangeFilterFunction`
+| JWT-SVID resource server | a `SpiffeJwtValidator`, `JwtDecoder` or `ReactiveJwtDecoder`
+| Health and info | beans named `spiffeHealthIndicator` or `spiffeInfoContributor`
+|===
 
 [.next-steps]
 == Next steps

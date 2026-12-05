@@ -32,8 +32,11 @@ public final class SpiffeIdMatcher implements Predicate<SpiffeId> {
 
     private final List<String> patterns;
 
+    private final List<Predicate<SpiffeId>> rules;
+
     private SpiffeIdMatcher(List<String> patterns) {
         this.patterns = List.copyOf(patterns);
+        this.rules = this.patterns.stream().map(SpiffeIdMatcher::rule).toList();
     }
 
     /**
@@ -63,9 +66,6 @@ public final class SpiffeIdMatcher implements Predicate<SpiffeId> {
     public static SpiffeIdMatcher of(Collection<String> patterns) {
         if (patterns == null || patterns.isEmpty()) {
             return ANY;
-        }
-        for (String pattern : patterns) {
-            validate(pattern);
         }
         return new SpiffeIdMatcher(List.copyOf(patterns));
     }
@@ -110,39 +110,28 @@ public final class SpiffeIdMatcher implements Predicate<SpiffeId> {
         if (isAny()) {
             return true;
         }
-        String candidate = id.toString();
-        for (String pattern : this.patterns) {
-            if (pattern.endsWith("/*")) {
-                String prefix = pattern.substring(0, pattern.length() - 1);
-                if (candidate.startsWith(prefix)) {
-                    return true;
-                }
-            } else if (isTrustDomainOnly(pattern)) {
-                if (id.getTrustDomain().equals(TrustDomain.parse(pattern))) {
-                    return true;
-                }
-            } else if (candidate.equals(pattern)) {
-                return true;
-            }
-        }
-        return false;
+        return this.rules.stream().anyMatch(rule -> rule.test(id));
     }
 
     private static boolean isTrustDomainOnly(String pattern) {
         return pattern.startsWith(SCHEME) && pattern.indexOf('/', SCHEME.length()) < 0;
     }
 
-    private static void validate(String pattern) {
+    // Parses a pattern once, so an invalid one fails at startup and matching never re-parses it.
+    private static Predicate<SpiffeId> rule(String pattern) {
         if (pattern == null || !pattern.startsWith(SCHEME)) {
             throw new IllegalArgumentException("SPIFFE ID pattern must start with spiffe:// — got \"" + pattern + "\"");
         }
         if (isTrustDomainOnly(pattern)) {
-            TrustDomain.parse(pattern);
-        } else if (pattern.endsWith("/*")) {
-            SpiffeId.parse(pattern.substring(0, pattern.length() - 2));
-        } else {
-            SpiffeId.parse(pattern);
+            TrustDomain trustDomain = TrustDomain.parse(pattern);
+            return id -> id.memberOf(trustDomain);
         }
+        if (pattern.endsWith("/*")) {
+            String prefix = SpiffeId.parse(pattern.substring(0, pattern.length() - 2)) + "/";
+            return id -> id.toString().startsWith(prefix);
+        }
+        SpiffeId exact = SpiffeId.parse(pattern);
+        return exact::equals;
     }
 
     @Override

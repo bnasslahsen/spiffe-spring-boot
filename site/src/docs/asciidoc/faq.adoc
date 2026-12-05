@@ -23,7 +23,7 @@ No. It works wherever a SPIFFE agent serves the Workload API: VMs, bare metal or
 [[without-agent]]
 === What happens when I run the app without an agent, for example on my laptop?
 
-If no socket is configured or found, the starter configures nothing and the app starts exactly as it would without it.
+If no socket is configured or found, no SPIFFE feature switches on and the app starts exactly as it would without the starter.
 If you set `server.ssl.bundle=spiffe` anyway, startup fails because the bundle does not exist, so keep that property in a profile that only production uses.
 
 [[published]]
@@ -76,4 +76,4 @@ Use JWT-SVIDs when something in between terminates TLS, such as an ingress, an A
 [[exclude-health]]
 === My Kubernetes probes get 401 or 403.
 
-The peer authorization filter skips `/actuator/**` and `/error` by default. If your probes hit other paths, add them to `spiffe.mtls.server.exclude-paths`, or serve Actuator on a separate management port.
+The peer authorization filter does not check `/actuator/**` and `/error` by default (canonical paths only). If your probes hit other paths, add them to `spiffe.mtls.server.exclude-paths`, or serve Actuator on a separate management port.
