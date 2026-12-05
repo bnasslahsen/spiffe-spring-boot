@@ -5,6 +5,10 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      # Maven 3.10 fails to deploy snapshots to Central (HTTP 401); see .mvn/wrapper/maven-wrapper.properties.
+      - dependency-name: org.apache.maven:apache-maven
+        versions: ['>= 3.10']
   - package-ecosystem: maven
     directory: /site
     schedule:
