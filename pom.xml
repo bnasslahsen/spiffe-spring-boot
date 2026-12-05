@@ -18,7 +18,7 @@
 
     <name>Spring Boot SPIFFE</name>
     <description>Seamless SPIFFE workload identity for Spring Boot, backed by SPIRE or IDIRA Secure Workload Access.</description>
-    <url>https://github.com/spiffe-spring-boot/spiffe-spring-boot</url>
+    <url>https://github.com/bnasslahsen/spiffe-spring-boot</url>
 
     <licenses>
         <license>
@@ -36,15 +36,15 @@
     </developers>
 
     <scm child.scm.connection.inherit.append.path="false" child.scm.developerConnection.inherit.append.path="false" child.scm.url.inherit.append.path="false">
-        <url>https://github.com/spiffe-spring-boot/spiffe-spring-boot</url>
-        <connection>scm:git:https://github.com/spiffe-spring-boot/spiffe-spring-boot.git</connection>
-        <developerConnection>scm:git:https://github.com/spiffe-spring-boot/spiffe-spring-boot.git</developerConnection>
+        <url>https://github.com/bnasslahsen/spiffe-spring-boot</url>
+        <connection>scm:git:https://github.com/bnasslahsen/spiffe-spring-boot.git</connection>
+        <developerConnection>scm:git:https://github.com/bnasslahsen/spiffe-spring-boot.git</developerConnection>
         <tag>HEAD</tag>
     </scm>
 
     <issueManagement>
         <system>GitHub</system>
-        <url>https://github.com/spiffe-spring-boot/spiffe-spring-boot/issues</url>
+        <url>https://github.com/bnasslahsen/spiffe-spring-boot/issues</url>
     </issueManagement>
 
     <modules>

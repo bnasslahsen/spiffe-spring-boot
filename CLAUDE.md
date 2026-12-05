@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-This repo is `spiffe-spring-boot` (GitHub org `spiffe-spring-boot`): SPIFFE workload identity for Spring Boot 4.2 (Java 21), backed
+This repo is `spiffe-spring-boot` (github.com/bnasslahsen/spiffe-spring-boot): SPIFFE workload identity for Spring Boot 4.2 (Java 21), backed
 by any SPIFFE Workload API (SPIRE agent, IDIRA SWA swa-agent) or, optionally, SWA agentless mode.
 Maven multi-module; `./mvnw verify` from the root runs every test with no live infrastructure.
 The root POM inherits `spring-boot-starter-parent` (as springdoc-openapi does): gRPC and protobuf

@@ -1,8 +1,7 @@
 # Spring Boot SPIFFE Starter
 
-[![CI](https://github.com/spiffe-spring-boot/spiffe-spring-boot/actions/workflows/ci.yml/badge.svg)](https://github.com/spiffe-spring-boot/spiffe-spring-boot/actions/workflows/ci.yml)
+[![CI](https://github.com/bnasslahsen/spiffe-spring-boot/actions/workflows/ci.yml/badge.svg)](https://github.com/bnasslahsen/spiffe-spring-boot/actions/workflows/ci.yml)
 
-**Documentation: [spiffe-spring-boot.org](https://spiffe-spring-boot.org)**: [getting started](https://spiffe-spring-boot.org/getting-started.html), [features](https://spiffe-spring-boot.org/features.html), [properties](https://spiffe-spring-boot.org/properties.html), [FAQ](https://spiffe-spring-boot.org/faq.html).
 
 This starter gives a Spring Boot application a [SPIFFE](https://spiffe.io) workload identity with no
 identity code in the application. Add one dependency, deploy next to a SPIFFE node agent, and the app
@@ -227,7 +226,7 @@ No test needs live infrastructure:
 ## Sample and end-to-end tests
 
 The demo workload and the end-to-end scripts are in
-[`spiffe-spring-boot-sample`](https://github.com/spiffe-spring-boot/spiffe-spring-boot-sample). They deploy the sample to real infrastructure and check the following:
+[`spiffe-spring-boot-sample`](https://github.com/bnasslahsen/spiffe-spring-boot-sample). They deploy the sample to real infrastructure and check the following:
 - `/whoami` returns an identity from the expected trust domain
 - an mTLS call is accepted, and the callee sees the caller's SPIFFE ID
 - a JWT-SVID call is accepted, and the callee sees `sub` set to the caller's ID
