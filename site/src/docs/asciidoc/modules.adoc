@@ -12,13 +12,31 @@ image::img/modules.svg[The modules: starter, autoconfigure and core,width=100%]
 | Artifact | Purpose
 
 | `spiffe-spring-boot-starter`
-| The dependency an application adds. It brings in the auto-configuration and the core.
+| The dependency an application adds. It has no code and brings in the auto-configuration, which brings in the core.
 
 | `spiffe-spring-boot-autoconfigure`
 | All the auto-configuration. Every integration (servlet, WebFlux, Spring Security, HTTP clients, Actuator) is optional and only activates when its classes are on the classpath.
 
 | `spiffe-spring-boot-core`
 | Spring-free code: a Workload API client built on `grpc-netty-shaded`, the identity source, rotating key and trust managers, and the JWT-SVID cache and validator.
+|===
+
+== What each module depends on
+
+Each module depends only on the one below it, so an application gets all three through the starter, at one version.
+
+[cols="2,3",options="header"]
+|===
+| Artifact | Dependencies
+
+| `spiffe-spring-boot-starter`
+| `spring-boot-starter` and `spiffe-spring-boot-autoconfigure`.
+
+| `spiffe-spring-boot-autoconfigure`
+| `spiffe-spring-boot-core` and `spring-boot-autoconfigure`. Optional, so they come from your application: `spring-webmvc`, `spring-webflux`, `spring-boot-tomcat`, `spring-boot-restclient`, `spring-boot-webclient`, `spring-security-web`, `spring-security-oauth2-jose`, `spring-boot-health` and `spring-boot-actuator-autoconfigure`.
+
+| `spiffe-spring-boot-core`
+| `java-spiffe-core` (without its old Bouncy Castle artifacts), `grpc-netty-shaded`, `grpc-protobuf`, `grpc-stub` and `protobuf-java`. No Spring.
 |===
 
 == Dependencies worth knowing

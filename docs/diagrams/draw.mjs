@@ -164,15 +164,15 @@ ${out.join('\n')}
 
   d.box(560, 85, 380, 70, { fill: C.code, title: 'your Spring Boot app' });
   d.arrow([[750, 158], [750, 198]], { label: 'one dependency', lx: 760, ly: 184, anchor: 'start' });
-  d.box(560, 200, 380, 80, { fill: C.starter, title: 'spiffe-spring-boot-starter', lines: ['no code — just the right dependencies'], color: C.green });
+  d.box(560, 200, 380, 80, { fill: C.starter, title: 'spiffe-spring-boot-starter', lines: ['no code: spring-boot-starter + autoconfigure'], color: C.green });
 
   d.frame(40, 320, 1420, 260, 'spiffe-spring-boot-autoconfigure', C.green, '#f4fcf5');
   const ac = [
     ['SpiffeWorkloadApiAutoConfiguration', 'finds the socket → SpiffeIdentitySource'],
-    ['SpiffeSslAutoConfiguration', 'rotating "spiffe" SslBundle (Tomcat + Netty)'],
+    ['SpiffeSslAutoConfiguration', 'rotating "spiffe" SslBundle · Tomcat SSL context'],
     ['SpiffeWebAutoConfiguration', 'peer filter · @SpiffePeer (MVC + WebFlux)'],
     ['SpiffeSecurityAutoConfiguration', 'X.509 principal · hasSpiffeId()'],
-    ['SpiffeResourceServer / JwtClient', 'JwtDecoder · RestClient/WebClient filters'],
+    ['SpiffeResourceServer + JwtClient', 'JwtDecoder · RestClient/WebClient filters'],
     ['SpiffeActuatorAutoConfiguration', 'health "spiffe" · info "spiffe"'],
   ];
   ac.forEach(([t, l], i) => d.box(65 + (i % 3) * 460, 375 + Math.floor(i / 3) * 95, 450, 74, { fill: '#ffffff', title: t, lines: [l], size: 15, titleSize: 17 }));
@@ -181,19 +181,24 @@ ${out.join('\n')}
   d.frame(40, 630, 1420, 250, 'spiffe-spring-boot-core   (plain Java, no Spring)', C.blue, '#f3f9ff');
   const core = [
     ['SpiffeIdentitySource', 'the one API everything uses', C.core],
-    ['WorkloadApiIdentitySource', 'gRPC on a unix socket · reconnects', C.core],
-    ['TLS', 'SpiffeKeyManager · SpiffeTrustManager', C.core],
+    ['WorkloadApiIdentitySource', 'gRPC over unix socket or TCP · reconnects', C.core],
+    ['TLS', 'SpiffeKeyManager · SpiffeTrustManager · SpiffeIdMatcher', C.core],
     ['JWT', 'JwtSvidCache · SpiffeJwtValidator', C.core],
     ['workload.proto', 'straight from the SPIFFE spec', C.dep],
   ];
   core.forEach(([t, l, f], i) => d.box(60 + i * 280, 695, 260, 150, { fill: f, title: t, lines: l.split(' · '), size: 15, titleSize: 18 }));
   d.arrow([[505, 583], [505, 627]], { color: C.blue });
   d.arrow([[1235, 583], [1235, 627]], { color: C.blue });
-  d.arrow([[560, 240], [20, 240], [20, 770], [40, 770]], { color: C.green, dashed: true });
 
-  const deps = ['java-spiffe-core  (model + validation)', 'grpc-netty-shaded  (epoll / NIO sockets)', 'Spring Boot 4.2 · Java 25'];
-  deps.forEach((t, i) => d.box(150 + i * 420, 930, 380, 64, { fill: C.dep, lines: [t], size: 16 }));
-  for (const x of [340, 760, 1180]) d.arrow([[x, 883], [x, 926]], { color: '#868e96' });
+  // core depends on java-spiffe and gRPC only; Spring Boot is the auto-configuration's dependency.
+  const deps = [
+    ['java-spiffe-core', 'SPIFFE ID, SVID and bundle model'],
+    ['grpc-netty-shaded + protobuf', 'versions managed by Spring Boot'],
+    ['Spring Boot 4.2 · Java 25', 'web, security, actuator: optional'],
+  ];
+  deps.forEach((l, i) => d.box(150 + i * 420, 922, 380, 76, { fill: C.dep, lines: l, size: 16 }));
+  for (const x of [340, 760]) d.arrow([[x, 883], [x, 918]], { color: '#868e96' });
+  d.arrow([[1460, 450], [1484, 450], [1484, 960], [1374, 960]], { color: C.green });
 
   d.note(1100, 85, 330, 150, ['every integration is optional:', 'it switches on only when its', 'Spring module is on your', 'classpath.'], 2);
   d.logo(574, 97, 46, L.spring);

@@ -24,6 +24,9 @@
 
 ### Changed
 - Java 25 is now the minimum (was Java 21).
+- Leaner dependencies: the starter depends on the auto-configuration only (the core comes with it), and the unused
+  optional `spring-boot-servlet`, `jakarta.servlet-api`, `spring-security-config` and
+  `spring-security-oauth2-resource-server` dependencies are gone. Generated gRPC code no longer needs `javax.annotation-api`.
 - Maven groupId is now `io.github.bnasslahsen` (was `org.spiffe-spring-boot`); artifact IDs are unchanged.
 - Java packages moved from `org.spiffespringboot.*` to `io.spiffe.springboot.*`.
 - `SpiffeIdentityException` moved to `io.spiffe.springboot.core.exception`.

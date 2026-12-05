@@ -58,7 +58,6 @@
         <!-- Pre-1.0 and pinned: only the model types and validators are used, never its Workload API client. -->
         <java-spiffe.version>0.9.0</java-spiffe.version>
         <bouncycastle.version>1.82</bouncycastle.version>
-        <javax-annotation-api.version>1.3.2</javax-annotation-api.version>
         <os-maven-plugin.version>1.7.1</os-maven-plugin.version>
         <xolstice-protobuf-maven-plugin.version>0.6.1</xolstice-protobuf-maven-plugin.version>
         <maven-gpg-plugin.version>3.2.8</maven-gpg-plugin.version>
@@ -114,12 +113,6 @@
                 <artifactId>bcpkix-jdk18on</artifactId>
                 <version>${bouncycastle.version}</version>
             </dependency>
-            <!-- protoc-gen-grpc-java emits @javax.annotation.Generated, which is neither in the JDK nor in jakarta.* -->
-            <dependency>
-                <groupId>javax.annotation</groupId>
-                <artifactId>javax.annotation-api</artifactId>
-                <version>${javax-annotation-api.version}</version>
-            </dependency>
         </dependencies>
     </dependencyManagement>
 
@@ -157,6 +150,8 @@
                         <protocArtifact>com.google.protobuf:protoc:${protobuf-java.version}:exe:${os.detected.classifier}</protocArtifact>
                         <pluginId>grpc-java</pluginId>
                         <pluginArtifact>io.grpc:protoc-gen-grpc-java:${grpc-java.version}:exe:${os.detected.classifier}</pluginArtifact>
+                        <!-- Leaves out @javax.annotation.Generated, which would otherwise need javax.annotation-api. -->
+                        <pluginParameter>@generated=omit</pluginParameter>
                     </configuration>
                 </plugin>
             </plugins>
@@ -242,8 +237,6 @@
                         </executions>
                         <configuration>
                             <doclint>all,-missing</doclint>
-                            <!-- Classpath, not module path: tomcat-embed-core repackages jakarta.servlet, a split package for JPMS. -->
-                            <legacyMode>true</legacyMode>
                             <excludePackageNames>io.spiffe.springboot.core.workloadapi.grpc:*.internal</excludePackageNames>
                         </configuration>
                     </plugin>

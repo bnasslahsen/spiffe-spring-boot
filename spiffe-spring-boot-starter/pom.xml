@@ -28,10 +28,6 @@
             <groupId>io.github.bnasslahsen</groupId>
             <artifactId>spiffe-spring-boot-autoconfigure</artifactId>
         </dependency>
-        <dependency>
-            <groupId>io.github.bnasslahsen</groupId>
-            <artifactId>spiffe-spring-boot-core</artifactId>
-        </dependency>
     </dependencies>
 
     <profiles>
