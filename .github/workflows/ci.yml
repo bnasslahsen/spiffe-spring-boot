@@ -30,7 +30,7 @@ jobs:
           cache: maven
       # setup-java caches ~/.m2/repository only; this keeps the Maven distribution the wrapper downloads.
       - name: Cache the Maven wrapper distribution
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.m2/wrapper
           key: maven-wrapper-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
@@ -38,7 +38,7 @@ jobs:
         run: ./mvnw $MAVEN_ARGS verify -Pcoverage
       - name: Cache SonarCloud packages
         if: env.SONAR_TOKEN != ''
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.sonar/cache
           key: ${{ runner.os }}-sonar
@@ -66,7 +66,7 @@ jobs:
           java-version: '17'
           cache: maven
       - name: Cache the Maven wrapper distribution
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.m2/wrapper
           key: maven-wrapper-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
