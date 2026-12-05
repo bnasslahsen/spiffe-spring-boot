@@ -38,7 +38,7 @@ jobs:
       - name: Check the version is a snapshot
         id: version
         run: |
-          version=$(./mvnw -q help:evaluate -Dexpression=project.version -DforceStdout)
+          version=$(sed -n '/<artifactId>spiffe-spring-boot-parent<\/artifactId>/{n;s:.*<version>\(.*\)</version>.*:\1:p;q;}' pom.xml)
           echo "version=$version" >> "$GITHUB_OUTPUT"
           case "$version" in *-SNAPSHOT) echo "Publishing $version";; *) echo "::notice::$version is not a snapshot; nothing to publish";; esac
       # Snapshots need no signature; skipped where the secrets are unavailable, such as forks.
