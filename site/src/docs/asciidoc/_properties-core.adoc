@@ -64,7 +64,7 @@
 | How long startup waits for the first X.509 SVID.
 
 | `spiffe.workload-api.known-sockets`
-| the SPIRE and SWA paths listed in xref:getting-started.adoc#step-5-run-it-next-to-an-agent[Getting started]
+| the well-known agent socket paths listed in xref:getting-started.adoc#step-5-run-it-next-to-an-agent[Getting started]
 | Paths probed, in order, when neither socket nor SPIFFE_ENDPOINT_SOCKET is set.
 
 | `spiffe.workload-api.max-backoff`

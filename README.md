@@ -14,27 +14,18 @@ gets:
 - JWT-SVID validation for inbound calls
 - actuator health and info
 
-It works with:
-
-| Backend | How the app gets its identity |
-|---|---|
-| **[SPIRE](https://github.com/spiffe/spire)** agent | Standard SPIFFE Workload API over a unix socket |
-| **IDIRA Secure Workload Access** (`swa-agent`) | Standard SPIFFE Workload API over a unix socket |
-| **IDIRA SWA, agentless** (no node agent, e.g. shared GKE) | Optional `spiffe-spring-boot-swa-agentless` module: the app exchanges its GCP metadata ID token for SVIDs through swa-server's `IdentityExchange` gRPC |
+The identity always comes from a SPIFFE Workload API, such as a **[SPIRE](https://github.com/spiffe/spire)** agent's, over a unix socket (or TCP).
+Any SPIFFE Workload API implementation works.
 
 Requirements: Spring Boot 4.2 and Java 21.
 
 ## How it works
 
-![How a Spring Boot application gets its SPIFFE identity from SPIRE or IDIRA SWA through the starter](docs/images/how-it-works.svg)
+![How a Spring Boot application gets its SPIFFE identity from a SPIFFE Workload API such as SPIRE through the starter](docs/images/how-it-works.svg)
 
-1. **With a node agent** (SPIRE agent or `swa-agent`):
-   - The starter finds the agent's Workload API socket and streams the workload's X.509-SVID and trust bundles from it.
-   - It turns them into a rotating `spiffe` SSL bundle for Tomcat, Netty, `RestClient` and `WebClient`.
-   - It also serves JWT-SVIDs on demand.
-2. **With no agent at all** (IDIRA SWA agentless, e.g. on shared GKE):
-   - The optional agentless module presents the pod's Workload Identity token to swa-server's `IdentityExchange` and gets SVIDs back.
-   - Everything above it works the same way.
+- The starter finds the agent's Workload API socket (for example a SPIRE agent's) and streams the workload's X.509-SVID and trust bundles from it.
+- It turns them into a rotating `spiffe` SSL bundle for Tomcat, Netty, `RestClient` and `WebClient`.
+- It also serves JWT-SVIDs on demand.
 
 Your code never touches certificates or tokens: it sets `server.ssl.bundle=spiffe` and, if it wants, an allow-list.
 
@@ -42,7 +33,7 @@ Your code never touches certificates or tokens: it sets `server.ssl.bundle=spiff
 
 ```xml
 <dependency>
-    <groupId>org.spiffe-spring-boot</groupId>
+    <groupId>io.github.bnasslahsen</groupId>
     <artifactId>spiffe-spring-boot-starter</artifactId>
     <version>0.1.0-SNAPSHOT</version>
 </dependency>
@@ -70,8 +61,8 @@ That is the whole integration. The starter finds the agent socket in this order:
 | `/run/spire/sockets/agent.sock` | SPIRE |
 | `/run/spire/agent-sockets/api.sock` | SPIRE |
 | `/spiffe-workload-api/spire-agent.sock` | SPIRE (CSI driver) |
-| `/tmp/swa-agent/public/api.sock` | SWA (Kubernetes) |
-| `/run/swa-agent/api.sock` | SWA (VM) |
+| `/tmp/swa-agent/public/api.sock` | swa-agent (Kubernetes) |
+| `/run/swa-agent/api.sock` | swa-agent (VM) |
 
 If no agent is found, nothing is configured and the app starts exactly as it would without the starter.
 
@@ -79,7 +70,7 @@ If no agent is found, nothing is configured and the app starts exactly as it wou
 
 | Feature | Activated when | How to use it |
 |---|---|---|
-| `SpiffeIdentitySource` bean | a Workload API socket is resolvable (or agentless is configured) | inject it: `spiffeId()`, `x509Svid()`, `fetchJwtSvid(aud)`, `addListener(...)` |
+| `SpiffeIdentitySource` bean | a Workload API socket is resolvable and the application defines no `SpiffeIdentitySource` bean of its own | inject it: `spiffeId()`, `x509Svid()`, `fetchJwtSvid(aud)`, `addListener(...)` |
 | **`spiffe` SSL bundle** | an identity source exists | `server.ssl.bundle=spiffe`, `spring.http.clients.ssl.bundle=spiffe`, `RestClientSsl.fromBundle("spiffe")`, `WebClientSsl.fromBundle("spiffe")` |
 | Extra bundles with their own peer allow-list | `spiffe.ssl.bundles.<name>.allowed-ids` | `ssl.fromBundle("<name>")` for a client that must only talk to one service |
 | Peer authorization filter (servlet and WebFlux) | web app, plus `spiffe.mtls.server.allowed-ids` set | 401 without an SVID, 403 for a SPIFFE ID that is not allowed |
@@ -104,7 +95,6 @@ Neither needs a restart. The integration tests cover both servers.
   - The JDK `HttpClient`, Reactor Netty and `RestClient`/`WebClient` built on them all work, because the starter's `X509ExtendedTrustManager` does the check instead.
   - Apache HttpClient 5 always adds its own hostname verifier. Prefer the JDK or Reactor client factory for SPIFFE calls.
 - **Tomcat and peer allow-lists.** Tomcat builds its trust from the bundle's trust store, so the TLS layer accepts any SVID from a trusted trust domain. Per-ID enforcement happens in the peer authorization filter (or in Spring Security). On Netty it happens in both places.
-- **Inbound JWT-SVIDs in agentless mode** need `spiffe.swa.agentless.jwt-bundle-url` (the trust domain's JWKS), because no agent streams JWT bundles.
 
 ## Configuration reference
 
@@ -112,7 +102,7 @@ Neither needs a restart. The integration tests cover both servers.
 |---|---|---|
 | `spiffe.enabled` | `true` | Master switch |
 | `spiffe.workload-api.socket` | — | `unix:///path` or `tcp://host:port`; otherwise `SPIFFE_ENDPOINT_SOCKET`, then the known paths |
-| `spiffe.workload-api.known-sockets` | SPIRE + SWA paths | Paths probed in order |
+| `spiffe.workload-api.known-sockets` | the paths listed above | Paths probed in order |
 | `spiffe.workload-api.init-timeout` | `30s` | How long startup waits for the first SVID before failing with an actionable message |
 | `spiffe.workload-api.svid-hint` | — | Pick an SVID by hint when the agent issues several |
 | `spiffe.workload-api.max-backoff` | `30s` | Reconnect backoff ceiling when the agent restarts |
@@ -135,61 +125,15 @@ ID patterns accept three forms everywhere:
 - a path prefix: `spiffe://td/ns/a/*`
 - a whole trust domain: `spiffe://td`
 
-## IDIRA SWA agentless mode
-
-Use this mode where no node agent can run (a shared GKE cluster). Add the module:
-
-```xml
-<dependency>
-    <groupId>org.spiffe-spring-boot</groupId>
-    <artifactId>spiffe-spring-boot-swa-agentless</artifactId>
-    <version>0.1.0-SNAPSHOT</version>
-</dependency>
-```
-
-```yaml
-spiffe:
-  swa:
-    agentless:
-      server-address: swa-server.my-namespace.svc.cluster.local:8443
-      trust-domain: swa-java.demo
-      ca-bundle-url: https://<secrets-manager-api-url>/swa/trust-domains/swa-java.demo/.well-known/ca-bundles
-      jwt-bundle-url: https://<secrets-manager-api-url>/swa/trust-domains/swa-java.demo/.well-known/jwks   # optional
-```
-
-How it works:
-1. At startup the app presents its GKE Workload Identity token (from the metadata server) to swa-server's `Exchange` RPC.
-2. It receives an X.509-SVID for a locally generated key.
-3. It renews that SVID at half-life (`renew-ratio`).
-4. It mints JWT-SVIDs over mTLS with `FetchJWTSVID`, without presenting the platform token again.
-
-Configured agentless mode takes precedence over any Workload API socket. Everything in the table above works the same way on top of it.
-
-The IdentityExchange client is vendored from
-[`swa-spiffe-java`](https://github.com/bnasslahsen/swa-spiffe-java) (commit `10917b1`) with only its Java packages renamed.
-
-| Property | Default | Meaning |
-|---|---|---|
-| `spiffe.swa.agentless.server-address` | — | swa-server `host:port`; setting it turns agentless mode on |
-| `spiffe.swa.agentless.trust-domain` | — | Required |
-| `spiffe.swa.agentless.ca-bundle-url` / `ca-bundle-path` | — | Trust-domain CA (the URL may serve JSON or `?format=pem`) |
-| `spiffe.swa.agentless.server-spiffe-id` | `spiffe://<td>/server` | The identity swa-server must present |
-| `spiffe.swa.agentless.credential-audience` | `urn:panw:swa` | Audience of the platform token |
-| `spiffe.swa.agentless.metadata-base-url` | GCE metadata server | Override it for tests |
-| `spiffe.swa.agentless.renew-ratio` | `0.5` | Fraction of the SVID lifetime after which it is re-exchanged |
-| `spiffe.swa.agentless.jwt-bundle-url` | — | JWKS used to validate inbound JWT-SVIDs |
-| `spiffe.swa.agentless.timeout` | `30s` | RPC and HTTP timeout |
-
 ## Modules
 
-![The modules: starter, autoconfigure, optional SWA agentless, and core](docs/images/modules.svg)
+![The modules: starter, autoconfigure and core](docs/images/modules.svg)
 
 | Module | Purpose |
 |---|---|
 | `spiffe-spring-boot-core` | Spring-free code:<br>- a Workload API client built on `grpc-netty-shaded` (epoll on Linux, NIO unix sockets elsewhere, no extra native jars)<br>- the identity source<br>- rotating key and trust managers<br>- the JWT-SVID cache and validator |
 | `spiffe-spring-boot-autoconfigure` | All auto-configuration. Every integration is optional and conditional on its classpath |
 | `spiffe-spring-boot-starter` | The dependency an application adds |
-| `spiffe-spring-boot-swa-agentless` | Optional IDIRA SWA agentless identity source |
 | `spiffe-spring-boot-bom` | Bill of materials that keeps every module on one version |
 
 To pull several modules without repeating the version, import the BOM:
@@ -198,7 +142,7 @@ To pull several modules without repeating the version, import the BOM:
 <dependencyManagement>
     <dependencies>
         <dependency>
-            <groupId>org.spiffe-spring-boot</groupId>
+            <groupId>io.github.bnasslahsen</groupId>
             <artifactId>spiffe-spring-boot-bom</artifactId>
             <version>0.1.0-SNAPSHOT</version>
             <type>pom</type>
@@ -221,7 +165,6 @@ transport artifacts.
 No test needs live infrastructure:
 - A fake Workload API serves real unix sockets and in-process channels, enforces the `workload.spiffe.io` header, and pushes rotations.
 - A throwaway SPIFFE PKI and a JWT minter supply certificates and tokens.
-- A fake swa-server stands in for SWA in agentless tests.
 - Real Tomcat and Reactor Netty servers are started with `server.ssl.bundle=spiffe` and rotated while running.
 
 ## Sample and end-to-end tests
@@ -235,14 +178,11 @@ The demo workload and the end-to-end scripts are in
 - a cross-trust-domain call fails the handshake
 - the served certificate rotates with no restart
 
-The scripts target three deployments:
-- SPIRE on a k3s VM
-- IDIRA SWA (`swa-agent`) on the same VM
-- SWA agentless on GKE
+The scripts target a SPIRE agent on a k3s VM.
 
 
 ## License
 
-The logos in the diagrams (Spring Boot, SPIFFE, SPIRE, IDIRA, Google Cloud) are trademarks of their respective owners and are used only to identify those projects and products.
+The logos in the diagrams (Spring Boot, SPIFFE, SPIRE) are trademarks of their respective owners and are used only to identify those projects and products.
 
 Apache License 2.0.

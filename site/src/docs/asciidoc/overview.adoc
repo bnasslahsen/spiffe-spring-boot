@@ -50,7 +50,7 @@ SPIFFE Spring Boot connects that platform identity to Spring Boot, so applicatio
 
 == What the starter does
 
-* *Finds the agent* on its own: an explicit setting, `SPIFFE_ENDPOINT_SOCKET`, or the well-known SPIRE and SWA socket paths.
+* *Finds the agent* on its own: an explicit setting, `SPIFFE_ENDPOINT_SOCKET`, or a list of well-known socket paths.
 * *Keeps the identity fresh*: it streams the X.509-SVID and trust bundles and applies every rotation without a restart.
 * *Turns on mTLS* through a standard Spring Boot SSL bundle called `spiffe`, for Tomcat, Reactor Netty, `RestClient` and `WebClient`.
 * *Authorizes callers by SPIFFE ID*, with an allow-list property, a `@SpiffePeer` controller argument, or Spring Security authorization managers.
@@ -59,12 +59,11 @@ SPIFFE Spring Boot connects that platform identity to Spring Boot, so applicatio
 
 == How it works
 
-image::img/how-it-works.svg[How a Spring Boot application gets its SPIFFE identity from SPIRE or IDIRA SWA through the starter,width=100%]
+image::img/how-it-works.svg[How a Spring Boot application gets its SPIFFE identity from a SPIFFE Workload API such as SPIRE through the starter,width=100%]
 
-. *With a node agent* (SPIRE agent or IDIRA `swa-agent`), the starter opens the agent's Workload API socket and streams the workload's X.509-SVID and trust bundles.
+. The starter opens the local agent's (for example the SPIRE agent's) Workload API socket and streams the workload's X.509-SVID and trust bundles.
 . It turns them into a rotating `spiffe` SSL bundle that Spring Boot's servers and HTTP clients use like any other bundle.
 . It fetches JWT-SVIDs from the agent on demand and caches them until they approach expiry.
-. *With no agent at all* (IDIRA SWA agentless, for example on a shared GKE cluster), an optional module exchanges the pod's platform token for SVIDs. Everything above it works the same way.
 
 Your code never touches a certificate, a key or a token. In the simplest case it only sets `server.ssl.bundle=spiffe`.
 
@@ -77,26 +76,23 @@ Your code never touches a certificate, a key or a token. In the simplest case it
 | https://github.com/spiffe/spire[SPIRE] agent
 | The standard SPIFFE Workload API over a unix socket.
 
-| IDIRA Secure Workload Access (`swa-agent`)
-| The standard SPIFFE Workload API over a unix socket.
-
-| IDIRA SWA, agentless
-| The optional `spiffe-spring-boot-swa-agentless` module exchanges the pod's GCP metadata ID token for SVIDs through swa-server's `IdentityExchange` gRPC API.
+| Any other SPIFFE Workload API implementation
+| The standard SPIFFE Workload API over a unix socket (or TCP).
 |===
 
-Any other agent that implements the SPIFFE Workload API works as well. See xref:backends.adoc[Backends] for the details of each one.
+See xref:backends.adoc[Backends] for the details.
 
 == Requirements
 
 * Java 21 or later
 * Spring Boot {spring-boot-version} (the 4.2 line)
-* A SPIFFE Workload API agent next to the app, or an IDIRA SWA server for agentless mode
+* A SPIFFE Workload API agent next to the app, such as a SPIRE agent
 
 == What it is not
 
-* It is *not an identity provider*. It does not run SPIRE or SWA; it consumes the identity they issue.
+* It is *not an identity provider*. It does not run SPIRE or any other agent; it consumes the identity they issue.
 * It does *not replace your authorization rules*. It tells you reliably _who_ is calling; you decide _what_ they may do.
-* It does *not change apps that run without an agent*. If no Workload API socket is found and agentless mode is off, nothing is configured and the app starts exactly as before.
+* It does *not change apps that run without an agent*. If no Workload API socket is found, nothing is configured and the app starts exactly as before.
 
 [.next-steps]
 == Next steps

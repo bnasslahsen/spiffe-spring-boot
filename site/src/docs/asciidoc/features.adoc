@@ -8,7 +8,7 @@ Everything on this page is auto-configured. Each feature only switches on when i
 |===
 | Feature | Activated when
 
-| <<identity-source,`SpiffeIdentitySource` bean>> | a Workload API socket is found, or agentless mode is configured
+| <<identity-source,`SpiffeIdentitySource` bean>> | a Workload API socket is found and the application defines no `SpiffeIdentitySource` bean of its own
 | <<ssl-bundle,`spiffe` SSL bundle>> | an identity source exists
 | <<per-service-bundles,Extra bundles with their own allow-list>> | `spiffe.ssl.bundles.<name>.allowed-ids` is set
 | <<peer-authorization,Peer authorization filter>> | web app and `spiffe.mtls.server.allowed-ids` is set
@@ -34,7 +34,7 @@ Everything on this page is auto-configured. Each feature only switches on when i
 | `fetchJwtSvid(audience, ...)` | a JWT-SVID for the audiences, cached until it nears expiry
 | `jwtBundles()` | the JWT signing keys used to validate inbound JWT-SVIDs
 | `addListener(listener)` | a callback on every rotation
-| `sourceType()` | where the identity comes from, such as `workload-api` or `swa-agentless`
+| `sourceType()` | where the identity comes from, such as `workload-api`
 |===
 
 [source,java,indent=0]
@@ -246,6 +246,6 @@ Disable either one the usual Spring Boot way: `management.health.spiffe.enabled=
 [.next-steps]
 == Next steps
 
-* xref:backends.adoc[Backends]: SPIRE, IDIRA SWA, and agentless mode.
+* xref:backends.adoc[Backends]: SPIRE and other Workload API implementations.
 * xref:properties.adoc[Configuration properties]: the full reference.
 * xref:faq.adoc[FAQ]: caveats and troubleshooting.

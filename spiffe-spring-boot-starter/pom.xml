@@ -5,18 +5,18 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>org.spiffe-spring-boot</groupId>
+        <groupId>io.github.bnasslahsen</groupId>
         <artifactId>spiffe-spring-boot-parent</artifactId>
         <version>0.1.0-SNAPSHOT</version>
     </parent>
 
-    <!-- The one dependency an application adds; add spiffe-spring-boot-swa-agentless as well for SWA with no node agent. -->
+    <!-- The one dependency an application adds. -->
     <artifactId>spiffe-spring-boot-starter</artifactId>
     <name>Spring Boot SPIFFE :: Starter</name>
-    <description>Starter for SPIFFE workload identity in Spring Boot, backed by any SPIFFE Workload API (SPIRE, IDIRA SWA).</description>
+    <description>Starter for SPIFFE workload identity in Spring Boot, backed by any SPIFFE Workload API (such as a SPIRE agent).</description>
 
     <properties>
-        <automatic-module-name>org.spiffespringboot.starter</automatic-module-name>
+        <automatic-module-name>io.spiffe.springboot.starter</automatic-module-name>
     </properties>
 
     <dependencies>
@@ -25,11 +25,11 @@
             <artifactId>spring-boot-starter</artifactId>
         </dependency>
         <dependency>
-            <groupId>org.spiffe-spring-boot</groupId>
+            <groupId>io.github.bnasslahsen</groupId>
             <artifactId>spiffe-spring-boot-autoconfigure</artifactId>
         </dependency>
         <dependency>
-            <groupId>org.spiffe-spring-boot</groupId>
+            <groupId>io.github.bnasslahsen</groupId>
             <artifactId>spiffe-spring-boot-core</artifactId>
         </dependency>
     </dependencies>

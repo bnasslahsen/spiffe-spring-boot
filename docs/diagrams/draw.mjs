@@ -9,14 +9,13 @@ const caveat = font('./node_modules/@fontsource/caveat/files/caveat-latin-700-no
 
 const logo = (f, type) => `data:${type};base64,${fs.readFileSync(new URL('./logos/' + f, import.meta.url)).toString('base64')}`;
 const L = {
-  spring: logo('springboot.svg', 'image/svg+xml'), gcp: logo('googlecloud.svg', 'image/svg+xml'),
-  spiffe: logo('spiffe-mark.png', 'image/png'), idira: logo('idira-mark.png', 'image/png'),
+  spring: logo('springboot.svg', 'image/svg+xml'), spiffe: logo('spiffe-mark.png', 'image/png'),
   spire: logo('spire.svg', 'image/svg+xml'),
 };
 
 const C = {
   ink: '#1e1e1e', app: '#e7f5ff', code: '#fff9db', starter: '#d3f9d8', spire: '#e5dbff',
-  swa: '#ffe8cc', tenant: '#ffdeeb', peer: '#f1f3f5', note: '#fff3bf', core: '#e3fafc', dep: '#f8f9fa',
+  peer: '#f1f3f5', note: '#fff3bf', core: '#e3fafc', dep: '#f8f9fa',
   blue: '#1971c2', green: '#2f9e44', orange: '#e8590c', violet: '#6741d9', red: '#c92a2a',
 };
 
@@ -134,7 +133,6 @@ ${out.join('\n')}
   d.box(780, 170, 430, 85, { fill: '#ffffff', title: 'SPIFFE Workload API', lines: ['unix socket, mounted into the pod'], color: C.violet });
   d.arrow([[648, 650], [720, 650], [720, 212], [776, 212]], { color: C.violet });
   d.text(732, 612, ['Workload API', '(auto-detected)'], { size: 16, color: C.violet });
-  d.circle(720, 470, 34, '1', C.violet);
   d.arrow([[890, 258], [890, 318]], { color: C.violet });
   d.arrow([[1100, 258], [1100, 318]], { color: C.violet });
   d.text(995, 300, 'either', { size: 17, anchor: 'middle', color: C.violet });
@@ -143,45 +141,32 @@ ${out.join('\n')}
   d.box(780, 470, 210, 95, { fill: C.spire, title: 'SPIRE server', lines: ['issues SVIDs'] });
   d.arrow([[885, 418], [885, 466]], { label: 'node attestation', lx: 893, ly: 448, anchor: 'start', size: 14 });
 
-  d.box(1010, 320, 210, 95, { fill: C.swa, title: 'swa-agent', lines: ['IDIRA SWA, per node'] });
-  d.box(1010, 470, 210, 95, { fill: C.swa, title: 'swa-server', lines: ['in your cluster'] });
-  d.arrow([[1115, 418], [1115, 466]], { label: 'k8s_psat', lx: 1123, ly: 448, anchor: 'start', size: 14 });
+  d.box(1010, 320, 210, 95, { fill: C.peer, title: 'any other agent', lines: ['same Workload API'] });
+  d.box(1010, 470, 210, 95, { fill: C.peer, title: 'its server', lines: ['issues SVIDs'] });
+  d.arrow([[1115, 418], [1115, 466]], { label: 'attestation', lx: 1123, ly: 448, anchor: 'start', size: 14 });
 
-  d.box(1250, 470, 210, 95, { fill: C.swa, title: 'swa-server', lines: ['IdentityExchange gRPC'] });
-  d.box(1110, 640, 260, 100, { fill: C.tenant, title: 'IDIRA tenant', lines: ['trust domain · policy', 'CA bundle · JWKS'] });
-  d.arrow([[1115, 568], [1170, 636]], { color: C.orange });
-  d.arrow([[1355, 568], [1310, 636]], { color: C.orange });
-
-  d.arrow([[648, 800], [740, 800], [740, 960], [1425, 960], [1425, 570]], { color: C.orange,
-    label: ['no agent at all (e.g. shared GKE): the app presents its', 'Workload Identity token → gets SVIDs back'], lx: 1045, ly: 995 });
-  d.circle(740, 880, 34, '2', C.orange);
-  d.text(1270, 455, 'agentless', { size: 18, color: C.orange });
-
-  d.box(130, 990, 440, 90, { fill: C.peer, title: 'another workload', lines: ['identity from SPIRE or SWA — same code'] });
+  d.box(130, 990, 440, 90, { fill: C.peer, title: 'another workload', lines: ['identity from any SPIFFE agent — same code'] });
   d.arrow([[230, 884], [230, 986]], { color: C.blue, both: true, label: 'mTLS · X.509-SVID', lx: 240, ly: 940, anchor: 'start' });
   d.arrow([[470, 884], [470, 986]], { color: C.blue, label: 'Bearer JWT-SVID', lx: 480, ly: 940, anchor: 'start' });
 
-  d.note(800, 680, 280, 140, ['rotation, bundles, trust', 'domains: handled.', 'you set server.ssl.bundle', 'and maybe allowed-ids.'], 3);
+  d.note(860, 680, 280, 140, ['rotation, bundles, trust', 'domains: handled.', 'you set server.ssl.bundle', 'and maybe allowed-ids.'], 3);
   d.logo(598, 100, 46, L.spring);
   d.logo(890, 78, 40, L.spiffe);
   d.logo(794, 186, 34, L.spiffe);
-  for (const [x, y] of [[1018, 328], [1018, 478], [1258, 478]]) d.logo(x, y, 30, L.idira);
-  d.logo(1120, 650, 36, L.idira);
   for (const y of [327, 477]) d.logo(787, y, 34, L.spire);
-  d.logo(808, 975, 34, L.gcp);
   fs.writeFileSync(new URL('../images/how-it-works.svg', import.meta.url), d.svg());
 }
 
 // ---------------------------------------------------------------- 2 · the modules
 {
-  const d = canvas(1500, 1110, 500);
+  const d = canvas(1500, 1040, 500);
   d.text(750, 52, "What's inside — the modules", { size: 40, cls: 'h', anchor: 'middle' });
 
   d.box(560, 85, 380, 70, { fill: C.code, title: 'your Spring Boot app' });
   d.arrow([[750, 158], [750, 198]], { label: 'one dependency', lx: 760, ly: 184, anchor: 'start' });
   d.box(560, 200, 380, 80, { fill: C.starter, title: 'spiffe-spring-boot-starter', lines: ['no code — just the right dependencies'], color: C.green });
 
-  d.frame(40, 320, 930, 330, 'spiffe-spring-boot-autoconfigure', C.green, '#f4fcf5');
+  d.frame(40, 320, 1420, 260, 'spiffe-spring-boot-autoconfigure', C.green, '#f4fcf5');
   const ac = [
     ['SpiffeWorkloadApiAutoConfiguration', 'finds the socket → SpiffeIdentitySource'],
     ['SpiffeSslAutoConfiguration', 'rotating "spiffe" SslBundle (Tomcat + Netty)'],
@@ -190,18 +175,10 @@ ${out.join('\n')}
     ['SpiffeResourceServer / JwtClient', 'JwtDecoder · RestClient/WebClient filters'],
     ['SpiffeActuatorAutoConfiguration', 'health "spiffe" · info "spiffe"'],
   ];
-  ac.forEach(([t, l], i) => d.box(65 + (i % 2) * 450, 375 + Math.floor(i / 2) * 88, 430, 74, { fill: '#ffffff', title: t, lines: [l], size: 15, titleSize: 17 }));
+  ac.forEach(([t, l], i) => d.box(65 + (i % 3) * 460, 375 + Math.floor(i / 3) * 95, 450, 74, { fill: '#ffffff', title: t, lines: [l], size: 15, titleSize: 17 }));
   d.arrow([[700, 283], [700, 322]], { color: C.green });
 
-  d.frame(1010, 320, 450, 330, 'spiffe-spring-boot-swa-agentless', C.orange, '#fff8f1');
-  d.text(1440, 395, 'optional', { size: 17, color: C.orange, anchor: 'end' });
-  d.box(1035, 405, 400, 70, { fill: '#ffffff', title: 'SwaAgentlessAutoConfiguration', lines: ['wins when server-address is set'], size: 15, titleSize: 17 });
-  d.box(1035, 490, 400, 70, { fill: '#ffffff', title: 'SwaAgentlessIdentitySource', lines: ['exchange · renew at half-life · JWKS'], size: 15, titleSize: 17 });
-  d.box(1035, 575, 400, 60, { fill: C.swa, title: 'IdentityExchange client + GCP token', size: 15, titleSize: 17 });
-  d.arrow([[1008, 525], [972, 525]], { color: C.orange, dashed: true });
-  d.text(640, 683, '↗ the agentless module plugs in its own SpiffeIdentitySource', { size: 15, color: C.orange });
-
-  d.frame(40, 700, 1420, 250, 'spiffe-spring-boot-core   (plain Java, no Spring)', C.blue, '#f3f9ff');
+  d.frame(40, 630, 1420, 250, 'spiffe-spring-boot-core   (plain Java, no Spring)', C.blue, '#f3f9ff');
   const core = [
     ['SpiffeIdentitySource', 'the one API everything uses', C.core],
     ['WorkloadApiIdentitySource', 'gRPC on a unix socket · reconnects', C.core],
@@ -209,26 +186,23 @@ ${out.join('\n')}
     ['JWT', 'JwtSvidCache · SpiffeJwtValidator', C.core],
     ['workload.proto', 'straight from the SPIFFE spec', C.dep],
   ];
-  core.forEach(([t, l, f], i) => d.box(60 + i * 280, 765, 260, 150, { fill: f, title: t, lines: l.split(' · '), size: 15, titleSize: 18 }));
-  d.arrow([[505, 653], [505, 697]], { color: C.blue });
-  d.arrow([[1235, 653], [1235, 697]], { color: C.blue });
-  d.arrow([[560, 240], [20, 240], [20, 840], [40, 840]], { color: C.green, dashed: true });
+  core.forEach(([t, l, f], i) => d.box(60 + i * 280, 695, 260, 150, { fill: f, title: t, lines: l.split(' · '), size: 15, titleSize: 18 }));
+  d.arrow([[505, 583], [505, 627]], { color: C.blue });
+  d.arrow([[1235, 583], [1235, 627]], { color: C.blue });
+  d.arrow([[560, 240], [20, 240], [20, 770], [40, 770]], { color: C.green, dashed: true });
 
   const deps = ['java-spiffe-core  (model + validation)', 'grpc-netty-shaded  (epoll / NIO sockets)', 'Spring Boot 4.2 · Java 21'];
-  deps.forEach((t, i) => d.box(150 + i * 420, 1000, 380, 64, { fill: C.dep, lines: [t], size: 16 }));
-  for (const x of [340, 760, 1180]) d.arrow([[x, 953], [x, 996]], { color: '#868e96' });
+  deps.forEach((t, i) => d.box(150 + i * 420, 930, 380, 64, { fill: C.dep, lines: [t], size: 16 }));
+  for (const x of [340, 760, 1180]) d.arrow([[x, 883], [x, 926]], { color: '#868e96' });
 
   d.note(1100, 85, 330, 150, ['every integration is optional:', 'it switches on only when its', 'Spring module is on your', 'classpath.'], 2);
   d.logo(574, 97, 46, L.spring);
   d.logo(570, 207, 38, L.spring);
-  d.logo(918, 330, 40, L.spring);
-  d.logo(1404, 330, 40, L.idira);
-  d.logo(1046, 584, 42, L.idira);
-  d.logo(1408, 712, 40, L.spiffe);
-  d.logo(1190, 775, 30, L.spiffe);
-  d.logo(532, 879, 30, L.spire);
-  d.logo(564, 881, 26, L.idira);
-  d.logo(160, 1014, 36, L.spiffe);
-  d.logo(1002, 1012, 40, L.spring);
+  d.logo(1408, 330, 40, L.spring);
+  d.logo(1408, 642, 40, L.spiffe);
+  d.logo(1190, 705, 30, L.spiffe);
+  d.logo(560, 809, 30, L.spire);
+  d.logo(160, 944, 36, L.spiffe);
+  d.logo(1002, 942, 40, L.spring);
   fs.writeFileSync(new URL('../images/modules.svg', import.meta.url), d.svg());
 }

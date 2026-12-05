@@ -5,7 +5,7 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>org.spiffe-spring-boot</groupId>
+        <groupId>io.github.bnasslahsen</groupId>
         <artifactId>spiffe-spring-boot-parent</artifactId>
         <version>0.1.0-SNAPSHOT</version>
     </parent>
@@ -19,22 +19,17 @@
     <dependencyManagement>
         <dependencies>
             <dependency>
-                <groupId>org.spiffe-spring-boot</groupId>
+                <groupId>io.github.bnasslahsen</groupId>
                 <artifactId>spiffe-spring-boot-core</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>org.spiffe-spring-boot</groupId>
+                <groupId>io.github.bnasslahsen</groupId>
                 <artifactId>spiffe-spring-boot-autoconfigure</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>org.spiffe-spring-boot</groupId>
-                <artifactId>spiffe-spring-boot-swa-agentless</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.spiffe-spring-boot</groupId>
+                <groupId>io.github.bnasslahsen</groupId>
                 <artifactId>spiffe-spring-boot-starter</artifactId>
                 <version>${project.version}</version>
             </dependency>

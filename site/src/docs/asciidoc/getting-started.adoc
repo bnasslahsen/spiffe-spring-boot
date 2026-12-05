@@ -8,8 +8,7 @@ You will add the starter, enable mTLS with one property, restrict who may call y
 == Prerequisites
 
 * Java 21 or later and Spring Boot {spring-boot-version}.
-* A SPIFFE agent on the machine or node where the app runs: a https://spiffe.io/docs/latest/try/[SPIRE agent] or an IDIRA SWA `swa-agent`.
-No agent at all? See xref:backends.adoc#swa-agentless[SWA agentless mode].
+* A SPIFFE agent on the machine or node where the app runs: a https://spiffe.io/docs/latest/try/[SPIRE agent] or any other SPIFFE Workload API implementation.
 
 == Step 1: Add the starter
 
@@ -146,8 +145,8 @@ The starter looks for the Workload API socket in this order:
 | `/run/spire/sockets/agent.sock` | SPIRE
 | `/run/spire/agent-sockets/api.sock` | SPIRE
 | `/spiffe-workload-api/spire-agent.sock` | SPIRE (SPIFFE CSI driver)
-| `/tmp/swa-agent/public/api.sock` | IDIRA SWA (Kubernetes)
-| `/run/swa-agent/api.sock` | IDIRA SWA (VM)
+| `/tmp/swa-agent/public/api.sock` | swa-agent (Kubernetes)
+| `/run/swa-agent/api.sock` | swa-agent (VM)
 |===
 
 On Kubernetes with the https://github.com/spiffe/spiffe-csi[SPIFFE CSI driver], mounting the socket is all it takes, because `/spiffe-workload-api/spire-agent.sock` is one of the known paths:

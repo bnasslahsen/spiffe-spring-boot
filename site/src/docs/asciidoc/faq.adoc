@@ -18,12 +18,12 @@ Java 21 or later and Spring Boot {spring-boot-version} (the 4.2 line).
 [[kubernetes-only]]
 === Does it only work on Kubernetes?
 
-No. It works wherever a SPIFFE agent serves the Workload API: VMs, bare metal or Kubernetes. Agentless mode is specific to GKE.
+No. It works wherever a SPIFFE agent serves the Workload API: VMs, bare metal or Kubernetes.
 
 [[without-agent]]
 === What happens when I run the app without an agent, for example on my laptop?
 
-If no socket is configured or found and agentless mode is off, the starter configures nothing and the app starts exactly as it would without it.
+If no socket is configured or found, the starter configures nothing and the app starts exactly as it would without it.
 If you set `server.ssl.bundle=spiffe` anyway, startup fails because the bundle does not exist, so keep that property in a profile that only production uses.
 
 [[published]]
@@ -59,7 +59,7 @@ The `spiffe` health indicator goes DOWN if no new SVID arrives in time (`spiffe.
 
 A socket was found, but the agent sent no SVID within `spiffe.workload-api.init-timeout` (30 seconds by default). Usually:
 
-* the workload is not registered with the SPIRE or SWA server, or its selectors do not match the running process;
+* the workload is not registered with the SPIRE server (or your agent's server), or its selectors do not match the running process;
 * the agent is still starting;
 * the socket belongs to another agent.
 
@@ -72,11 +72,6 @@ The error message names the socket the starter used. Check the agent's logs for 
 
 Prefer mTLS whenever the TLS connection reaches your service directly: the identity is proven by the handshake itself.
 Use JWT-SVIDs when something in between terminates TLS, such as an ingress, an API gateway or a mesh sidecar.
-
-[[jwt-agentless]]
-=== Inbound JWT-SVIDs are rejected in agentless mode.
-
-No agent streams JWT bundles in agentless mode. Set `spiffe.swa.agentless.jwt-bundle-url` to the trust domain's JWKS.
 
 [[exclude-health]]
 === My Kubernetes probes get 401 or 403.

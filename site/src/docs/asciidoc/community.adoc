@@ -6,7 +6,7 @@ SPIFFE Spring Boot is open source under the Apache License 2.0, and contribution
 
 == Get help
 
-* *Questions and bugs:* open an issue on {repo}/issues[GitHub]. Include your Spring Boot version, your backend (SPIRE, SWA agent or agentless) and the startup log.
+* *Questions and bugs:* open an issue on {repo}/issues[GitHub]. Include your Spring Boot version, your backend (such as SPIRE, with its version) and the startup log.
 * *Security issues:* do not open a public issue; use GitHub's private vulnerability reporting on the repository.
 
 == Contribute
@@ -42,5 +42,4 @@ Good first contributions: documentation fixes, tests for edge cases, and support
 The code and this site are licensed under the https://www.apache.org/licenses/LICENSE-2.0[Apache License 2.0].
 
 SPIFFE Spring Boot is an independent project. It is not affiliated with or endorsed by the SPIFFE project, the Cloud Native Computing Foundation, or Broadcom.
-SPIFFE® and SPIRE® are registered trademarks of The Linux Foundation. Spring® and Spring Boot® are trademarks of Broadcom Inc. and/or its subsidiaries. IDIRA and Google Cloud are trademarks of their respective owners.
-They are used here only to identify those projects and products.
+SPIFFE® and SPIRE® are registered trademarks of The Linux Foundation. Spring® and Spring Boot® are trademarks of Broadcom Inc. and/or its subsidiaries. They are used here only to identify those projects and products.

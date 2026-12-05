@@ -13,13 +13,6 @@ Every `allowed-ids` property accepts an exact ID, a path prefix ending in `/*`, 
 
 include::_properties-core.adoc[]
 
-[[swa-agentless]]
-== IDIRA SWA agentless properties
-
-These apply only with the `spiffe-spring-boot-swa-agentless` module. Setting `spiffe.swa.agentless.server-address` turns agentless mode on.
-
-include::_properties-swa.adoc[]
-
 == Spring Boot properties you will use with it
 
 [cols="3,4",options="header"]

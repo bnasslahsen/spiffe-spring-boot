@@ -8,4 +8,4 @@
 :tabsize: 4
 :repo: https://github.com/bnasslahsen/spiffe-spring-boot
 :sample-repo: https://github.com/bnasslahsen/spiffe-spring-boot-sample
-:group-id: org.spiffe-spring-boot
+:group-id: io.github.bnasslahsen

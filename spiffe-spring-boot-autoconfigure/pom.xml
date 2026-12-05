@@ -5,7 +5,7 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>org.spiffe-spring-boot</groupId>
+        <groupId>io.github.bnasslahsen</groupId>
         <artifactId>spiffe-spring-boot-parent</artifactId>
         <version>0.1.0-SNAPSHOT</version>
     </parent>
@@ -15,12 +15,12 @@
     <description>Auto-configures a SPIFFE identity source, a rotating "spiffe" SSL bundle, peer authorization, JWT-SVID client and resource server support, and actuator endpoints.</description>
 
     <properties>
-        <automatic-module-name>org.spiffespringboot.autoconfigure</automatic-module-name>
+        <automatic-module-name>io.spiffe.springboot.autoconfigure</automatic-module-name>
     </properties>
 
     <dependencies>
         <dependency>
-            <groupId>org.spiffe-spring-boot</groupId>
+            <groupId>io.github.bnasslahsen</groupId>
             <artifactId>spiffe-spring-boot-core</artifactId>
         </dependency>
         <dependency>
@@ -101,7 +101,7 @@
         </dependency>
 
         <dependency>
-            <groupId>org.spiffe-spring-boot</groupId>
+            <groupId>io.github.bnasslahsen</groupId>
             <artifactId>spiffe-spring-boot-core</artifactId>
             <type>test-jar</type>
             <scope>test</scope>

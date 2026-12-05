@@ -1,0 +1,93 @@
+package io.spiffe.springboot.autoconfigure.web;
+
+import io.spiffe.springboot.autoconfigure.SpiffeProperties;
+import io.spiffe.springboot.autoconfigure.SpiffeWorkloadApiAutoConfiguration;
+import io.spiffe.springboot.core.SpiffeIdentitySource;
+import io.spiffe.springboot.core.tls.SpiffeIdMatcher;
+import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBooleanProperty;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.core.Ordered;
+import org.springframework.web.method.support.HandlerMethodArgumentResolver;
+import org.springframework.web.reactive.config.WebFluxConfigurer;
+import org.springframework.web.reactive.result.method.annotation.ArgumentResolverConfigurer;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+
+import java.util.List;
+
+/**
+ * Puts the mTLS caller's SPIFFE ID on every request, enforces spiffe.mtls.server.allowed-ids, and resolves @SpiffePeer.
+ * <p>
+ * Active when a {@link SpiffeIdentitySource} bean exists and {@code spiffe.enabled} is not {@code false}. In a servlet
+ * web application it registers a {@link SpiffePeerAuthorizationFilter} (ordered ahead of Spring Security, and backing
+ * off when a bean named {@code spiffePeerAuthorizationFilter} exists) and a {@link WebMvcConfigurer} adding
+ * {@link SpiffePeerArgumentResolver}. In a reactive web application it registers a {@link SpiffePeerWebFilter}
+ * (backing off when a bean of that type exists) and a {@link WebFluxConfigurer} adding
+ * {@link SpiffePeerReactiveArgumentResolver}.
+ * Both filters use {@code spiffe.mtls.server.allowed-ids} and {@code spiffe.mtls.server.exclude-paths}.
+ *
+ * @author bnasslahsen
+ */
+@AutoConfiguration(after = SpiffeWorkloadApiAutoConfiguration.class)
+@ConditionalOnBean(SpiffeIdentitySource.class)
+@ConditionalOnBooleanProperty(name = "spiffe.enabled", matchIfMissing = true)
+@EnableConfigurationProperties(SpiffeProperties.class)
+public class SpiffeWebAutoConfiguration {
+
+    @Configuration(proxyBeanMethods = false)
+    @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
+    @ConditionalOnClass({ jakarta.servlet.Filter.class, WebMvcConfigurer.class, FilterRegistrationBean.class })
+    static class Servlet {
+
+        @Bean
+        @ConditionalOnMissingBean(name = "spiffePeerAuthorizationFilter")
+        FilterRegistrationBean<SpiffePeerAuthorizationFilter> spiffePeerAuthorizationFilter(SpiffeProperties properties) {
+            SpiffeProperties.Mtls.Server server = properties.getMtls().getServer();
+            FilterRegistrationBean<SpiffePeerAuthorizationFilter> registration = new FilterRegistrationBean<>(
+                    new SpiffePeerAuthorizationFilter(SpiffeIdMatcher.of(server.getAllowedIds()), server.getExcludePaths()));
+            // Ahead of Spring Security, so its filters can already see the peer ID.
+            registration.setOrder(Ordered.HIGHEST_PRECEDENCE + 10);
+            return registration;
+        }
+
+        @Bean
+        WebMvcConfigurer spiffePeerWebMvcConfigurer() {
+            return new WebMvcConfigurer() {
+                @Override
+                public void addArgumentResolvers(List<HandlerMethodArgumentResolver> resolvers) {
+                    resolvers.add(new SpiffePeerArgumentResolver());
+                }
+            };
+        }
+    }
+
+    @Configuration(proxyBeanMethods = false)
+    @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.REACTIVE)
+    @ConditionalOnClass(WebFluxConfigurer.class)
+    static class Reactive {
+
+        @Bean
+        @ConditionalOnMissingBean
+        SpiffePeerWebFilter spiffePeerWebFilter(SpiffeProperties properties) {
+            SpiffeProperties.Mtls.Server server = properties.getMtls().getServer();
+            return new SpiffePeerWebFilter(SpiffeIdMatcher.of(server.getAllowedIds()), server.getExcludePaths());
+        }
+
+        @Bean
+        WebFluxConfigurer spiffePeerWebFluxConfigurer() {
+            return new WebFluxConfigurer() {
+                @Override
+                public void configureArgumentResolvers(ArgumentResolverConfigurer configurer) {
+                    configurer.addCustomResolver(new SpiffePeerReactiveArgumentResolver());
+                }
+            };
+        }
+    }
+}

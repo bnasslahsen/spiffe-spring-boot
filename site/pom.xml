@@ -5,7 +5,7 @@
     <modelVersion>4.0.0</modelVersion>
 
     <!-- Builds the static site into target/site, which the "Site" workflow deploys to GitHub Pages. -->
-    <groupId>org.spiffe-spring-boot</groupId>
+    <groupId>io.github.bnasslahsen</groupId>
     <artifactId>spiffe-spring-boot-site</artifactId>
     <version>0.1.0-SNAPSHOT</version>
     <packaging>pom</packaging>

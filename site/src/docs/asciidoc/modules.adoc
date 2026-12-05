@@ -5,7 +5,7 @@ include::_attributes.adoc[]
 Most applications need exactly one dependency: `spiffe-spring-boot-starter`.
 The other modules exist so that each concern stays small and optional.
 
-image::img/modules.svg[The modules: starter, autoconfigure, optional SWA agentless, and core,width=100%]
+image::img/modules.svg[The modules: starter, autoconfigure and core,width=100%]
 
 [cols="2,3",options="header"]
 |===
@@ -20,16 +20,13 @@ image::img/modules.svg[The modules: starter, autoconfigure, optional SWA agentle
 | `spiffe-spring-boot-core`
 | Spring-free code: a Workload API client built on `grpc-netty-shaded`, the identity source, rotating key and trust managers, and the JWT-SVID cache and validator.
 
-| `spiffe-spring-boot-swa-agentless`
-| Optional. An identity source for IDIRA SWA with no node agent.
-
 | `spiffe-spring-boot-bom`
 | A bill of materials that keeps every module on one version.
 |===
 
 == Using the BOM
 
-Import the BOM when you use more than one module, and leave the versions out of the individual dependencies:
+Import the BOM to keep every module on one version, and leave the versions out of the individual dependencies:
 
 [source,xml,indent=0,subs="verbatim,attributes",role="primary"]
 .Maven
@@ -51,10 +48,6 @@ Import the BOM when you use more than one module, and leave the versions out of 
         <groupId>{group-id}</groupId>
         <artifactId>spiffe-spring-boot-starter</artifactId>
     </dependency>
-    <dependency>
-        <groupId>{group-id}</groupId>
-        <artifactId>spiffe-spring-boot-swa-agentless</artifactId>
-    </dependency>
 </dependencies>
 ----
 
@@ -64,7 +57,6 @@ Import the BOM when you use more than one module, and leave the versions out of 
 dependencies {
     implementation(platform("{group-id}:spiffe-spring-boot-bom:{project-version}"))
     implementation("{group-id}:spiffe-spring-boot-starter")
-    implementation("{group-id}:spiffe-spring-boot-swa-agentless")
 }
 ----
 
@@ -83,8 +75,7 @@ Every jar declares an `Automatic-Module-Name`, so it can be used from a modular 
 [cols="2,3",options="header"]
 |===
 | Artifact | Module name
-| `spiffe-spring-boot-core` | `org.spiffespringboot.core`
-| `spiffe-spring-boot-autoconfigure` | `org.spiffespringboot.autoconfigure`
-| `spiffe-spring-boot-swa-agentless` | `org.spiffespringboot.swa.agentless`
-| `spiffe-spring-boot-starter` | `org.spiffespringboot.starter`
+| `spiffe-spring-boot-core` | `io.spiffe.springboot.core`
+| `spiffe-spring-boot-autoconfigure` | `io.spiffe.springboot.autoconfigure`
+| `spiffe-spring-boot-starter` | `io.spiffe.springboot.starter`
 |===

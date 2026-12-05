@@ -1,8 +1,8 @@
-= Backends: SPIRE, IDIRA SWA and agentless mode
+= Backends: SPIRE and other Workload API implementations
 include::_attributes.adoc[]
-:description: Use SPIFFE Spring Boot with a SPIRE agent, an IDIRA Secure Workload Access agent, or IDIRA SWA agentless mode on GKE, and how the starter picks its identity source.
+:description: Use SPIFFE Spring Boot with a SPIRE agent or any other SPIFFE Workload API implementation, and how the starter picks its identity source.
 
-The starter does not issue identities; it consumes them. It talks to any agent that implements the standard https://github.com/spiffe/spiffe/blob/main/standards/SPIFFE_Workload_API.md[SPIFFE Workload API], and to IDIRA SWA directly where no agent can run.
+The starter does not issue identities; it consumes them. It talks to any agent that implements the standard https://github.com/spiffe/spiffe/blob/main/standards/SPIFFE_Workload_API.md[SPIFFE Workload API].
 
 [cols="1,2,2",options="header"]
 |===
@@ -12,13 +12,9 @@ The starter does not issue identities; it consumes them. It talks to any agent t
 | You run SPIRE, the CNCF reference implementation, on VMs or Kubernetes.
 | The starter, plus access to the agent socket.
 
-| <<swa-agent,IDIRA SWA agent>>
-| You use IDIRA Secure Workload Access with `swa-agent` on the node.
+| <<other-agents,Other Workload API implementations>>
+| Another agent serves the SPIFFE Workload API on the node.
 | The starter, plus access to the agent socket.
-
-| <<swa-agentless,IDIRA SWA agentless>>
-| No node agent can run, for example on a shared GKE cluster.
-| The starter and the `spiffe-spring-boot-swa-agentless` module.
 |===
 
 [[spire]]
@@ -37,72 +33,22 @@ Anywhere else, set `SPIFFE_ENDPOINT_SOCKET` (the standard SPIFFE variable) or `s
 If the agent issues several SVIDs to the same workload, pick one with `spiffe.workload-api.svid-hint`.
 If the agent restarts, the starter reconnects with exponential backoff up to `spiffe.workload-api.max-backoff`, and the last good SVID stays in use meanwhile.
 
-[[swa-agent]]
-== IDIRA Secure Workload Access agent
+[[other-agents]]
+== Other Workload API implementations
 
-`swa-agent` serves the same SPIFFE Workload API, so nothing changes in the application.
-The starter probes the SWA socket paths after the SPIRE ones:
+Any SPIFFE Workload API implementation works, so nothing changes in the application; the end-to-end tests also run against IDIRA SWA's `swa-agent`.
+After the SPIRE paths, the starter also probes these default socket paths:
 
-* `/tmp/swa-agent/public/api.sock` (Kubernetes)
-* `/run/swa-agent/api.sock` (VM)
+* `/tmp/swa-agent/public/api.sock`
+* `/run/swa-agent/api.sock`
 
-[[swa-agentless]]
-== IDIRA SWA agentless mode
-
-Some platforms do not let you run a privileged node agent; a shared GKE cluster is the typical case.
-In agentless mode the application gets its SVIDs straight from swa-server, using the platform identity it already has.
-
-=== Add the module
-
-[source,xml,indent=0,subs="verbatim,attributes",role="primary"]
-.Maven
-----
-<dependency>
-    <groupId>{group-id}</groupId>
-    <artifactId>spiffe-spring-boot-swa-agentless</artifactId>
-    <version>{project-version}</version>
-</dependency>
-----
-
-[source,kotlin,indent=0,subs="verbatim,attributes",role="secondary"]
-.Gradle
-----
-implementation("{group-id}:spiffe-spring-boot-swa-agentless:{project-version}")
-----
-
-=== Configure it
-
-[source,yaml,indent=0]
-----
-spiffe:
-  swa:
-    agentless:
-      server-address: swa-server.my-namespace.svc.cluster.local:8443
-      trust-domain: swa-java.demo
-      ca-bundle-url: https://<secrets-manager-api-url>/swa/trust-domains/swa-java.demo/.well-known/ca-bundles
-      jwt-bundle-url: https://<secrets-manager-api-url>/swa/trust-domains/swa-java.demo/.well-known/jwks   # only to validate inbound JWT-SVIDs
-----
-
-Setting `server-address` turns agentless mode on. It then takes precedence over any Workload API socket.
-
-=== How it works
-
-. At startup the app reads its GKE Workload Identity token from the metadata server and presents it to swa-server's `Exchange` RPC.
-. swa-server returns an X.509-SVID for a key the app generated locally; the private key never leaves the pod.
-. The app renews the SVID at half its lifetime (`renew-ratio`).
-. It mints JWT-SVIDs over mTLS with `FetchJWTSVID`, without presenting the platform token again.
-
-Everything on the xref:features.adoc[Features] page works the same way on top of it.
-
-NOTE: No agent streams JWT bundles in agentless mode. To validate *inbound* JWT-SVIDs, set `spiffe.swa.agentless.jwt-bundle-url` to the trust domain's JWKS.
-
-The full list of agentless settings is in the xref:properties.adoc#swa-agentless[properties reference].
+For any other path, set `SPIFFE_ENDPOINT_SOCKET`, `spiffe.workload-api.socket`, or `spiffe.workload-api.known-sockets`.
 
 == Precedence
 
 When several sources are possible, the starter uses the first that applies:
 
-. agentless mode, if `spiffe.swa.agentless.server-address` is set;
+. a `SpiffeIdentitySource` bean the application defines itself;
 . the socket in `spiffe.workload-api.socket`;
 . the socket in `SPIFFE_ENDPOINT_SOCKET`;
 . the first well-known socket path that exists.
@@ -113,4 +59,4 @@ If none applies, no identity source is created and every SPIFFE feature stays of
 == Next steps
 
 * xref:getting-started.adoc[Getting started]
-* xref:demos.adoc[Demos]: the end-to-end tests run against all three backends.
+* xref:demos.adoc[Demos]: the end-to-end tests against a real agent.

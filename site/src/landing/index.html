@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SPIFFE Spring Boot: zero-trust workload identity and mTLS for Spring Boot</title>
-<meta name="description" content="Give every Spring Boot service a SPIFFE identity, automatic mutual TLS, certificate rotation and caller authorization, with one dependency and no identity code. Works with SPIRE and IDIRA Secure Workload Access.">
+<meta name="description" content="Give every Spring Boot service a SPIFFE identity, automatic mutual TLS, certificate rotation and caller authorization, with one dependency and no identity code. Works with SPIRE and any SPIFFE Workload API.">
 <link rel="canonical" href="${site.url}/">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#0b1220">
@@ -24,7 +24,7 @@
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "SPIFFE Spring Boot",
-  "description": "A Spring Boot starter that gives applications a SPIFFE workload identity, automatic mutual TLS, certificate rotation, caller authorization and JWT-SVID support, backed by SPIRE or IDIRA Secure Workload Access.",
+  "description": "A Spring Boot starter that gives applications a SPIFFE workload identity, automatic mutual TLS, certificate rotation, caller authorization and JWT-SVID support, backed by SPIRE or any SPIFFE Workload API implementation.",
   "url": "${site.url}/",
   "codeRepository": "https://github.com/bnasslahsen/spiffe-spring-boot",
   "programmingLanguage": "Java",
@@ -74,13 +74,13 @@
           <a class="btn primary" href="getting-started.html">Get started</a>
           <a class="btn ghost" href="https://github.com/bnasslahsen/spiffe-spring-boot">View on GitHub</a>
         </div>
-        <p class="works">Works with <strong>SPIRE®</strong>, <strong>IDIRA Secure Workload Access</strong>, and any SPIFFE Workload API.</p>
+        <p class="works">Works with <strong>SPIRE®</strong> and any SPIFFE Workload API.</p>
       </div>
       <div class="code-window" aria-label="The whole integration: one dependency and two properties">
         <div class="code-bar"><span></span><span></span><span></span><em>the whole integration</em></div>
         <pre><code><span class="c">&lt;!-- pom.xml --&gt;</span>
 <span class="t">&lt;dependency&gt;</span>
-  <span class="t">&lt;groupId&gt;</span>org.spiffe-spring-boot<span class="t">&lt;/groupId&gt;</span>
+  <span class="t">&lt;groupId&gt;</span>io.github.bnasslahsen<span class="t">&lt;/groupId&gt;</span>
   <span class="t">&lt;artifactId&gt;</span>spiffe-spring-boot-starter<span class="t">&lt;/artifactId&gt;</span>
 <span class="t">&lt;/dependency&gt;</span>
 
@@ -102,7 +102,7 @@
     <ol class="step-list">
       <li><span class="num">1</span><h3>Add the starter</h3><p>One Maven or Gradle dependency. No keystores, no secrets, no extra code.</p></li>
       <li><span class="num">2</span><h3>Point TLS at <code>spiffe</code></h3><p>Set <code>server.ssl.bundle=spiffe</code>, and optionally list the SPIFFE IDs allowed to call you.</p></li>
-      <li><span class="num">3</span><h3>Deploy next to an agent</h3><p>The starter finds the SPIRE or SWA agent socket by itself and keeps the identity rotated.</p></li>
+      <li><span class="num">3</span><h3>Deploy next to an agent</h3><p>The starter finds the agent socket (SPIRE or any Workload API) by itself and keeps the identity rotated.</p></li>
     </ol>
   </section>
 
@@ -137,8 +137,8 @@
         </article>
         <article class="card">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="9"/></svg>
-          <h3>Agent or agentless</h3>
-          <p>SPIRE and IDIRA SWA agents over the Workload API, or IDIRA SWA with no node agent on shared GKE.</p>
+          <h3>Any Workload API</h3>
+          <p>A SPIRE agent, or any other SPIFFE Workload API implementation, over a unix socket or TCP.</p>
           <a href="backends.html">Backends →</a>
         </article>
         <article class="card">
@@ -155,7 +155,7 @@
     <h2 id="how-title" class="center">How it works</h2>
     <p class="sub center">The agent attests your workload and streams its identity. The starter turns it into Spring Boot configuration.</p>
     <figure>
-      <img src="img/how-it-works.svg" alt="A Spring Boot application gets its SPIFFE identity from a SPIRE or IDIRA SWA agent over the Workload API, or from swa-server in agentless mode, through the starter" width="1500" height="1120" loading="lazy" decoding="async">
+      <img src="img/how-it-works.svg" alt="A Spring Boot application gets its SPIFFE identity from a SPIFFE Workload API such as a SPIRE agent through the starter" width="1500" height="1120" loading="lazy" decoding="async">
       <figcaption><a href="overview.html#how-it-works">Read the full explanation →</a></figcaption>
     </figure>
   </section>

@@ -13,9 +13,8 @@ DISPLAY_NAME = {
     "spiffe.ssl.bundles": "spiffe.ssl.bundles.<name>.allowed-ids",
 }
 DEFAULTS = {
-    "spiffe.workload-api.known-sockets": "the SPIRE and SWA paths listed in xref:getting-started.adoc#step-5-run-it-next-to-an-agent[Getting started]",
+    "spiffe.workload-api.known-sockets": "the well-known agent socket paths listed in xref:getting-started.adoc#step-5-run-it-next-to-an-agent[Getting started]",
     "spiffe.mtls.server.exclude-paths": "`/actuator/**`, `/error`",
-    "spiffe.swa.agentless.server-spiffe-id": "`spiffe://<trust-domain>/server`",
 }
 
 
@@ -39,5 +38,4 @@ def write(target, module):
 
 
 write("_properties-core.adoc", "spiffe-spring-boot-autoconfigure")
-write("_properties-swa.adoc", "spiffe-spring-boot-swa-agentless")
-print("wrote", out_dir / "_properties-core.adoc", out_dir / "_properties-swa.adoc")
+print("wrote", out_dir / "_properties-core.adoc")
