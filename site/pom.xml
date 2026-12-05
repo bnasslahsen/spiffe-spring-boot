@@ -21,7 +21,7 @@
         <maven.build.timestamp.format>yyyy-MM-dd</maven.build.timestamp.format>
         <build.date>${maven.build.timestamp}</build.date>
         <site.build.directory>${project.build.directory}/site</site.build.directory>
-        <spring-asciidoctor-backends.version>0.0.5</spring-asciidoctor-backends.version>
+        <spring-asciidoctor-backends.version>0.0.7</spring-asciidoctor-backends.version>
     </properties>
 
     <build>
