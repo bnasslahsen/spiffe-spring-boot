@@ -53,11 +53,11 @@ class WorkloadApiAddressTest {
     }
 
     @Test
-    @DisplayName("probes well-known SPIRE and SWA sockets in order and finds nothing when none exist")
+    @DisplayName("probes well-known SPIRE sockets in order and finds nothing when none exist")
     void probesKnownSockets() {
         assertThat(WorkloadApiAddress.resolve(null, Map.of(), WorkloadApiAddress.KNOWN_SOCKETS,
-                p -> p.equals(Path.of("/tmp/swa-agent/public/api.sock")))).get()
-                .extracting(WorkloadApiAddress::target).isEqualTo("/tmp/swa-agent/public/api.sock");
+                p -> p.equals(Path.of("/spiffe-workload-api/spire-agent.sock")))).get()
+                .extracting(WorkloadApiAddress::target).isEqualTo("/spiffe-workload-api/spire-agent.sock");
         assertThat(WorkloadApiAddress.resolve(null, Map.of(), WorkloadApiAddress.KNOWN_SOCKETS, p -> false)).isEmpty();
     }
 }

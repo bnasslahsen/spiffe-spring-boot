@@ -7,8 +7,6 @@
 
 ### Removed
 - The `spiffe-spring-boot-bom` module: applications add only the starter, which already brings every module at one version.
-- The `spiffe-spring-boot-swa-agentless` module (IDIRA SWA agentless mode), to keep the project vendor-neutral.
-  Identity now always comes from a SPIFFE Workload API, or from a `SpiffeIdentitySource` bean the application defines.
 
 ### Fixed
 - Tomcat now enforces `spiffe.ssl.allowed-ids` during the TLS handshake, as Reactor Netty does. Spring Boot configures
@@ -24,6 +22,8 @@
 
 ### Changed
 - Java 25 is now the minimum (was Java 21).
+- The default `spiffe.workload-api.known-sockets` now lists SPIRE's socket paths only; for any other agent set
+  `SPIFFE_ENDPOINT_SOCKET` or `spiffe.workload-api.socket`.
 - Leaner dependencies: the starter depends on the auto-configuration only (the core comes with it), and the unused
   optional `spring-boot-servlet`, `jakarta.servlet-api`, `spring-security-config` and
   `spring-security-oauth2-resource-server` dependencies are gone. Generated gRPC code no longer needs `javax.annotation-api`.

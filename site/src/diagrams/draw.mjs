@@ -154,7 +154,7 @@ ${out.join('\n')}
   d.logo(890, 78, 40, L.spiffe);
   d.logo(794, 186, 34, L.spiffe);
   for (const y of [327, 477]) d.logo(787, y, 34, L.spire);
-  fs.writeFileSync(new URL('../images/how-it-works.svg', import.meta.url), d.svg());
+  fs.writeFileSync(new URL('../docs/asciidoc/img/how-it-works.svg', import.meta.url), d.svg());
 }
 
 // ---------------------------------------------------------------- 2 · the modules
@@ -209,5 +209,5 @@ ${out.join('\n')}
   d.logo(560, 809, 30, L.spire);
   d.logo(160, 944, 36, L.spiffe);
   d.logo(1002, 942, 40, L.spring);
-  fs.writeFileSync(new URL('../images/modules.svg', import.meta.url), d.svg());
+  fs.writeFileSync(new URL('../docs/asciidoc/img/modules.svg', import.meta.url), d.svg());
 }

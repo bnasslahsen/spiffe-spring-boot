@@ -10,13 +10,10 @@ target/
 .project
 .classpath
 .DS_Store
+.java-version
 *.pem
 *.p12
 *.key
-*-service-account*.json
 .env
 .env.*
-e2e/env/*.env
-!e2e/env/example.env
-e2e/out/
 node_modules/

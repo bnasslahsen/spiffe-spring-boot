@@ -36,13 +36,8 @@ If the agent restarts, the starter reconnects with exponential backoff up to `sp
 [[other-agents]]
 == Other Workload API implementations
 
-Any SPIFFE Workload API implementation works, so nothing changes in the application; the end-to-end tests also run against IDIRA SWA's `swa-agent`.
-After the SPIRE paths, the starter also probes these default socket paths:
-
-* `/tmp/swa-agent/public/api.sock`
-* `/run/swa-agent/api.sock`
-
-For any other path, set `SPIFFE_ENDPOINT_SOCKET`, `spiffe.workload-api.socket`, or `spiffe.workload-api.known-sockets`.
+Any SPIFFE Workload API implementation works, so nothing changes in the application.
+The starter only probes SPIRE's default socket paths; for any other path, set `SPIFFE_ENDPOINT_SOCKET`, `spiffe.workload-api.socket`, or `spiffe.workload-api.known-sockets`.
 
 == Precedence
 

@@ -12,7 +12,7 @@ import org.springframework.context.annotation.Conditional;
 import org.springframework.core.env.Environment;
 
 /**
- * Connects to a SPIRE or swa-agent Workload API when one is reachable; otherwise contributes nothing.
+ * Connects to a SPIFFE Workload API (such as a SPIRE agent's) when one is reachable; otherwise contributes nothing.
  * <p>
  * Active unless {@code spiffe.enabled=false}. An identity source defined by the application takes precedence, and
  * this configuration then backs off.

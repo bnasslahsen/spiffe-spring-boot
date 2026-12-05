@@ -145,8 +145,6 @@ The starter looks for the Workload API socket in this order:
 | `/run/spire/sockets/agent.sock` | SPIRE
 | `/run/spire/agent-sockets/api.sock` | SPIRE
 | `/spiffe-workload-api/spire-agent.sock` | SPIRE (SPIFFE CSI driver)
-| `/tmp/swa-agent/public/api.sock` | swa-agent (Kubernetes)
-| `/run/swa-agent/api.sock` | swa-agent (VM)
 |===
 
 On Kubernetes with the https://github.com/spiffe/spiffe-csi[SPIFFE CSI driver], mounting the socket is all it takes, because `/spiffe-workload-api/spire-agent.sock` is one of the known paths:

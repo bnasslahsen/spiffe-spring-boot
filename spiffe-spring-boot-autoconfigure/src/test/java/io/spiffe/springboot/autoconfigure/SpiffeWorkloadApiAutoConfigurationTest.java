@@ -77,7 +77,7 @@ class SpiffeWorkloadApiAutoConfigurationTest {
     }
 
     @Test
-    @DisplayName("SPIFFE_ENDPOINT_SOCKET is honoured, exactly as SPIRE and swa-agent deployments export it")
+    @DisplayName("SPIFFE_ENDPOINT_SOCKET is honoured, exactly as Workload API deployments export it")
     void endpointSocketEnv() {
         this.runner.withPropertyValues("SPIFFE_ENDPOINT_SOCKET=" + this.agent.address()).run(context -> {
             assertThat(context.getBean(SpiffeIdentitySource.class).spiffeId()).hasToString(ALICE);

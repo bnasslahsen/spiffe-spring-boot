@@ -9,7 +9,7 @@ import io.spiffe.svid.x509svid.X509Svid;
 import java.util.Optional;
 
 /**
- * The workload's live SPIFFE identity, as served by a SPIFFE Workload API (SPIRE agent, swa-agent) or any other source.
+ * The workload's live SPIFFE identity, as served by a SPIFFE Workload API (such as a SPIRE agent) or any other source.
  * <p>
  * The X.509 material is exposed as an immutable {@link X509Snapshot} that is replaced as a whole on rotation. A caller
  * that needs the SVID and the bundles together should read {@link #snapshot()} once rather than call

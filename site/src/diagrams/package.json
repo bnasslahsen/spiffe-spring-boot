@@ -1,7 +1,7 @@
 {
   "name": "spiffe-spring-boot-diagrams",
   "private": true,
-  "description": "Regenerates docs/images/*.svg: npm install && node draw.mjs",
+  "description": "Regenerates the site diagrams in ../docs/asciidoc/img: npm install && node draw.mjs",
   "type": "module",
   "dependencies": {
     "@fontsource/caveat": "^5.2.5",

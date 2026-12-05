@@ -28,14 +28,12 @@ public record WorkloadApiAddress(Kind kind, String target) {
     /** Environment variable that holds the Workload API address, as defined by the SPIFFE Workload Endpoint spec. */
     public static final String ENDPOINT_SOCKET_ENV = "SPIFFE_ENDPOINT_SOCKET";
 
-    /** Default socket locations of SPIRE (plain, CSI driver) and IDIRA SWA (Kubernetes, VM), in probe order. */
+    /** Default SPIRE agent socket locations (plain and SPIFFE CSI driver), in probe order. */
     public static final List<String> KNOWN_SOCKETS = List.of(
             "/tmp/spire-agent/public/api.sock",
             "/run/spire/sockets/agent.sock",
             "/run/spire/agent-sockets/api.sock",
-            "/spiffe-workload-api/spire-agent.sock",
-            "/tmp/swa-agent/public/api.sock",
-            "/run/swa-agent/api.sock");
+            "/spiffe-workload-api/spire-agent.sock");
 
     /** Transport used to reach the Workload API. */
     public enum Kind {

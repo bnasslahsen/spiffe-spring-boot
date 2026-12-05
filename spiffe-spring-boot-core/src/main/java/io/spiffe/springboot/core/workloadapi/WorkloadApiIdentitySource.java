@@ -29,7 +29,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
- * Identity source that watches a SPIFFE Workload API (SPIRE agent, swa-agent) and reconnects with backoff when the
+ * Identity source that watches a SPIFFE Workload API (such as a SPIRE agent) and reconnects with backoff when the
  * stream drops.
  * <p>
  * The source keeps two server-streaming calls open, one for X.509 SVIDs and one for JWT bundles; every call carries the

@@ -32,7 +32,7 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
- * A throwaway SPIFFE trust domain CA that issues X.509-SVIDs shaped like SPIRE's and swa-agent's.
+ * A throwaway SPIFFE trust domain CA that issues X.509-SVIDs shaped like SPIRE's.
  *
  * @author bnasslahsen
  */
