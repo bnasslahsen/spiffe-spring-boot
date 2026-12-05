@@ -20,6 +20,8 @@
         <site.url>https://bnasslahsen.github.io/spiffe-spring-boot</site.url>
         <maven.build.timestamp.format>yyyy-MM-dd</maven.build.timestamp.format>
         <build.date>${maven.build.timestamp}</build.date>
+        <!-- Appended to the docs stylesheet URL so a deploy never pairs new pages with a cached docs.css; CI passes the commit. -->
+        <site.css.rev>${spiffe-spring-boot.version}</site.css.rev>
         <site.build.directory>${project.build.directory}/site</site.build.directory>
         <spring-asciidoctor-backends.version>0.0.5</spring-asciidoctor-backends.version>
     </properties>
@@ -35,6 +37,7 @@
                         <project-version>${spiffe-spring-boot.version}</project-version>
                         <spring-boot-version>${spring-boot.version}</spring-boot-version>
                         <site-url>${site.url}</site-url>
+                        <css-rev>${site.css.rev}</css-rev>
                         <!-- No "Last updated" timestamp, so a rebuild with no source change leaves docs/ identical. -->
                         <reproducible/>
                         <!-- shared = docinfo.html and docinfo-header.html on every page; private = <page>-docinfo.html. -->
