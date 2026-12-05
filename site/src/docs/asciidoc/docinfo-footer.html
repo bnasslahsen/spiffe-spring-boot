@@ -3,14 +3,21 @@
   <p><a href="https://github.com/bnasslahsen/spiffe-spring-boot">GitHub</a> · <a href="https://github.com/bnasslahsen/spiffe-spring-boot/issues">Issues</a> · <a href="https://github.com/bnasslahsen/spiffe-spring-boot-sample">Sample</a></p>
 </footer>
 <script>
+  // Moves the site menu into the left sidebar, opens the current page and makes its links local so section tracking works.
   (function () {
-    var nav = document.getElementById('site-nav'), banner = document.getElementById('banner');
-    if (nav && banner) { banner.insertBefore(nav, banner.firstChild); }
+    var menu = document.getElementById('site-menu'), toc = document.getElementById('toc');
+    if (!menu) { return; }
     var page = location.pathname.split('/').pop() || 'index.html';
-    document.querySelectorAll('.site-nav ul a').forEach(function (a) {
-      if (a.getAttribute('href') === page) { a.setAttribute('aria-current', 'page'); }
+    menu.querySelectorAll('li[data-page]').forEach(function (li) {
+      if (li.getAttribute('data-page') !== page) { return; }
+      li.classList.add('current');
+      li.querySelector('details').open = true;
+      li.querySelector('summary a').setAttribute('aria-current', 'page');
+      li.querySelectorAll('ul a').forEach(function (a) {
+        var href = a.getAttribute('href');
+        if (href.indexOf(page + '#') === 0) { a.setAttribute('href', href.substring(page.length)); }
+      });
     });
-    var back = document.querySelector('#back-to-index a');
-    if (back) { back.textContent = 'Home'; }
+    if (toc) { toc.replaceChildren(menu); }
   })();
 </script>

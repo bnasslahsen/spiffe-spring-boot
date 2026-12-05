@@ -32,6 +32,8 @@ jobs:
           key: maven-wrapper-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
       - name: Build the site
         run: ./mvnw -B -V --no-transfer-progress -f site/pom.xml clean generate-resources
+      - name: Check the left menu matches the pages
+        run: python3 -I site/src/tools/generate-nav.py --check
       - name: Check links
         run: python3 -I site/src/tools/check-links.py
       - uses: actions/upload-pages-artifact@v3
