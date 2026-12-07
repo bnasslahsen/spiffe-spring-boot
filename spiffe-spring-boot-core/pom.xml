@@ -23,32 +23,19 @@
             <groupId>io.spiffe</groupId>
             <artifactId>java-spiffe-core</artifactId>
         </dependency>
-        <!-- Shaded Netty ships epoll natives for Linux and NIO unix sockets for everything else, and never fights Reactor Netty. -->
+        <!-- java-spiffe's Workload API transport (ShadedGrpcChannelProvider): shaded Netty on every platform, no clash with Reactor Netty. -->
         <dependency>
             <groupId>io.grpc</groupId>
             <artifactId>grpc-netty-shaded</artifactId>
         </dependency>
         <dependency>
             <groupId>io.grpc</groupId>
-            <artifactId>grpc-protobuf</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>io.grpc</groupId>
-            <artifactId>grpc-stub</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>com.google.protobuf</groupId>
-            <artifactId>protobuf-java</artifactId>
+            <artifactId>grpc-api</artifactId>
         </dependency>
 
         <dependency>
             <groupId>org.bouncycastle</groupId>
             <artifactId>bcpkix-jdk18on</artifactId>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>io.grpc</groupId>
-            <artifactId>grpc-inprocess</artifactId>
             <scope>test</scope>
         </dependency>
         <dependency>
@@ -69,14 +56,6 @@
     </dependencies>
 
     <build>
-        <extensions>
-            <!-- Resolves ${os.detected.classifier}, which picks the protoc binary for this machine. -->
-            <extension>
-                <groupId>kr.motd.maven</groupId>
-                <artifactId>os-maven-plugin</artifactId>
-                <version>${os-maven-plugin.version}</version>
-            </extension>
-        </extensions>
         <plugins>
             <!-- The fakes (TestPki, FakeWorkloadApiServer, JwtMinter) are shared with the other modules' tests as a test-jar. -->
             <plugin>
@@ -86,18 +65,6 @@
                     <execution>
                         <goals>
                             <goal>test-jar</goal>
-                        </goals>
-                    </execution>
-                </executions>
-            </plugin>
-            <plugin>
-                <groupId>org.xolstice.maven.plugins</groupId>
-                <artifactId>protobuf-maven-plugin</artifactId>
-                <executions>
-                    <execution>
-                        <goals>
-                            <goal>compile</goal>
-                            <goal>compile-custom</goal>
                         </goals>
                     </execution>
                 </executions>

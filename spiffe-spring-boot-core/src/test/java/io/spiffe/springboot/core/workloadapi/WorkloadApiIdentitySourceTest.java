@@ -44,18 +44,18 @@ class WorkloadApiIdentitySourceTest {
         }
     }
 
-    private WorkloadApiIdentitySource connectInProcess(Duration initTimeout) {
+    private WorkloadApiIdentitySource connect(Duration initTimeout) {
         WorkloadApiIdentitySource.Options options = new WorkloadApiIdentitySource.Options(initTimeout,
                 Duration.ofSeconds(30), Duration.ofSeconds(5), null, Duration.ofMillis(200));
-        return new WorkloadApiIdentitySource(this.server.inProcessChannel(), null, options, "in-process");
+        return WorkloadApiIdentitySource.connect(WorkloadApiAddress.parse(this.server.address()), options);
     }
 
     @Test
     @DisplayName("blocks for the first SVID, then exposes the ID, the chain and the bundle")
     void firstSvid() {
-        this.server = FakeWorkloadApiServer.inProcess();
+        this.server = FakeWorkloadApiServer.unixSocket();
         this.server.pushX509(this.pki, ALICE);
-        this.source = connectInProcess(Duration.ofSeconds(5));
+        this.source = connect(Duration.ofSeconds(5));
         assertThat(this.source.spiffeId()).hasToString(ALICE);
         assertThat(this.source.sourceType()).isEqualTo("workload-api");
         assertThat(this.source.x509Bundles().getBundles()).containsKey(TrustDomain.parse("example.org"));
@@ -65,9 +65,9 @@ class WorkloadApiIdentitySourceTest {
     @Test
     @DisplayName("fails startup with a clear message when the agent never answers")
     void initTimeout() {
-        this.server = FakeWorkloadApiServer.inProcess();
+        this.server = FakeWorkloadApiServer.unixSocket();
         Duration timeout = Duration.ofMillis(300);
-        assertThatThrownBy(() -> connectInProcess(timeout))
+        assertThatThrownBy(() -> connect(timeout))
                 .isInstanceOf(SpiffeIdentityException.class)
                 .hasMessageContaining("no X.509 SVID");
     }
@@ -75,9 +75,9 @@ class WorkloadApiIdentitySourceTest {
     @Test
     @DisplayName("a rotation replaces the snapshot and reaches listeners")
     void rotation() {
-        this.server = FakeWorkloadApiServer.inProcess();
+        this.server = FakeWorkloadApiServer.unixSocket();
         this.server.pushX509(this.pki, ALICE);
-        this.source = connectInProcess(Duration.ofSeconds(5));
+        this.source = connect(Duration.ofSeconds(5));
         List<X509Snapshot> seen = new CopyOnWriteArrayList<>();
         this.source.addListener(seen::add);
         var before = this.source.x509Svid().getLeaf().getSerialNumber();
@@ -91,9 +91,9 @@ class WorkloadApiIdentitySourceTest {
     @DisplayName("federated bundles are added to the bundle set")
     void federatedBundles() {
         TestPki partner = TestPki.forTrustDomain("partner.org");
-        this.server = FakeWorkloadApiServer.inProcess();
+        this.server = FakeWorkloadApiServer.unixSocket();
         this.server.pushX509(this.pki, ALICE, partner);
-        this.source = connectInProcess(Duration.ofSeconds(5));
+        this.source = connect(Duration.ofSeconds(5));
         assertThat(this.source.x509Bundles().getBundles()).containsKeys(TrustDomain.parse("example.org"),
                 TrustDomain.parse("partner.org"));
     }
@@ -101,10 +101,10 @@ class WorkloadApiIdentitySourceTest {
     @Test
     @DisplayName("JWT-SVIDs come from the agent once and are then cached per audience")
     void jwtSvidsAreCached() {
-        this.server = FakeWorkloadApiServer.inProcess();
+        this.server = FakeWorkloadApiServer.unixSocket();
         this.server.pushX509(this.pki, ALICE);
         this.server.jwt(new JwtMinter("example.org"), "example.org", ALICE);
-        this.source = connectInProcess(Duration.ofSeconds(5));
+        this.source = connect(Duration.ofSeconds(5));
         JwtSvid first = this.source.fetchJwtSvid("bob");
         JwtSvid second = this.source.fetchJwtSvid("bob");
         this.source.fetchJwtSvid("carol");
@@ -117,10 +117,10 @@ class WorkloadApiIdentitySourceTest {
     @Test
     @DisplayName("JWT bundles are watched so inbound JWT-SVIDs can be validated")
     void jwtBundles() {
-        this.server = FakeWorkloadApiServer.inProcess();
+        this.server = FakeWorkloadApiServer.unixSocket();
         this.server.pushX509(this.pki, ALICE);
         this.server.jwt(new JwtMinter("example.org"), "example.org", ALICE);
-        this.source = connectInProcess(Duration.ofSeconds(5));
+        this.source = connect(Duration.ofSeconds(5));
         await().atMost(Duration.ofSeconds(5)).until(() -> this.source.jwtBundles().isPresent());
         assertThat(this.source.jwtBundles().get().getBundles()).containsKey(TrustDomain.parse("example.org"));
     }

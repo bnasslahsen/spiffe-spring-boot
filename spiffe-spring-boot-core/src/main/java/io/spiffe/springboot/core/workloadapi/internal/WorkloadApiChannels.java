@@ -2,6 +2,7 @@ package io.spiffe.springboot.core.workloadapi.internal;
 
 import io.grpc.ManagedChannel;
 import io.grpc.netty.shaded.io.grpc.netty.NettyChannelBuilder;
+import io.grpc.netty.shaded.io.netty.channel.ChannelOption;
 import io.grpc.netty.shaded.io.netty.channel.EventLoopGroup;
 import io.grpc.netty.shaded.io.netty.channel.epoll.Epoll;
 import io.grpc.netty.shaded.io.netty.channel.epoll.EpollDomainSocketChannel;
@@ -84,6 +85,10 @@ public final class WorkloadApiChannels {
             builder = NettyChannelBuilder.forAddress(UnixDomainSocketAddress.of(address.target()))
                     .channelType(NioDomainSocketChannel.class)
                     .eventLoopGroup(group);
+        }
+        if (address.isUnix()) {
+            // gRPC sets SO_KEEPALIVE, which unix sockets don't support; clearing it avoids a startup warning.
+            builder.withOption(ChannelOption.SO_KEEPALIVE, null);
         }
         ManagedChannel channel = builder.usePlaintext()
                 .overrideAuthority("localhost")

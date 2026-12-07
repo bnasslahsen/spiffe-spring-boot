@@ -179,10 +179,10 @@ ${out.join('\n')}
   d.frame(40, 630, 1420, 250, 'spiffe-spring-boot-core   (plain Java, no Spring)', C.blue, '#f3f9ff');
   const core = [
     ['SpiffeIdentitySource', 'the one API everything uses', C.core],
-    ['WorkloadApiIdentitySource', 'gRPC over unix socket or TCP · reconnects', C.core],
+    ['WorkloadApiIdentitySource', "java-spiffe's client · reconnects", C.core],
     ['TLS', 'SpiffeKeyManager · SpiffeTrustManager · SpiffeIdMatcher', C.core],
     ['JWT', 'JwtSvidCache · SpiffeJwtValidator', C.core],
-    ['workload.proto', 'straight from the SPIFFE spec', C.dep],
+    ['ShadedGrpcChannelProvider', 'grpc-netty-shaded · unix socket or TCP', C.dep],
   ];
   core.forEach(([t, l, f], i) => d.box(60 + i * 280, 695, 260, 150, { fill: f, title: t, lines: l.split(' · '), size: 15, titleSize: 18 }));
   d.arrow([[505, 583], [505, 627]], { color: C.blue });

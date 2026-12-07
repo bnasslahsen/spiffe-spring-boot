@@ -8,12 +8,13 @@ import java.net.URI;
 import java.util.concurrent.ExecutorService;
 
 /**
- * A java-spiffe {@link GrpcChannelProvider} on {@code grpc-netty-shaded}, so java-spiffe's own Workload API client and
- * X.509/JWT sources run on any platform with no native Netty artifact and no clash with Reactor Netty.
+ * The Workload API transport of java-spiffe's client, on {@code grpc-netty-shaded}: it runs on any platform with no
+ * native Netty artifact and no clash with Reactor Netty.
  * <p>
- * Found by java-spiffe through {@link java.util.ServiceLoader}. It opens the same channels as the starter's own
- * client: epoll on Linux, JDK NIO unix sockets elsewhere, plain TCP when asked. java-spiffe's executor is left to the
- * gRPC stubs, which it already configures with it.
+ * Found by java-spiffe through {@link java.util.ServiceLoader}, so java-spiffe's platform-specific {@code grpc-netty-*}
+ * artifacts are not needed. Channels come from {@link WorkloadApiChannels}: epoll on Linux, JDK NIO unix sockets
+ * elsewhere, plain TCP when asked. java-spiffe's executor is left to the gRPC stubs, which it already configures with
+ * it.
  *
  * @author bnasslahsen
  */

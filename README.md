@@ -127,13 +127,13 @@ ID patterns accept three forms everywhere:
 | Module | Purpose | Depends on |
 |---|---|---|
 | `spiffe-spring-boot-starter` | The dependency an application adds: all the auto-configuration. Every integration is optional and conditional on its classpath | `spiffe-spring-boot-core`, `spring-boot-starter`; optional: Spring MVC, WebFlux, Tomcat, `RestClient`, `WebClient`, Spring Security (web, OAuth2 JOSE), health and actuator |
-| `spiffe-spring-boot-core` | Spring-free code:<br>- a Workload API client built on `grpc-netty-shaded` (epoll on Linux, NIO unix sockets elsewhere, no extra native jars)<br>- the identity source<br>- rotating key and trust managers<br>- the JWT-SVID cache and validator | `java-spiffe-core`, `grpc-netty-shaded`, `grpc-protobuf`, `grpc-stub`, `protobuf-java` |
+| `spiffe-spring-boot-core` | Spring-free code:<br>- the identity source, on java-spiffe's Workload API client<br>- its transport on `grpc-netty-shaded` (epoll on Linux, NIO unix sockets elsewhere, no extra native jars)<br>- rotating key and trust managers<br>- the JWT-SVID cache and validator | `java-spiffe-core`, `grpc-netty-shaded`, `grpc-api` |
 
 The starter depends on the core, and the core never depends on Spring.
 
-The Workload API protocol is vendored from the SPIFFE specification (`spiffe/workload.proto`), so the
-client depends only on java-spiffe-core's model and validation types and never on its platform-specific
-transport artifacts.
+The core talks to the Workload API through java-spiffe-core's own client. It plugs in a transport built on
+`grpc-netty-shaded` (java-spiffe's `GrpcChannelProvider` service), so java-spiffe's platform-specific `grpc-netty-*`
+artifacts are not needed.
 
 ## Building and testing
 
@@ -145,7 +145,7 @@ transport artifacts.
 CI analyses every push to `main` and every pull request on [SonarCloud](https://sonarcloud.io/summary/new_code?id=bnasslahsen_spiffe-spring-boot).
 
 No test needs live infrastructure:
-- A fake Workload API serves real unix sockets and in-process channels, enforces the `workload.spiffe.io` header, and pushes rotations.
+- A fake Workload API serves real unix sockets, enforces the `workload.spiffe.io` header, and pushes rotations.
 - A throwaway SPIFFE PKI and a JWT minter supply certificates and tokens.
 - Real Tomcat and Reactor Netty servers are started with `server.ssl.bundle=spiffe` and rotated while running.
 

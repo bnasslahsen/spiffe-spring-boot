@@ -1,7 +1,6 @@
 package io.spiffe.springboot.test;
 
 import com.google.protobuf.ByteString;
-import io.grpc.ManagedChannel;
 import io.grpc.Metadata;
 import io.grpc.Server;
 import io.grpc.ServerCall;
@@ -9,8 +8,6 @@ import io.grpc.ServerCallHandler;
 import io.grpc.ServerInterceptor;
 import io.grpc.ServerInterceptors;
 import io.grpc.Status;
-import io.grpc.inprocess.InProcessChannelBuilder;
-import io.grpc.inprocess.InProcessServerBuilder;
 import io.grpc.netty.shaded.io.grpc.netty.NettyServerBuilder;
 import io.grpc.netty.shaded.io.netty.channel.EventLoopGroup;
 import io.grpc.netty.shaded.io.netty.channel.epoll.Epoll;
@@ -21,8 +18,8 @@ import io.grpc.netty.shaded.io.netty.channel.socket.nio.NioServerDomainSocketCha
 import io.grpc.netty.shaded.io.netty.channel.unix.DomainSocketAddress;
 import io.grpc.stub.ServerCallStreamObserver;
 import io.grpc.stub.StreamObserver;
-import io.spiffe.springboot.core.workloadapi.grpc.SpiffeWorkloadAPIGrpc;
-import io.spiffe.springboot.core.workloadapi.grpc.Workload;
+import io.spiffe.workloadapi.grpc.SpiffeWorkloadAPIGrpc;
+import io.spiffe.workloadapi.grpc.Workload;
 
 import java.io.IOException;
 import java.net.UnixDomainSocketAddress;
@@ -36,7 +33,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
- * A scriptable SPIFFE Workload API, in-process or on a real unix socket, that enforces the workload.spiffe.io header like real agents.
+ * A scriptable SPIFFE Workload API on a real unix socket that enforces the workload.spiffe.io header like real agents.
  *
  * @author bnasslahsen
  */
@@ -63,28 +60,19 @@ public final class FakeWorkloadApiServer implements AutoCloseable {
 
     private volatile Server server;
 
-    private final String inProcessName;
-
     private final Path socket;
 
     private EventLoopGroup group;
 
-    private FakeWorkloadApiServer(String inProcessName, Path socket) {
-        this.inProcessName = inProcessName;
+    private FakeWorkloadApiServer(Path socket) {
         this.socket = socket;
-    }
-
-    public static FakeWorkloadApiServer inProcess() {
-        FakeWorkloadApiServer fake = new FakeWorkloadApiServer("fake-workload-api-" + System.nanoTime(), null);
-        fake.start();
-        return fake;
     }
 
     /** Listens on a short /tmp path, since macOS caps sun_path at 104 bytes. */
     public static FakeWorkloadApiServer unixSocket() {
         try {
             Path dir = Files.createTempDirectory(Path.of("/tmp"), "sbs");
-            FakeWorkloadApiServer fake = new FakeWorkloadApiServer(null, dir.resolve("api.sock"));
+            FakeWorkloadApiServer fake = new FakeWorkloadApiServer(dir.resolve("api.sock"));
             fake.start();
             return fake;
         } catch (IOException ex) {
@@ -96,10 +84,7 @@ public final class FakeWorkloadApiServer implements AutoCloseable {
     public synchronized void start() {
         var service = ServerInterceptors.intercept(new Service(), requireHeader());
         try {
-            if (this.inProcessName != null) {
-                this.server = InProcessServerBuilder.forName(this.inProcessName).directExecutor().addService(service)
-                        .build().start();
-            } else if (Epoll.isAvailable()) {
+            if (Epoll.isAvailable()) {
                 this.group = new EpollEventLoopGroup(1);
                 this.server = NettyServerBuilder.forAddress(new DomainSocketAddress(this.socket.toString()))
                         .channelType(EpollServerDomainSocketChannel.class).bossEventLoopGroup(this.group)
@@ -138,10 +123,6 @@ public final class FakeWorkloadApiServer implements AutoCloseable {
                 // Best effort.
             }
         }
-    }
-
-    public ManagedChannel inProcessChannel() {
-        return InProcessChannelBuilder.forName(this.inProcessName).directExecutor().build();
     }
 
     public Path socketPath() {

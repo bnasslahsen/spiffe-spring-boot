@@ -57,8 +57,6 @@
         <!-- Pre-1.0 and pinned: only the model types and validators are used, never its Workload API client. -->
         <java-spiffe.version>0.9.0</java-spiffe.version>
         <bouncycastle.version>1.87</bouncycastle.version>
-        <os-maven-plugin.version>1.7.1</os-maven-plugin.version>
-        <xolstice-protobuf-maven-plugin.version>0.6.1</xolstice-protobuf-maven-plugin.version>
         <maven-gpg-plugin.version>3.2.8</maven-gpg-plugin.version>
         <maven-release-plugin.version>3.3.1</maven-release-plugin.version>
         <central-publishing-maven-plugin.version>0.12.0</central-publishing-maven-plugin.version>
@@ -123,19 +121,6 @@
                     <groupId>org.sonarsource.scanner.maven</groupId>
                     <artifactId>sonar-maven-plugin</artifactId>
                     <version>${sonar-maven-plugin.version}</version>
-                </plugin>
-                <plugin>
-                    <groupId>org.xolstice.maven.plugins</groupId>
-                    <artifactId>protobuf-maven-plugin</artifactId>
-                    <version>${xolstice-protobuf-maven-plugin.version}</version>
-                    <!-- protoc and protoc-gen-grpc-java follow Boot's grpc-java/protobuf-java versions, so gencode always matches the runtime a Boot app resolves. -->
-                    <configuration>
-                        <protocArtifact>com.google.protobuf:protoc:${protobuf-java.version}:exe:${os.detected.classifier}</protocArtifact>
-                        <pluginId>grpc-java</pluginId>
-                        <pluginArtifact>io.grpc:protoc-gen-grpc-java:${grpc-java.version}:exe:${os.detected.classifier}</pluginArtifact>
-                        <!-- Leaves out @javax.annotation.Generated, which would otherwise need javax.annotation-api. -->
-                        <pluginParameter>@generated=omit</pluginParameter>
-                    </configuration>
                 </plugin>
             </plugins>
         </pluginManagement>
@@ -220,7 +205,7 @@
                         </executions>
                         <configuration>
                             <doclint>all,-missing</doclint>
-                            <excludePackageNames>io.spiffe.springboot.core.workloadapi.grpc:*.internal</excludePackageNames>
+                            <excludePackageNames>*.internal</excludePackageNames>
                         </configuration>
                     </plugin>
                     <plugin>

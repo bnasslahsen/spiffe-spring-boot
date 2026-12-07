@@ -15,7 +15,7 @@ image::img/modules.svg[The modules: starter and core,width=100%]
 | The dependency an application adds, with all the auto-configuration. Every integration (servlet, WebFlux, Spring Security, HTTP clients, Actuator) is optional and only activates when its classes are on the classpath.
 
 | `spiffe-spring-boot-core`
-| Spring-free code: a Workload API client built on `grpc-netty-shaded`, the identity source, rotating key and trust managers, and the JWT-SVID cache and validator.
+| Spring-free code: the identity source (on java-spiffe's Workload API client), its `grpc-netty-shaded` transport, rotating key and trust managers, and the JWT-SVID cache and validator.
 |===
 
 == What each module depends on
@@ -30,14 +30,14 @@ The starter depends on the core, so an application gets both through the starter
 | `spiffe-spring-boot-core` and `spring-boot-starter`. Optional, so they come from your application: `spring-webmvc`, `spring-webflux`, `spring-boot-tomcat`, `spring-boot-restclient`, `spring-boot-webclient`, `spring-security-web`, `spring-security-oauth2-jose`, `spring-boot-health` and `spring-boot-actuator-autoconfigure`.
 
 | `spiffe-spring-boot-core`
-| `java-spiffe-core`, `grpc-netty-shaded`, `grpc-protobuf`, `grpc-stub` and `protobuf-java`. No Spring.
+| `java-spiffe-core`, `grpc-netty-shaded` and `grpc-api`. No Spring.
 |===
 
 == Dependencies worth knowing
 
-* *gRPC with shaded Netty.* The Workload API client uses `grpc-netty-shaded`, which ships epoll for Linux and falls back to NIO unix sockets elsewhere. It needs no extra native jars and never clashes with Reactor Netty.
+* *java-spiffe's Workload API client.* The identity source watches the Workload API through java-spiffe-core's `DefaultWorkloadApiClient`, and builds on its SPIFFE ID, SVID and bundle types and validators.
+* *gRPC with shaded Netty.* The core plugs a transport built on `grpc-netty-shaded` into java-spiffe (through its `GrpcChannelProvider` service): epoll on Linux, NIO unix sockets elsewhere. You don't need java-spiffe's platform-specific `grpc-netty-*` artifacts, and it never clashes with Reactor Netty.
 * *gRPC and protobuf versions come from Spring Boot.* The starter is built and tested against the versions Spring Boot {spring-boot-version} manages, which are the ones your application resolves.
-* *java-spiffe-core for the model only.* The starter uses its SPIFFE ID, SVID and bundle types and validators. The Workload API protocol itself is generated from the SPIFFE specification's `workload.proto`, so the platform-specific transport artifacts of java-spiffe are never needed.
 
 == Java modules
 

@@ -66,6 +66,6 @@ The tests deploy the demo to real infrastructure and assert on its responses:
 
 The starter's own build (`./mvnw verify`) needs no agent, cluster or cloud account:
 
-* a fake Workload API serves real unix sockets and in-process channels, enforces the `workload.spiffe.io` header, and pushes rotations;
+* a fake Workload API serves real unix sockets, enforces the `workload.spiffe.io` header, and pushes rotations;
 * a throwaway SPIFFE PKI and a JWT minter supply certificates and tokens;
 * real Tomcat and Reactor Netty servers start with `server.ssl.bundle=spiffe` and are rotated while running.
