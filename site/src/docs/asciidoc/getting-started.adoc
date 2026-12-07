@@ -103,7 +103,7 @@ To make *every* client built by Spring Boot use the bundle, set `spring.http.cli
 
 The starter looks for the Workload API socket in this order:
 
-. the `spiffe.workload-api.socket` property (`unix:///path` or `tcp://host:port`);
+. the `spiffe.workload-api.socket` property (`unix:///path` or `tcp://ip:port`);
 . the `SPIFFE_ENDPOINT_SOCKET` environment variable;
 . the first of these well-known paths that exists:
 

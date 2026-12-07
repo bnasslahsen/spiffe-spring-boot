@@ -1,5 +1,6 @@
 package io.spiffe.springboot.core.tls;
 
+import io.spiffe.provider.SpiffeProviderConstants;
 import io.spiffe.springboot.core.X509Snapshot;
 import io.spiffe.springboot.core.exception.SpiffeIdentityException;
 
@@ -21,7 +22,7 @@ public final class SpiffeKeyStores {
 
     /**
      * Builds a PKCS#12 key store holding the SVID's private key and certificate chain under
-     * {@link SpiffeKeyManager#ALIAS}.
+     * {@link SpiffeProviderConstants#DEFAULT_ALIAS}.
      *
      * @param snapshot the snapshot to copy
      * @param password the password protecting the key entry
@@ -33,7 +34,7 @@ public final class SpiffeKeyStores {
         try {
             KeyStore store = KeyStore.getInstance("PKCS12");
             store.load(null, null);
-            store.setKeyEntry(SpiffeKeyManager.ALIAS, snapshot.svid().getPrivateKey(), password,
+            store.setKeyEntry(SpiffeProviderConstants.DEFAULT_ALIAS, snapshot.svid().getPrivateKey(), password,
                     snapshot.svid().getChainArray());
             return store;
         } catch (Exception ex) {

@@ -20,14 +20,11 @@ class WorkloadApiAddressTest {
     @Test
     @DisplayName("parses unix://, unix:, bare paths and tcp://")
     void parsesAllForms() {
-        assertThat(WorkloadApiAddress.parse("unix:///run/spire/sockets/agent.sock").target())
+        assertThat(WorkloadApiAddress.parse("unix:///run/spire/sockets/agent.sock").uri().getPath())
                 .isEqualTo("/run/spire/sockets/agent.sock");
-        assertThat(WorkloadApiAddress.parse("unix:/tmp/a.sock").target()).isEqualTo("/tmp/a.sock");
-        assertThat(WorkloadApiAddress.parse("/tmp/b.sock").isUnix()).isTrue();
-        WorkloadApiAddress tcp = WorkloadApiAddress.parse("tcp://127.0.0.1:8081");
-        assertThat(tcp.isUnix()).isFalse();
-        assertThat(tcp.target()).isEqualTo("127.0.0.1:8081");
-        assertThat(tcp).hasToString("tcp://127.0.0.1:8081");
+        assertThat(WorkloadApiAddress.parse("unix:/tmp/a.sock").uri().getPath()).isEqualTo("/tmp/a.sock");
+        assertThat(WorkloadApiAddress.parse("/tmp/b.sock")).hasToString("unix:///tmp/b.sock");
+        assertThat(WorkloadApiAddress.parse("tcp://127.0.0.1:8081")).hasToString("tcp://127.0.0.1:8081");
     }
 
     @Test
@@ -45,11 +42,11 @@ class WorkloadApiAddressTest {
         Map<String, String> env = Map.of("SPIFFE_ENDPOINT_SOCKET", "unix:///from/env.sock");
         List<String> known = List.of("/known.sock");
         assertThat(WorkloadApiAddress.resolve("/explicit.sock", env, known, p -> true)).get()
-                .extracting(WorkloadApiAddress::target).isEqualTo("/explicit.sock");
+                .extracting(address -> address.uri().getPath()).isEqualTo("/explicit.sock");
         assertThat(WorkloadApiAddress.resolve(null, env, known, p -> true)).get()
-                .extracting(WorkloadApiAddress::target).isEqualTo("/from/env.sock");
+                .extracting(address -> address.uri().getPath()).isEqualTo("/from/env.sock");
         assertThat(WorkloadApiAddress.resolve("", Map.of(), known, p -> true)).get()
-                .extracting(WorkloadApiAddress::target).isEqualTo("/known.sock");
+                .extracting(address -> address.uri().getPath()).isEqualTo("/known.sock");
     }
 
     @Test
@@ -57,7 +54,7 @@ class WorkloadApiAddressTest {
     void probesKnownSockets() {
         assertThat(WorkloadApiAddress.resolve(null, Map.of(), WorkloadApiAddress.KNOWN_SOCKETS,
                 p -> p.equals(Path.of("/spiffe-workload-api/spire-agent.sock")))).get()
-                .extracting(WorkloadApiAddress::target).isEqualTo("/spiffe-workload-api/spire-agent.sock");
+                .extracting(address -> address.uri().getPath()).isEqualTo("/spiffe-workload-api/spire-agent.sock");
         assertThat(WorkloadApiAddress.resolve(null, Map.of(), WorkloadApiAddress.KNOWN_SOCKETS, p -> false)).isEmpty();
     }
 }

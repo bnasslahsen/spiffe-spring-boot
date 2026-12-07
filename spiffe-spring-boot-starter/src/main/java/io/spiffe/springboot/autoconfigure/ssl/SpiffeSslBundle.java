@@ -1,12 +1,13 @@
 package io.spiffe.springboot.autoconfigure.ssl;
 
+import io.spiffe.provider.SpiffeKeyManager;
+import io.spiffe.provider.SpiffeProviderConstants;
+import io.spiffe.provider.SpiffeTrustManager;
 import io.spiffe.springboot.core.SpiffeIdentitySource;
 import io.spiffe.springboot.core.X509Snapshot;
 import io.spiffe.springboot.core.tls.SpiffeIdMatcher;
-import io.spiffe.springboot.core.tls.SpiffeKeyManager;
 import io.spiffe.springboot.core.tls.SpiffeKeyStores;
 import io.spiffe.springboot.core.tls.SpiffeManagerFactories;
-import io.spiffe.springboot.core.tls.SpiffeTrustManager;
 import org.springframework.boot.ssl.SslBundle;
 import org.springframework.boot.ssl.SslBundleKey;
 import org.springframework.boot.ssl.SslManagerBundle;
@@ -54,10 +55,10 @@ public final class SpiffeSslBundle implements SslBundle {
         String password = randomPassword();
         this.stores = SslStoreBundle.of(SpiffeKeyStores.keyStore(snapshot, password.toCharArray()), password,
                 SpiffeKeyStores.trustStore(snapshot));
-        this.key = SslBundleKey.of(password, SpiffeKeyManager.ALIAS);
+        this.key = SslBundleKey.of(password, SpiffeProviderConstants.DEFAULT_ALIAS);
         this.managers = SslManagerBundle.of(
-                SpiffeManagerFactories.keyManagerFactory(new SpiffeKeyManager(source::snapshot)),
-                SpiffeManagerFactories.trustManagerFactory(new SpiffeTrustManager(source::x509Bundles, allowed)));
+                SpiffeManagerFactories.keyManagerFactory(new SpiffeKeyManager(source)),
+                SpiffeManagerFactories.trustManagerFactory(new SpiffeTrustManager(source, allowed)));
     }
 
     /**

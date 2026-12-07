@@ -73,7 +73,7 @@
 
 | `spiffe.workload-api.socket`
 | —
-| Socket address (unix:///path or tcp://host:port); defaults to SPIFFE_ENDPOINT_SOCKET, then the first known socket that exists.
+| Socket address (unix:///path or tcp://ip:port); defaults to SPIFFE_ENDPOINT_SOCKET, then the first known socket that exists.
 
 | `spiffe.workload-api.svid-hint`
 | —

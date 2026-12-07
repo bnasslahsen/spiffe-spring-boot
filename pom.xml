@@ -90,6 +90,18 @@
                 <version>${java-spiffe.version}</version>
             </dependency>
             <dependency>
+                <groupId>io.spiffe</groupId>
+                <artifactId>java-spiffe-provider</artifactId>
+                <version>${java-spiffe.version}</version>
+                <exclusions>
+                    <!-- The core brings its own transport, on grpc-netty-shaded, for every platform. -->
+                    <exclusion>
+                        <groupId>io.spiffe</groupId>
+                        <artifactId>grpc-netty-linux</artifactId>
+                    </exclusion>
+                </exclusions>
+            </dependency>
+            <dependency>
                 <groupId>org.bouncycastle</groupId>
                 <artifactId>bcpkix-jdk18on</artifactId>
                 <version>${bouncycastle.version}</version>

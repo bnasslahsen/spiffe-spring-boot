@@ -104,7 +104,7 @@ public class SpiffeProperties {
      */
     public static class WorkloadApi {
 
-        /** Socket address (unix:///path or tcp://host:port); defaults to SPIFFE_ENDPOINT_SOCKET, then the first known socket that exists. */
+        /** Socket address (unix:///path or tcp://ip:port); defaults to SPIFFE_ENDPOINT_SOCKET, then the first known socket that exists. */
         private String socket;
 
         /** How long startup waits for the first X.509 SVID. */
@@ -122,7 +122,7 @@ public class SpiffeProperties {
         /**
          * Returns the explicit Workload API socket address ({@code spiffe.workload-api.socket}).
          * <p>
-         * Accepts {@code unix:///path}, {@code unix:/path}, a bare absolute {@code /path} or {@code tcp://host:port}.
+         * Accepts {@code unix:///path}, {@code unix:/path}, a bare absolute {@code /path} or {@code tcp://ip:port}.
          * When unset, {@code SPIFFE_ENDPOINT_SOCKET} is used, then the first of {@link #getKnownSockets()} that
          * exists.
          *
@@ -136,7 +136,7 @@ public class SpiffeProperties {
          * Sets the explicit Workload API socket address ({@code spiffe.workload-api.socket}).
          *
          * @param socket the socket address, such as {@code unix:///run/spire/sockets/agent.sock} or
-         *               {@code tcp://host:port}; {@code null} or blank to fall back to auto-detection
+         *               {@code tcp://ip:port}; {@code null} or blank to fall back to auto-detection
          */
         public void setSocket(String socket) {
             this.socket = socket;

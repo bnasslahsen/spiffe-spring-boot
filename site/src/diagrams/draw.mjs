@@ -180,7 +180,7 @@ ${out.join('\n')}
   const core = [
     ['SpiffeIdentitySource', 'the one API everything uses', C.core],
     ['WorkloadApiIdentitySource', "java-spiffe's client · reconnects", C.core],
-    ['TLS', 'SpiffeKeyManager · SpiffeTrustManager · SpiffeIdMatcher', C.core],
+    ['TLS', "java-spiffe's managers · SpiffeIdMatcher", C.core],
     ['JWT', 'JwtSvidCache · SpiffeJwtValidator', C.core],
     ['ShadedGrpcChannelProvider', 'grpc-netty-shaded · unix socket or TCP', C.dep],
   ];

@@ -96,7 +96,7 @@ handshake, so nothing needs a restart. The integration tests rotate both servers
 | Property | Default | Meaning |
 |---|---|---|
 | `spiffe.enabled` | `true` | Master switch |
-| `spiffe.workload-api.socket` | — | `unix:///path` or `tcp://host:port`; otherwise `SPIFFE_ENDPOINT_SOCKET`, then the known paths |
+| `spiffe.workload-api.socket` | — | `unix:///path` or `tcp://ip:port`; otherwise `SPIFFE_ENDPOINT_SOCKET`, then the known paths |
 | `spiffe.workload-api.known-sockets` | the paths listed above | Paths probed in order |
 | `spiffe.workload-api.init-timeout` | `30s` | How long startup waits for the first SVID before failing with an actionable message |
 | `spiffe.workload-api.svid-hint` | — | Pick an SVID by hint when the agent issues several |
@@ -127,7 +127,7 @@ ID patterns accept three forms everywhere:
 | Module | Purpose | Depends on |
 |---|---|---|
 | `spiffe-spring-boot-starter` | The dependency an application adds: all the auto-configuration. Every integration is optional and conditional on its classpath | `spiffe-spring-boot-core`, `spring-boot-starter`; optional: Spring MVC, WebFlux, Tomcat, `RestClient`, `WebClient`, Spring Security (web, OAuth2 JOSE), health and actuator |
-| `spiffe-spring-boot-core` | Spring-free code:<br>- the identity source, on java-spiffe's Workload API client<br>- its transport on `grpc-netty-shaded` (epoll on Linux, NIO unix sockets elsewhere, no extra native jars)<br>- rotating key and trust managers<br>- the JWT-SVID cache and validator | `java-spiffe-core`, `grpc-netty-shaded`, `grpc-api` |
+| `spiffe-spring-boot-core` | Spring-free code:<br>- the identity source, on java-spiffe's Workload API client<br>- its transport on `grpc-netty-shaded` (epoll on Linux, NIO unix sockets elsewhere, no extra native jars)<br>- java-spiffe's key and trust managers, wired to the live identity<br>- the JWT-SVID cache and validator | `java-spiffe-core`, `java-spiffe-provider`, `grpc-netty-shaded`, `grpc-api` |
 
 The starter depends on the core, and the core never depends on Spring.
 

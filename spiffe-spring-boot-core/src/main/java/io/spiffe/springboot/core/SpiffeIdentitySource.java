@@ -1,10 +1,14 @@
 package io.spiffe.springboot.core;
 
 import io.spiffe.bundle.jwtbundle.JwtBundleSet;
+import io.spiffe.bundle.x509bundle.X509Bundle;
 import io.spiffe.bundle.x509bundle.X509BundleSet;
+import io.spiffe.exception.BundleNotFoundException;
 import io.spiffe.spiffeid.SpiffeId;
+import io.spiffe.spiffeid.TrustDomain;
 import io.spiffe.svid.jwtsvid.JwtSvid;
 import io.spiffe.svid.x509svid.X509Svid;
+import io.spiffe.workloadapi.X509Source;
 
 import java.util.Optional;
 
@@ -15,11 +19,15 @@ import java.util.Optional;
  * that needs the SVID and the bundles together should read {@link #snapshot()} once rather than call
  * {@link #x509Svid()} and {@link #x509Bundles()} separately, which may observe two different snapshots.
  * <p>
+ * It is also a java-spiffe {@link X509Source}, so it plugs into java-spiffe's TLS classes (such as
+ * {@code io.spiffe.provider.SpiffeKeyManager} and {@code SpiffeTrustManager}) and into any code written against
+ * java-spiffe.
+ * <p>
  * Implementations are used concurrently and must be thread-safe.
  *
  * @author bnasslahsen
  */
-public interface SpiffeIdentitySource extends AutoCloseable {
+public interface SpiffeIdentitySource extends X509Source, AutoCloseable {
 
     /**
      * The current snapshot; never null once the source has been constructed.
@@ -37,6 +45,29 @@ public interface SpiffeIdentitySource extends AutoCloseable {
      */
     default X509Svid x509Svid() {
         return snapshot().svid();
+    }
+
+    /**
+     * Returns the X.509 SVID of the current snapshot, as java-spiffe's {@link X509Source} does.
+     *
+     * @return the current X.509 SVID
+     * @throws io.spiffe.springboot.core.exception.SpiffeIdentityException if no X.509 SVID has been received yet
+     */
+    @Override
+    default X509Svid getX509Svid() {
+        return x509Svid();
+    }
+
+    /**
+     * Returns the X.509 bundle of a trust domain from the current snapshot, as java-spiffe's {@link X509Source} does.
+     *
+     * @param trustDomain the trust domain
+     * @return the trust domain's X.509 bundle
+     * @throws BundleNotFoundException if the current snapshot has no bundle for the trust domain
+     */
+    @Override
+    default X509Bundle getBundleForTrustDomain(TrustDomain trustDomain) throws BundleNotFoundException {
+        return x509Bundles().getBundleForTrustDomain(trustDomain);
     }
 
     /**

@@ -1,9 +1,9 @@
 package io.spiffe.springboot.autoconfigure;
 
+import io.spiffe.provider.SpiffeKeyManager;
+import io.spiffe.provider.SpiffeTrustManager;
 import io.spiffe.springboot.core.SpiffeIdentitySource;
 import io.spiffe.springboot.core.tls.SpiffeIdMatcher;
-import io.spiffe.springboot.core.tls.SpiffeKeyManager;
-import io.spiffe.springboot.core.tls.SpiffeTrustManager;
 
 import javax.net.ssl.KeyManager;
 import javax.net.ssl.SSLContext;
@@ -42,8 +42,8 @@ public final class MtlsClientAccess {
 
     private Result send(String url, boolean presentSvid) throws Exception {
         SSLContext context = SSLContext.getInstance("TLS");
-        context.init(presentSvid ? new KeyManager[] { new SpiffeKeyManager(this.identity::snapshot) } : null,
-                new TrustManager[] { new SpiffeTrustManager(this.identity::x509Bundles, SpiffeIdMatcher.any()) }, null);
+        context.init(presentSvid ? new KeyManager[] { new SpiffeKeyManager(this.identity) } : null,
+                new TrustManager[] { new SpiffeTrustManager(this.identity, SpiffeIdMatcher.any()) }, null);
         HttpClient client = HttpClient.newBuilder().sslContext(context).connectTimeout(Duration.ofSeconds(5)).build();
         HttpResponse<String> response = client.send(HttpRequest.newBuilder(URI.create(url)).GET().build(),
                 HttpResponse.BodyHandlers.ofString());

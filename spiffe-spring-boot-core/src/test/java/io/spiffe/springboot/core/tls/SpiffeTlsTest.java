@@ -1,6 +1,8 @@
 package io.spiffe.springboot.core.tls;
 
 import io.spiffe.bundle.x509bundle.X509BundleSet;
+import io.spiffe.provider.SpiffeKeyManager;
+import io.spiffe.provider.SpiffeTrustManager;
 import io.spiffe.spiffeid.SpiffeId;
 import io.spiffe.springboot.core.X509Snapshot;
 import io.spiffe.springboot.test.TestPki;
@@ -24,10 +26,12 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
- * Tests that the SPIFFE trust manager accepts valid SVIDs and rejects foreign, forged, disallowed and expired ones.
+ * Tests java-spiffe's trust manager with {@link SpiffeIdMatcher} as its verifier: valid SVIDs pass; foreign, forged,
+ * disallowed and expired ones fail; a real handshake follows rotation.
  *
  * @author bnasslahsen
  */
@@ -41,16 +45,22 @@ class SpiffeTlsTest {
 
     private final TestPki foreign = TestPki.forTrustDomain("evil.org");
 
-    private SpiffeTrustManager trusting(X509BundleSet bundles, SpiffeIdMatcher matcher) {
-        return new SpiffeTrustManager(() -> bundles, matcher);
+    private Verifier trusting(X509BundleSet bundles, SpiffeIdMatcher matcher) {
+        SpiffeTrustManager trustManager = new SpiffeTrustManager(bundles, matcher);
+        return chain -> trustManager.checkClientTrusted(chain, "EC");
+    }
+
+    @FunctionalInterface
+    private interface Verifier {
+        void verify(X509Certificate[] chain) throws CertificateException;
     }
 
     @Test
-    @DisplayName("accepts an SVID from a trusted bundle and returns its SPIFFE ID")
+    @DisplayName("accepts an SVID from a trusted bundle")
     void accepts() throws Exception {
         X509Snapshot own = this.pki.snapshot(BOB);
         X509Certificate[] alice = this.pki.issue(ALICE).chain();
-        assertThat(trusting(own.bundles(), SpiffeIdMatcher.any()).verify(alice)).isEqualTo(SpiffeId.parse(ALICE));
+        assertThatCode(() -> trusting(own.bundles(), SpiffeIdMatcher.any()).verify(alice)).doesNotThrowAnyException();
     }
 
     @Test
@@ -90,7 +100,7 @@ class SpiffeTlsTest {
                 .isInstanceOf(CertificateException.class);
         X509Certificate[] plain = this.pki.issueWithoutUriSan().chain();
         assertThatThrownBy(() -> trusting(own.bundles(), SpiffeIdMatcher.any()).verify(plain))
-                .isInstanceOf(CertificateException.class).hasMessageContaining("URI SAN");
+                .isInstanceOf(CertificateException.class);
     }
 
     @Test
@@ -116,8 +126,9 @@ class SpiffeTlsTest {
 
     private SSLContext context(AtomicReference<X509Snapshot> snapshot, SpiffeIdMatcher allowed) throws Exception {
         SSLContext context = SSLContext.getInstance("TLS");
-        context.init(new javax.net.ssl.KeyManager[] { new SpiffeKeyManager(snapshot::get) },
-                new javax.net.ssl.TrustManager[] { new SpiffeTrustManager(() -> snapshot.get().bundles(), allowed) }, null);
+        context.init(new javax.net.ssl.KeyManager[] { new SpiffeKeyManager(() -> snapshot.get().svid()) },
+                new javax.net.ssl.TrustManager[] { new SpiffeTrustManager(
+                        trustDomain -> snapshot.get().bundles().getBundleForTrustDomain(trustDomain), allowed) }, null);
         return context;
     }
 

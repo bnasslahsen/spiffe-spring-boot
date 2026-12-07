@@ -1,8 +1,11 @@
 package io.spiffe.springboot.core.tls;
 
+import io.spiffe.provider.SpiffeIdVerifier;
+import io.spiffe.provider.SpiffeVerificationException;
 import io.spiffe.spiffeid.SpiffeId;
 import io.spiffe.spiffeid.TrustDomain;
 
+import java.security.cert.X509Certificate;
 import java.util.Collection;
 import java.util.List;
 import java.util.function.Predicate;
@@ -24,7 +27,7 @@ import java.util.function.Predicate;
  *
  * @author bnasslahsen
  */
-public final class SpiffeIdMatcher implements Predicate<SpiffeId> {
+public final class SpiffeIdMatcher implements Predicate<SpiffeId>, SpiffeIdVerifier {
 
     private static final String SCHEME = "spiffe://";
 
@@ -111,6 +114,20 @@ public final class SpiffeIdMatcher implements Predicate<SpiffeId> {
             return true;
         }
         return this.rules.stream().anyMatch(rule -> rule.test(id));
+    }
+
+    /**
+     * Rejects a TLS peer whose SPIFFE ID does not match, as java-spiffe's trust manager expects.
+     *
+     * @param spiffeId      the peer's SPIFFE ID
+     * @param verifiedChain the peer's chain, already verified against the trust bundle
+     * @throws SpiffeVerificationException if {@code spiffeId} does not match
+     */
+    @Override
+    public void verify(SpiffeId spiffeId, X509Certificate[] verifiedChain) throws SpiffeVerificationException {
+        if (!matches(spiffeId)) {
+            throw new SpiffeVerificationException("peer SPIFFE ID " + spiffeId + " is not " + this);
+        }
     }
 
     private static boolean isTrustDomainOnly(String pattern) {
