@@ -30,7 +30,7 @@ The starter depends on the core, so an application gets both through the starter
 | `spiffe-spring-boot-core` and `spring-boot-starter`. Optional, so they come from your application: `spring-webmvc`, `spring-webflux`, `spring-boot-tomcat`, `spring-boot-restclient`, `spring-boot-webclient`, `spring-security-web`, `spring-security-oauth2-jose`, `spring-boot-health` and `spring-boot-actuator-autoconfigure`.
 
 | `spiffe-spring-boot-core`
-| `java-spiffe-core` (without its old Bouncy Castle artifacts), `grpc-netty-shaded`, `grpc-protobuf`, `grpc-stub` and `protobuf-java`. No Spring.
+| `java-spiffe-core`, `grpc-netty-shaded`, `grpc-protobuf`, `grpc-stub` and `protobuf-java`. No Spring.
 |===
 
 == Dependencies worth knowing

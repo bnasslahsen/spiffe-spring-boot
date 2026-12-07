@@ -86,21 +86,10 @@
                 <version>${project.version}</version>
                 <type>test-jar</type>
             </dependency>
-            <!-- bcpkix-jdk15on would clash with the jdk18on artifacts the rest of the build uses. -->
             <dependency>
                 <groupId>io.spiffe</groupId>
                 <artifactId>java-spiffe-core</artifactId>
                 <version>${java-spiffe.version}</version>
-                <exclusions>
-                    <exclusion>
-                        <groupId>org.bouncycastle</groupId>
-                        <artifactId>bcpkix-jdk15on</artifactId>
-                    </exclusion>
-                    <exclusion>
-                        <groupId>org.bouncycastle</groupId>
-                        <artifactId>bcprov-jdk15on</artifactId>
-                    </exclusion>
-                </exclusions>
             </dependency>
             <dependency>
                 <groupId>org.bouncycastle</groupId>
