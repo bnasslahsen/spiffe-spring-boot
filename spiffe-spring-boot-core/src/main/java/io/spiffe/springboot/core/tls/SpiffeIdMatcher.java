@@ -46,7 +46,7 @@ public final class SpiffeIdMatcher implements Predicate<SpiffeId>, SpiffeIdVerif
      * Accepts any SPIFFE ID whose chain verified against a trusted bundle.
      * <p>
      * The matcher itself accepts every non-null ID; verifying the chain is the caller's job (for example
-     * {@link SpiffeTrustManager}).
+     * {@link io.spiffe.provider.SpiffeTrustManager}).
      *
      * @return the shared match-any instance
      */

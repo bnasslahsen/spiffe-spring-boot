@@ -48,7 +48,7 @@ public final class SpiffeKeyStores {
      * Entries are aliased {@code <trust-domain>-<n>}, {@code n} being a counter across all bundles. A trust manager
      * built from this store performs plain PKIX validation: it trusts every authority for any peer, does not check that
      * the issuing authority belongs to the peer's trust domain, and does not check the peer's SPIFFE ID. Prefer
-     * {@link SpiffeTrustManager} where the server accepts a trust manager.
+     * {@link io.spiffe.provider.SpiffeTrustManager} where the server accepts a trust manager.
      *
      * @param snapshot the snapshot whose bundles are copied
      * @return a new in-memory trust store
