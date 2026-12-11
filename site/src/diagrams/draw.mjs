@@ -168,7 +168,7 @@ ${out.join('\n')}
   d.frame(40, 320, 1420, 260, 'spiffe-spring-boot-starter   (all the auto-configuration)', C.green, '#f4fcf5');
   const ac = [
     ['SpiffeWorkloadApiAutoConfiguration', 'finds the socket → SpiffeIdentitySource'],
-    ['SpiffeSslAutoConfiguration', 'rotating "spiffe" SslBundle · Tomcat SSL context'],
+    ['SpiffeSslAutoConfiguration', 'rotating "spiffe" SslBundle · Tomcat and Netty SSL contexts'],
     ['SpiffeWebAutoConfiguration', 'peer filter · @SpiffePeer (MVC + WebFlux)'],
     ['SpiffeSecurityAutoConfiguration', 'X.509 principal · hasSpiffeId()'],
     ['SpiffeResourceServer + JwtClient', 'JwtDecoder · RestClient/WebClient filters'],

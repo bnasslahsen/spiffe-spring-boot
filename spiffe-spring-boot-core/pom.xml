@@ -23,10 +23,17 @@
             <groupId>io.spiffe</groupId>
             <artifactId>java-spiffe-core</artifactId>
         </dependency>
-        <!-- java-spiffe's key and trust managers. -->
+        <!-- java-spiffe's key and trust managers and SSL context factory. -->
         <dependency>
             <groupId>io.spiffe</groupId>
             <artifactId>java-spiffe-provider</artifactId>
+            <exclusions>
+                <!-- The core brings its own transport, on grpc-netty-shaded, for every platform. -->
+                <exclusion>
+                    <groupId>io.spiffe</groupId>
+                    <artifactId>grpc-netty-linux</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
         <!-- java-spiffe's Workload API transport (ShadedGrpcChannelProvider): shaded Netty on every platform, no clash with Reactor Netty. -->
         <dependency>

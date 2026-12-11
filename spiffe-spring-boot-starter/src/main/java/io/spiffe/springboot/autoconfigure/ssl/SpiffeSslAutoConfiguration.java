@@ -26,9 +26,9 @@ import java.util.Map;
  * {@code spiffe.ssl.enabled} is {@code false}. Runs before Spring Boot's {@link SslAutoConfiguration}, so the bundles
  * are registered alongside any {@code spring.ssl.bundle.*} ones.
  * <p>
- * On an embedded Tomcat, which Spring Boot configures from a bundle's key and trust stores only, it also hands each
- * connector serving a SPIFFE bundle an SSL context built from the bundle's managers, so the SPIFFE trust manager and
- * its allow-list apply to inbound handshakes as they do on Reactor Netty.
+ * On an embedded Tomcat, which Spring Boot configures from a bundle's key and trust stores only, and on an embedded
+ * Reactor Netty server, it also hands each server serving a SPIFFE bundle that bundle's own SSL context, so the SPIFFE
+ * trust manager and its allow-list apply to inbound handshakes, resumed TLS sessions included.
  *
  * @author bnasslahsen
  */
@@ -65,7 +65,7 @@ public class SpiffeSslAutoConfiguration {
         return new SpiffeSslBundleRegistrar(source, bundles);
     }
 
-    /** Boot configures Tomcat from a bundle's stores only; this makes Tomcat use the SPIFFE managers instead. */
+    /** Boot configures Tomcat from a bundle's stores only; this makes Tomcat use the bundle's SSL context instead. */
     @Configuration(proxyBeanMethods = false)
     @ConditionalOnClass(name = "org.springframework.boot.tomcat.TomcatWebServerFactory")
     static class TomcatSslConfiguration {
@@ -73,6 +73,17 @@ public class SpiffeSslAutoConfiguration {
         @Bean
         SpiffeTomcatSslCustomizer spiffeTomcatSslCustomizer(SslBundles sslBundles) {
             return new SpiffeTomcatSslCustomizer(sslBundles);
+        }
+    }
+
+    /** Boot builds the Netty context from a bundle's managers, which resumed sessions skip; this uses the bundle's context. */
+    @Configuration(proxyBeanMethods = false)
+    @ConditionalOnClass(name = "org.springframework.boot.reactor.netty.NettyReactiveWebServerFactory")
+    static class NettySslConfiguration {
+
+        @Bean
+        SpiffeNettySslCustomizer spiffeNettySslCustomizer(SslBundles sslBundles) {
+            return new SpiffeNettySslCustomizer(sslBundles);
         }
     }
 }

@@ -2,6 +2,8 @@ package io.spiffe.springboot.autoconfigure.ssl;
 
 import io.spiffe.provider.SpiffeKeyManager;
 import io.spiffe.provider.SpiffeProviderConstants;
+import io.spiffe.provider.SpiffeSslContextFactory;
+import io.spiffe.provider.SpiffeSslContextFactory.SslContextOptions;
 import io.spiffe.provider.SpiffeTrustManager;
 import io.spiffe.springboot.core.SpiffeIdentitySource;
 import io.spiffe.springboot.core.X509Snapshot;
@@ -14,6 +16,8 @@ import org.springframework.boot.ssl.SslManagerBundle;
 import org.springframework.boot.ssl.SslOptions;
 import org.springframework.boot.ssl.SslStoreBundle;
 
+import javax.net.ssl.SSLContext;
+import java.security.GeneralSecurityException;
 import java.security.SecureRandom;
 import java.util.Base64;
 
@@ -26,6 +30,9 @@ import java.util.Base64;
  * store are in-memory PKCS#12 copies of the snapshot given at construction, protected by a random per-instance
  * password; the trust store holds the CA certificates of every trust domain in that snapshot and carries no SPIFFE ID
  * allow-list, so a consumer that reads the stores instead of the managers does not apply the allow-list.
+ * <p>
+ * {@link #createSslContext()} returns a context from java-spiffe's {@link SpiffeSslContextFactory}, which also
+ * validates the peer when a TLS session is resumed; contexts built from the managers alone do not.
  *
  * @author bnasslahsen
  */
@@ -39,6 +46,8 @@ public final class SpiffeSslBundle implements SslBundle {
 
     private final SslManagerBundle managers;
 
+    private final SpiffeIdentitySource source;
+
     private final SpiffeIdMatcher allowed;
 
     /**
@@ -51,6 +60,7 @@ public final class SpiffeSslBundle implements SslBundle {
      *                                                                      built from the snapshot
      */
     public SpiffeSslBundle(SpiffeIdentitySource source, SpiffeIdMatcher allowed, X509Snapshot snapshot) {
+        this.source = source;
         this.allowed = allowed;
         String password = randomPassword();
         this.stores = SslStoreBundle.of(SpiffeKeyStores.keyStore(snapshot, password.toCharArray()), password,
@@ -93,6 +103,19 @@ public final class SpiffeSslBundle implements SslBundle {
     @Override
     public SslManagerBundle getManagers() {
         return this.managers;
+    }
+
+    @Override
+    public SSLContext createSslContext() {
+        try {
+            return SpiffeSslContextFactory.getSslContext(SslContextOptions.builder()
+                    .x509Source(this.source)
+                    .spiffeIdVerifier(this.allowed)
+                    .sslProtocol(getProtocol())
+                    .build());
+        } catch (GeneralSecurityException ex) {
+            throw new IllegalStateException("could not create the SPIFFE SSL context", ex);
+        }
     }
 
     private static String randomPassword() {

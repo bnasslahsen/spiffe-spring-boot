@@ -1,7 +1,6 @@
 package io.spiffe.springboot.core.workloadapi;
 
 import io.grpc.Context;
-import io.grpc.Status;
 import io.spiffe.bundle.jwtbundle.JwtBundleSet;
 import io.spiffe.exception.SocketEndpointAddressException;
 import io.spiffe.springboot.core.AbstractSpiffeIdentitySource;
@@ -19,7 +18,6 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Objects;
 import java.util.concurrent.Executors;
-import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
@@ -32,10 +30,8 @@ import java.util.logging.Logger;
  * <p>
  * The client keeps two server-streaming calls open, one for X.509 SVIDs and one for JWT bundles, and reopens a stream
  * that fails with a delay that starts at 500&nbsp;ms and doubles up to {@link Options#maxBackoff()}; the delay goes
- * back to 500&nbsp;ms after each update. When java-spiffe gives a watch up (for example after a {@code CANCELLED}
- * status, which it does not retry), this source starts a new one with the same backoff; only {@code UNIMPLEMENTED}
- * stops a watch for good. The transport is the starter's {@code grpc-netty-shaded} channel provider, which java-spiffe
- * finds through {@link java.util.ServiceLoader}.
+ * back to 500&nbsp;ms after each update. The transport is the starter's {@code grpc-netty-shaded} channel provider,
+ * which java-spiffe finds through {@link java.util.ServiceLoader}.
  * <p>
  * An update that cannot be used (for example a certificate that does not parse, mismatched SPIFFE IDs, or no SVID
  * matching {@link Options#svidHint()}) is logged and ignored, so the previous identity stays in use. JWT-SVIDs are
@@ -82,8 +78,8 @@ public final class WorkloadApiIdentitySource extends AbstractSpiffeIdentitySourc
 
     private final String description;
 
-    private final ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor(r -> {
-        Thread t = new Thread(r, "spiffe-workload-api-scheduler");
+    private final ScheduledExecutorService deadlines = Executors.newSingleThreadScheduledExecutor(r -> {
+        Thread t = new Thread(r, "spiffe-workload-api-deadline");
         t.setDaemon(true);
         return t;
     });
@@ -138,8 +134,8 @@ public final class WorkloadApiIdentitySource extends AbstractSpiffeIdentitySourc
         this.client = Objects.requireNonNull(client, "client");
         this.options = options;
         this.description = description;
-        watchX509(INITIAL_BACKOFF);
-        watchJwtBundles(INITIAL_BACKOFF);
+        client.watchX509Context(watcher("X.509 SVID", context -> publishX509(toSnapshot(context))));
+        client.watchJwtBundles(watcher("JWT bundles", (JwtBundleSet bundles) -> publishJwtBundles(bundles)));
         awaitFirstUpdate(options.initTimeout(), "the Workload API at " + description);
         log.info(() -> "SPIFFE identity " + spiffeId() + " obtained from the Workload API at " + description);
     }
@@ -162,7 +158,7 @@ public final class WorkloadApiIdentitySource extends AbstractSpiffeIdentitySourc
     protected JwtSvid doFetchJwtSvid(String audience, String... extraAudiences) {
         // java-spiffe sets no deadline of its own; the gRPC context's deadline reaches its blocking call.
         try (Context.CancellableContext context = Context.current()
-                .withDeadlineAfter(this.options.jwtFetchTimeout().toMillis(), TimeUnit.MILLISECONDS, this.scheduler)) {
+                .withDeadlineAfter(this.options.jwtFetchTimeout().toMillis(), TimeUnit.MILLISECONDS, this.deadlines)) {
             return context.call(() -> this.client.fetchJwtSvid(audience, extraAudiences));
         } catch (Exception ex) {
             throw new SpiffeIdentityException("Workload API refused a JWT-SVID for " + audience + ": " + rootMessage(ex), ex);
@@ -179,27 +175,10 @@ public final class WorkloadApiIdentitySource extends AbstractSpiffeIdentitySourc
         return new X509Snapshot(svid, context.getX509BundleSet(), Instant.now());
     }
 
-    private void watchX509(Duration backoff) {
-        if (!this.closed) {
-            this.client.watchX509Context(watcher("X.509 SVID", context -> publishX509(toSnapshot(context)), backoff,
-                    this::watchX509));
-        }
-    }
-
-    private void watchJwtBundles(Duration backoff) {
-        if (!this.closed) {
-            this.client.watchJwtBundles(watcher("JWT bundles", (JwtBundleSet bundles) -> publishJwtBundles(bundles),
-                    backoff, this::watchJwtBundles));
-        }
-    }
-
-    private <T> Watcher<T> watcher(String what, Consumer<T> onUpdate, Duration backoff, Consumer<Duration> restart) {
+    private <T> Watcher<T> watcher(String what, Consumer<T> onUpdate) {
         return new Watcher<>() {
-            private volatile boolean receivedAny;
-
             @Override
             public void onUpdate(T update) {
-                this.receivedAny = true;
                 try {
                     onUpdate.accept(update);
                 } catch (RuntimeException ex) {
@@ -209,38 +188,11 @@ public final class WorkloadApiIdentitySource extends AbstractSpiffeIdentitySourc
 
             @Override
             public void onError(Throwable error) {
-                if (WorkloadApiIdentitySource.this.closed) {
-                    return;
-                }
-                log.log(Level.WARNING, () -> "Workload API " + what + " watch: " + rootMessage(error));
-                // java-spiffe reports a watch it gave up with a "Cancelling ..." error; other errors leave it running.
-                boolean givenUp = String.valueOf(error.getMessage()).startsWith("Cancelling");
-                if (givenUp && Status.fromThrowable(error).getCode() != Status.Code.UNIMPLEMENTED) {
-                    Duration next = this.receivedAny ? INITIAL_BACKOFF : nextBackoff(backoff);
-                    log.info(() -> "restarting the Workload API " + what + " watch in " + next);
-                    schedule(() -> restart.accept(next), next);
+                if (!WorkloadApiIdentitySource.this.closed) {
+                    log.log(Level.WARNING, () -> "Workload API " + what + " watch: " + rootMessage(error));
                 }
             }
         };
-    }
-
-    private Duration nextBackoff(Duration current) {
-        Duration doubled = current.multipliedBy(2);
-        return doubled.compareTo(this.options.maxBackoff()) > 0 ? this.options.maxBackoff() : doubled;
-    }
-
-    private void schedule(Runnable task, Duration delay) {
-        try {
-            this.scheduler.schedule(() -> {
-                try {
-                    task.run();
-                } catch (RuntimeException ex) {
-                    log.log(Level.FINE, "could not restart a Workload API watch", ex);
-                }
-            }, delay.toMillis(), TimeUnit.MILLISECONDS);
-        } catch (RejectedExecutionException ignored) {
-            // Closed concurrently.
-        }
     }
 
     @Override
@@ -251,7 +203,7 @@ public final class WorkloadApiIdentitySource extends AbstractSpiffeIdentitySourc
         this.closed = true;
         shutdownNotifier();
         closeQuietly(this.client);
-        this.scheduler.shutdownNow();
+        this.deadlines.shutdownNow();
     }
 
     private static void closeQuietly(WorkloadApiClient client) {

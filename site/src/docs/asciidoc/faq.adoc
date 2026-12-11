@@ -45,8 +45,21 @@ The starter's trust manager checks the peer's SPIFFE ID instead, which works wit
 === Does Tomcat enforce `spiffe.ssl.allowed-ids`?
 
 Yes, during the TLS handshake, as Reactor Netty does.
-Spring Boot configures Tomcat from a bundle's key and trust stores only, which would accept any SVID from a trusted trust domain, so the starter hands Tomcat an SSL context built from the `spiffe` bundle's own key and trust managers instead.
+Spring Boot configures Tomcat from a bundle's key and trust stores only, which would accept any SVID from a trusted trust domain, so the starter hands Tomcat the `spiffe` bundle's own SSL context instead.
 For per-request rules, with exclude paths, use the xref:features.adoc#peer-authorization[peer authorization filter] (`spiffe.mtls.server.allowed-ids`) or xref:features.adoc#spring-security[Spring Security].
+
+[[resumed-sessions]]
+=== Is the peer checked again when a TLS session is resumed?
+
+Yes, on Tomcat, Reactor Netty and the clients that take the bundle's SSL context: the JDK `HttpClient`, Apache HttpClient 5 and Jetty.
+When a session is resumed, Java's TLS stack does not call the trust manager, so a peer that passed once could keep reconnecting after its SVID expired, its trust domain's authority was removed or it left `spiffe.ssl.allowed-ids`.
+The `spiffe` bundle's SSL context comes from java-spiffe's `SpiffeSslContextFactory`, which validates the peer again after every handshake, resumed or not; session resumption stays enabled.
+
+Not covered:
+
+* The Reactor Netty client, `WebClient`'s default, builds its own context from the bundle's managers, so it does not check the server again on a resumed session.
+* A Reactor Netty server whose `server.ssl.server-name-bundles` mix the `spiffe` bundle with other bundles keeps Spring Boot's configuration, without this check, and logs a warning.
+* The Jetty client cannot negotiate HTTP/2 on this context; keep it on HTTP/1.1, its default.
 
 [[restart-on-rotation]]
 === Do I need to restart the app when the certificate rotates?

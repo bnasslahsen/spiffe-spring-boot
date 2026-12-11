@@ -54,8 +54,8 @@
 
     <properties>
         <java.version>17</java.version>
-        <!-- Pre-1.0 and pinned: only the model types and validators are used, never its Workload API client. -->
-        <java-spiffe.version>0.9.0</java-spiffe.version>
+        <!-- Pre-1.0 and pinned: its BOM aligns the java-spiffe modules (it manages nothing else). -->
+        <java-spiffe.version>0.10.0</java-spiffe.version>
         <bouncycastle.version>1.87</bouncycastle.version>
         <maven-gpg-plugin.version>3.2.8</maven-gpg-plugin.version>
         <maven-release-plugin.version>3.3.1</maven-release-plugin.version>
@@ -86,20 +86,10 @@
             </dependency>
             <dependency>
                 <groupId>io.spiffe</groupId>
-                <artifactId>java-spiffe-core</artifactId>
+                <artifactId>java-spiffe-bom</artifactId>
                 <version>${java-spiffe.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.spiffe</groupId>
-                <artifactId>java-spiffe-provider</artifactId>
-                <version>${java-spiffe.version}</version>
-                <exclusions>
-                    <!-- The core brings its own transport, on grpc-netty-shaded, for every platform. -->
-                    <exclusion>
-                        <groupId>io.spiffe</groupId>
-                        <artifactId>grpc-netty-linux</artifactId>
-                    </exclusion>
-                </exclusions>
+                <type>pom</type>
+                <scope>import</scope>
             </dependency>
             <dependency>
                 <groupId>org.bouncycastle</groupId>

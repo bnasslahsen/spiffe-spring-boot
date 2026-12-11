@@ -90,6 +90,7 @@ handshake, so nothing needs a restart. The integration tests rotate both servers
   - The JDK `HttpClient`, Reactor Netty and `RestClient`/`WebClient` built on them all work, because the starter's `X509ExtendedTrustManager` does the check instead.
   - Apache HttpClient 5 always adds its own hostname verifier. Prefer the JDK or Reactor client factory for SPIFFE calls.
 - **Two allow-lists, two layers.** `spiffe.ssl.allowed-ids` is enforced during the TLS handshake, on Tomcat and Reactor Netty alike, so a caller that is not on it never reaches the application. `spiffe.mtls.server.allowed-ids` is enforced per request by the peer authorization filter, which also honours `spiffe.mtls.server.exclude-paths`.
+- **Resumed TLS sessions are checked again.** Tomcat, Reactor Netty and the clients that take the bundle's SSL context (the JDK `HttpClient`, Apache HttpClient 5, Jetty) use java-spiffe's `SpiffeSslContextFactory`, which validates the peer again when a session is resumed: a caller whose SVID expired or that left `spiffe.ssl.allowed-ids` is refused. The Reactor Netty client, `WebClient`'s default, builds its own context from the managers and does not check the server again on a resumed session.
 
 ## Configuration reference
 
@@ -126,7 +127,7 @@ ID patterns accept three forms everywhere:
 
 | Module | Purpose | Depends on |
 |---|---|---|
-| `spiffe-spring-boot-starter` | The dependency an application adds: all the auto-configuration. Every integration is optional and conditional on its classpath | `spiffe-spring-boot-core`, `spring-boot-starter`; optional: Spring MVC, WebFlux, Tomcat, `RestClient`, `WebClient`, Spring Security (web, OAuth2 JOSE), health and actuator |
+| `spiffe-spring-boot-starter` | The dependency an application adds: all the auto-configuration. Every integration is optional and conditional on its classpath | `spiffe-spring-boot-core`, `spring-boot-starter`; optional: Spring MVC, WebFlux, Tomcat, Reactor Netty, `RestClient`, `WebClient`, Spring Security (web, OAuth2 JOSE), health and actuator |
 | `spiffe-spring-boot-core` | Spring-free code:<br>- the identity source, on java-spiffe's Workload API client<br>- its transport on `grpc-netty-shaded` (epoll on Linux, NIO unix sockets elsewhere, no extra native jars)<br>- java-spiffe's key and trust managers, wired to the live identity<br>- the JWT-SVID cache and validator | `java-spiffe-core`, `java-spiffe-provider`, `grpc-netty-shaded`, `grpc-api` |
 
 The starter depends on the core, and the core never depends on Spring.

@@ -29,7 +29,7 @@ public final class MtlsClientAccess {
         this.identity = identity;
     }
 
-    public record Result(int status, String body, X509Certificate serverCertificate) {
+    public record Result(int status, String body, X509Certificate serverCertificate, HttpClient.Version version) {
     }
 
     public Result get(String url) throws Exception {
@@ -48,6 +48,7 @@ public final class MtlsClientAccess {
         HttpResponse<String> response = client.send(HttpRequest.newBuilder(URI.create(url)).GET().build(),
                 HttpResponse.BodyHandlers.ofString());
         SSLSession session = response.sslSession().orElseThrow();
-        return new Result(response.statusCode(), response.body(), (X509Certificate) session.getPeerCertificates()[0]);
+        return new Result(response.statusCode(), response.body(), (X509Certificate) session.getPeerCertificates()[0],
+                response.version());
     }
 }

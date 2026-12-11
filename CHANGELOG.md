@@ -11,6 +11,12 @@
   Spring-free `spiffe-spring-boot-core`.
 
 ### Fixed
+- Tomcat and Reactor Netty servers, and the clients that take the bundle's SSL context (the JDK `HttpClient`, Apache
+  HttpClient 5, Jetty), now validate the peer again when a TLS session is resumed, through java-spiffe 0.10.0's
+  `SpiffeSslContextFactory` ([GHSA-w53v-q5q4-h4hc](https://github.com/spiffe/java-spiffe/security/advisories/GHSA-w53v-q5q4-h4hc)).
+  Java's TLS stack skips the trust manager on a resumed session, so a peer that passed once could keep reconnecting
+  after its SVID expired, its authority was removed or it left `spiffe.ssl.allowed-ids`. The Reactor Netty client
+  (`WebClient`'s default) still builds its context from the managers and does not check the server again.
 - Tomcat now enforces `spiffe.ssl.allowed-ids` during the TLS handshake, as Reactor Netty does. Spring Boot configures
   Tomcat from a bundle's stores only, so it accepted any SVID from a trusted trust domain; the starter now gives Tomcat
   an SSL context built from the bundle's SPIFFE key and trust managers.
@@ -35,4 +41,5 @@
 - Implementation helpers moved to `io.spiffe.springboot.core.workloadapi.internal`. They are not public API and may
   change without notice.
 - Code style aligned with [java-spiffe](https://github.com/spiffe/java-spiffe).
-- Upgraded java-spiffe 0.8.17 → 0.9.0.
+- Upgraded java-spiffe 0.8.17 → 0.10.0; its versions now come from java-spiffe's BOM. The Workload API watches no longer
+  need the starter's own restart on a server-sent `CANCELLED`, which java-spiffe now retries.

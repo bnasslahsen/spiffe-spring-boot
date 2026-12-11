@@ -62,6 +62,7 @@ To restrict which peers the `spiffe` bundle accepts, set `spiffe.ssl.allowed-ids
 It applies during the TLS handshake on both sides: a server using the bundle refuses other clients, and a client using it refuses other servers.
 Tomcat and Reactor Netty enforce it; other embedded servers are not wired for it, so use the <<peer-authorization,peer authorization filter>> there.
 An empty list accepts any SVID that chains to a trusted bundle.
+The check also runs when a TLS session is resumed; see the xref:faq.adoc#resumed-sessions[FAQ].
 
 [[rotation]]
 === Rotation without restarts
