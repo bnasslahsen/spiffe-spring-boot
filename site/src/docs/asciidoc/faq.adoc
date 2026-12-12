@@ -43,7 +43,7 @@ Not as a release yet. Snapshots of `main` are published to the Maven Central sna
 SVIDs normally carry no DNS name, so classic hostname verification cannot succeed.
 The starter's trust manager checks the peer's SPIFFE ID instead, which works with the JDK `HttpClient`, Reactor Netty, and the `RestClient` and `WebClient` built on them.
 
-*Apache HttpClient 5* always adds its own hostname verifier on top. Use the JDK or Reactor Netty client factory for calls that use SPIFFE identities.
+*Apache HttpClient 5* adds its own hostname verifier after the handshake. The starter removes it for clients that Spring Boot builds on a SPIFFE bundle: `RestClient` and `RestTemplate` (`spring.http.clients.imperative.factory=http-components`) and `WebClient` (`spring.http.clients.reactive.connector=http-components`). Clients on any other bundle keep it. If you build an HttpClient by hand with its own API, pass `NoopHostnameVerifier.INSTANCE` to its TLS strategy yourself; the SPIFFE ID check still runs in the bundle's trust manager.
 
 [[tomcat-allow-list]]
 === Does Tomcat enforce `spiffe.ssl.allowed-ids`?

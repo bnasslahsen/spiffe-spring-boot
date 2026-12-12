@@ -52,6 +52,17 @@
             <artifactId>spring-boot-reactor-netty</artifactId>
             <optional>true</optional>
         </dependency>
+        <!-- Lets Apache HttpClient 5 call SPIFFE peers: its own hostname verifier cannot pass on an SVID, which has no DNS name. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-http-client</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.httpcomponents.client5</groupId>
+            <artifactId>httpclient5</artifactId>
+            <optional>true</optional>
+        </dependency>
         <dependency>
             <groupId>org.springframework</groupId>
             <artifactId>spring-webmvc</artifactId>
@@ -107,6 +118,12 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-webflux</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- WebClient on Apache HttpClient 5 -->
+        <dependency>
+            <groupId>org.apache.httpcomponents.core5</groupId>
+            <artifactId>httpcore5-reactive</artifactId>
             <scope>test</scope>
         </dependency>
         <dependency>

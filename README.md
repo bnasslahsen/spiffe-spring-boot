@@ -101,7 +101,7 @@ handshake, so nothing needs a restart. The integration tests rotate both servers
 
 - **Hostname verification.** SVIDs normally carry no DNS SAN, so this verification is replaced by a SPIFFE ID check:
   - The JDK `HttpClient`, Reactor Netty and `RestClient`/`WebClient` built on them all work, because the starter's `X509ExtendedTrustManager` does the check instead.
-  - Apache HttpClient 5 always adds its own hostname verifier. Prefer the JDK or Reactor client factory for SPIFFE calls.
+  - Apache HttpClient 5 adds its own hostname verifier after the handshake. The starter removes it for clients built on a SPIFFE bundle (`RestClient`, `RestTemplate` and `WebClient` through Spring Boot's client builders); other bundles keep it. A client you build by hand with HttpClient's own API still needs `NoopHostnameVerifier`.
 - **Two allow-lists, two layers.** `spiffe.ssl.allowed-ids` is enforced during the TLS handshake, on Tomcat and Reactor Netty alike, so a caller that is not on it never reaches the application. `spiffe.mtls.server.allowed-ids` is enforced per request by the peer authorization filter, which also honours `spiffe.mtls.server.exclude-paths`.
 - **Resumed TLS sessions are checked again.** Tomcat, Reactor Netty and the clients that take the bundle's SSL context (the JDK `HttpClient`, Apache HttpClient 5, Jetty) use java-spiffe's `SpiffeSslContextFactory`, which validates the peer again when a session is resumed: a caller whose SVID expired or that left `spiffe.ssl.allowed-ids` is refused. The Reactor Netty client, `WebClient`'s default, builds its own context from the managers and does not check the server again on a resumed session.
 

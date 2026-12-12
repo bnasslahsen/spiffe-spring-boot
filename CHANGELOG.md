@@ -21,6 +21,10 @@
   handshake, and stopped validating resumed TLS sessions, after the first SVID rotation: those Spring Boot releases
   replace Tomcat's TLS host configuration on every bundle update, which dropped the SPIFFE SSL context. The starter now
   puts it back after each update. Spring Boot 4.0.9, 4.1.2 and later were not affected.
+- `RestClient`, `RestTemplate` and `WebClient` on Apache HttpClient 5 can now call SPIFFE peers. HttpClient runs its
+  own hostname verifier after the handshake, which no SVID passes, so every call failed with "Certificate subject
+  doesn't contain a common name and does not have alternative names". The starter now builds the client's TLS strategy
+  without that verifier when the bundle is a SPIFFE one; other bundles keep it.
 - Tomcat and Reactor Netty servers, and the clients that take the bundle's SSL context (the JDK `HttpClient`, Apache
   HttpClient 5, Jetty), now validate the peer again when a TLS session is resumed, through java-spiffe 0.10.0's
   `SpiffeSslContextFactory` ([GHSA-w53v-q5q4-h4hc](https://github.com/spiffe/java-spiffe/security/advisories/GHSA-w53v-q5q4-h4hc)).
