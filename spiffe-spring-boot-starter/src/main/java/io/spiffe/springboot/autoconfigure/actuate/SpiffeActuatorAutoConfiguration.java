@@ -23,7 +23,7 @@ import org.springframework.context.annotation.Configuration;
  * Boot's health support is on the classpath and the {@code spiffe} health indicator is enabled
  * ({@code management.health.spiffe.enabled}, defaulting to {@code management.health.defaults.enabled}); it backs
  * off when a bean named {@code spiffeHealthIndicator} exists, and uses {@code spiffe.health.min-remaining} as its
- * threshold. The {@link SpiffeInfoContributor} is registered when the actuator info support is on the classpath and
+ * threshold when set, otherwise {@code spiffe.health.min-remaining-ratio} of the SVID's lifetime. The {@link SpiffeInfoContributor} is registered when the actuator info support is on the classpath and
  * the {@code spiffe} info contributor is enabled ({@code management.info.spiffe.enabled}, defaulting to
  * {@code management.info.defaults.enabled}); it backs off when a bean named {@code spiffeInfoContributor} exists.
  *
@@ -43,7 +43,9 @@ public class SpiffeActuatorAutoConfiguration {
         @Bean
         @ConditionalOnMissingBean(name = "spiffeHealthIndicator")
         SpiffeHealthIndicator spiffeHealthIndicator(SpiffeIdentitySource source, SpiffeProperties properties) {
-            return new SpiffeHealthIndicator(source, properties.getHealth().getMinRemaining());
+            SpiffeProperties.Health health = properties.getHealth();
+            return health.getMinRemaining() != null ? new SpiffeHealthIndicator(source, health.getMinRemaining())
+                    : new SpiffeHealthIndicator(source, health.getMinRemainingRatio());
         }
     }
 

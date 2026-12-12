@@ -69,7 +69,7 @@ Not covered:
 === Do I need to restart the app when the certificate rotates?
 
 No. Tomcat, Reactor Netty and the HTTP clients read the current SVID at every handshake.
-The `spiffe` health indicator goes DOWN if no new SVID arrives in time (`spiffe.health.min-remaining`), so you hear about a stalled rotation before the certificate expires.
+The `spiffe` health indicator goes DOWN if no new SVID arrives in time (`spiffe.health.min-remaining-ratio`), so you hear about a stalled rotation before the certificate expires.
 
 [[startup-timeout]]
 === Startup fails waiting for the first SVID. What should I check?
@@ -93,4 +93,4 @@ Use JWT-SVIDs when something in between terminates TLS, such as an ingress, an A
 [[exclude-health]]
 === My Kubernetes probes get 401 or 403.
 
-The peer authorization filter does not check `/actuator/**` and `/error` by default (canonical paths only). If your probes hit other paths, add them to `spiffe.mtls.server.exclude-paths`, or serve Actuator on a separate management port.
+The peer authorization filter does not check the Actuator endpoints (`/actuator/**`, or your `management.endpoints.web.base-path`) and `/error` by default (canonical paths only). If your probes hit other paths, add them to `spiffe.mtls.server.exclude-paths`, or serve Actuator on a separate management port.

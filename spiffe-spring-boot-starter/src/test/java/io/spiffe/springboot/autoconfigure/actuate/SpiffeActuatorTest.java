@@ -2,12 +2,15 @@ package io.spiffe.springboot.autoconfigure.actuate;
 
 import io.spiffe.bundle.x509bundle.X509BundleSet;
 import io.spiffe.springboot.core.AbstractSpiffeIdentitySource;
+import io.spiffe.springboot.core.SpiffeIdentitySource;
 import io.spiffe.springboot.core.X509Snapshot;
 import io.spiffe.springboot.test.TestIdentitySource;
 import io.spiffe.springboot.test.TestPki;
 import io.spiffe.svid.jwtsvid.JwtSvid;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.boot.autoconfigure.AutoConfigurations;
+import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.boot.actuate.info.Info;
 import org.springframework.boot.health.contributor.Health;
 import org.springframework.boot.health.contributor.Status;
@@ -41,13 +44,49 @@ class SpiffeActuatorTest {
     @Test
     @DisplayName("DOWN when the SVID is inside the threshold, which means rotation has stalled")
     void stalled() {
+        Health health = new SpiffeHealthIndicator(sourceWith(Duration.ofHours(1), Duration.ofMinutes(1)),
+                Duration.ofMinutes(5)).health();
+        assertThat(health.getStatus()).isEqualTo(Status.DOWN);
+        assertThat(health.getDetails().get("reason").toString()).contains("rotation has stalled");
+    }
+
+    @Test
+    @DisplayName("a ratio threshold follows the SVID's lifetime: a 6-minute SVID with 3 minutes left is UP")
+    void ratioShortLived() {
+        SpiffeIdentitySource source = sourceWith(Duration.ofMinutes(3), Duration.ofMinutes(3));
+        assertThat(new SpiffeHealthIndicator(source, 0.2).health().getStatus()).isEqualTo(Status.UP);
+        assertThat(new SpiffeHealthIndicator(source, Duration.ofMinutes(5)).health().getStatus()).isEqualTo(Status.DOWN);
+    }
+
+    @Test
+    @DisplayName("a ratio threshold reports DOWN once less than that share of the lifetime is left")
+    void ratioStalled() {
+        Health health = new SpiffeHealthIndicator(sourceWith(Duration.ofMinutes(54), Duration.ofMinutes(6)), 0.2).health();
+        assertThat(health.getStatus()).isEqualTo(Status.DOWN);
+        assertThat(health.getDetails().get("reason").toString()).contains("PT12M").contains("rotation has stalled");
+    }
+
+    @Test
+    @DisplayName("the indicator uses the ratio by default and spiffe.health.min-remaining when it is set")
+    void thresholdFromProperties() {
+        ApplicationContextRunner runner = new ApplicationContextRunner()
+                .withConfiguration(AutoConfigurations.of(SpiffeActuatorAutoConfiguration.class))
+                .withBean(SpiffeIdentitySource.class, () -> sourceWith(Duration.ofMinutes(3), Duration.ofMinutes(3)));
+        runner.run(context -> assertThat(context.getBean(SpiffeHealthIndicator.class).health().getStatus())
+                .isEqualTo(Status.UP));
+        runner.withPropertyValues("spiffe.health.min-remaining=5m")
+                .run(context -> assertThat(context.getBean(SpiffeHealthIndicator.class).health().getStatus())
+                        .isEqualTo(Status.DOWN));
+    }
+
+    private SpiffeIdentitySource sourceWith(Duration age, Duration remaining) {
         Instant now = Instant.now();
-        X509Snapshot nearlyExpired = new X509Snapshot(
-                this.pki.issue("spiffe://example.org/a", now.minus(Duration.ofHours(1)), now.plus(Duration.ofMinutes(1)))
+        X509Snapshot snapshot = new X509Snapshot(
+                this.pki.issue("spiffe://example.org/a", now.minus(age), now.plus(remaining))
                         .toX509Svid(), X509BundleSet.of(List.of(this.pki.bundle())), now);
-        AbstractSpiffeIdentitySource source = new AbstractSpiffeIdentitySource(Duration.ofMinutes(1)) {
+        return new AbstractSpiffeIdentitySource(Duration.ofMinutes(1)) {
             {
-                publishX509(nearlyExpired);
+                publishX509(snapshot);
             }
 
             @Override
@@ -65,9 +104,6 @@ class SpiffeActuatorTest {
                 // Nothing to release in this stub.
             }
         };
-        Health health = new SpiffeHealthIndicator(source, Duration.ofMinutes(5)).health();
-        assertThat(health.getStatus()).isEqualTo(Status.DOWN);
-        assertThat(health.getDetails().get("reason").toString()).contains("rotation has stalled");
     }
 
     @Test
