@@ -28,6 +28,7 @@ No. It works wherever a SPIFFE agent serves the Workload API: VMs, bare metal or
 === What happens when I run the app without an agent, for example on my laptop?
 
 If no socket is configured or found, no SPIFFE feature switches on and the app starts exactly as it would without the starter.
+If the configuration restricts callers (an allow-list or a JWT audience), startup fails instead, because nothing would enforce it: set `spiffe.workload-api.required=false` in your local profile to start anyway.
 If you set `server.ssl.bundle=spiffe` anyway, startup fails because the bundle does not exist, so keep that property in a profile that only production uses.
 
 [[published]]

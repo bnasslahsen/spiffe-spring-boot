@@ -1,4 +1,5 @@
 io.spiffe.springboot.autoconfigure.SpiffeWorkloadApiAutoConfiguration
+io.spiffe.springboot.autoconfigure.SpiffeIdentityRequiredAutoConfiguration
 io.spiffe.springboot.autoconfigure.ssl.SpiffeSslAutoConfiguration
 io.spiffe.springboot.autoconfigure.web.SpiffeWebAutoConfiguration
 io.spiffe.springboot.autoconfigure.security.SpiffeSecurityAutoConfiguration

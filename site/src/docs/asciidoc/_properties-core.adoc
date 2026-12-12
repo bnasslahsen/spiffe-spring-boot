@@ -75,6 +75,10 @@
 | `30s`
 | Upper bound for the reconnect backoff when the agent goes away.
 
+| `spiffe.workload-api.required`
+| —
+| Whether a Workload API is required: true fails startup without one, false never does; unset fails only when an allow-list or audience is configured.
+
 | `spiffe.workload-api.socket`
 | —
 | Socket address (unix:///path or tcp://ip:port); defaults to SPIFFE_ENDPOINT_SOCKET, then the first known socket that exists.

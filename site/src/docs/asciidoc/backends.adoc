@@ -50,6 +50,21 @@ When several sources are possible, the starter uses the first that applies:
 
 If none applies, no identity source is created and every SPIFFE feature stays off.
 
+[[required]]
+=== Making the agent mandatory
+
+`spiffe.workload-api.required` decides what a missing agent means:
+
+[cols="1,4",options="header"]
+|===
+| Value | Behaviour
+| `true` | The identity source is always created. Startup waits up to `spiffe.workload-api.init-timeout` for the socket to appear, then for the first SVID, and fails otherwise.
+| `false` | The app starts without SPIFFE when no socket is found, whatever else is configured.
+| unset | As `false`, except that startup fails when an allow-list or a JWT audience is configured, since nothing would enforce it.
+|===
+
+Set it to `true` when you build with Spring AOT or as a native image. Those decide which beans exist at build time, where the agent socket is not there; `required=true` and an explicit socket address, set in the packaged configuration, are the two settings that do not depend on the build machine.
+
 An address set explicitly is used as is: the starter does not check that the socket exists, so with no agent behind it startup fails after `spiffe.workload-api.init-timeout`.
 A malformed address fails startup straight away instead of silently turning SPIFFE off.
 

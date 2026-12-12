@@ -30,7 +30,8 @@ public class SpiffeWorkloadApiAutoConfiguration {
      * <p>
      * Created only when no other {@link SpiffeIdentitySource} bean exists and a Workload API address is configured
      * ({@code spiffe.workload-api.socket}), exported in {@code SPIFFE_ENDPOINT_SOCKET}, or found among
-     * {@code spiffe.workload-api.known-sockets}. Construction blocks until the first X.509 SVID arrives or
+     * {@code spiffe.workload-api.known-sockets}. With {@code spiffe.workload-api.required=true} it is
+     * always created, and waits up to {@code spiffe.workload-api.init-timeout} for a socket to appear before failing. Construction blocks until the first X.509 SVID arrives or
      * {@code spiffe.workload-api.init-timeout} elapses, in which case application startup fails rather than running
      * without an identity. JWT-SVIDs are cached and renewed {@code spiffe.jwt.client.refresh-margin} before expiry,
      * each fetch is bounded by a fixed 10-second deadline, and reconnects back off up to
@@ -41,16 +42,19 @@ public class SpiffeWorkloadApiAutoConfiguration {
      * @return the connected identity source
      * @throws IllegalArgumentException if the configured or exported Workload API address is malformed
      * @throws IllegalStateException    if the Workload API socket can no longer be resolved when the bean is created
-     * @throws io.spiffe.springboot.core.exception.SpiffeIdentityException if no X.509 SVID is received within the
-     *                                  initial timeout, or the wait is interrupted
+     * @throws io.spiffe.springboot.core.exception.SpiffeIdentityException if a required Workload API socket does not
+     *                                  appear, no X.509 SVID is received within the initial timeout, or the wait is
+     *                                  interrupted
      */
     @Bean(destroyMethod = "close")
     @ConditionalOnMissingBean(SpiffeIdentitySource.class)
     @Conditional(OnWorkloadApiSocketCondition.class)
     public WorkloadApiIdentitySource spiffeIdentitySource(SpiffeProperties properties, Environment environment) {
-        WorkloadApiAddress address = WorkloadApiAddresses.resolve(environment)
-                .orElseThrow(() -> new IllegalStateException("SPIFFE Workload API socket disappeared during startup"));
         SpiffeProperties.WorkloadApi api = properties.getWorkloadApi();
+        WorkloadApiAddress address = Boolean.TRUE.equals(api.getRequired())
+                ? WorkloadApiAddresses.await(environment, api.getInitTimeout(), api.getKnownSockets())
+                : WorkloadApiAddresses.resolve(environment).orElseThrow(
+                        () -> new IllegalStateException("SPIFFE Workload API socket disappeared during startup"));
         return WorkloadApiIdentitySource.connect(address, new WorkloadApiIdentitySource.Options(api.getInitTimeout(),
                 properties.getJwt().getClient().getRefreshMargin(), java.time.Duration.ofSeconds(10), api.getSvidHint(),
                 api.getMaxBackoff()));
