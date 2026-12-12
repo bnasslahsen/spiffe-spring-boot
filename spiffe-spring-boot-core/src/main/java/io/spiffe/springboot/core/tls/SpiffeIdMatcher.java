@@ -20,6 +20,9 @@ import java.util.function.Predicate;
  * depth, but not {@code spiffe://td/prefix} itself;</li>
  * <li>{@code spiffe://td} matches every ID in trust domain {@code td}.</li>
  * </ul>
+ * Unlike java-spiffe's {@link SpiffeIdVerifier#acceptIdPrefix}, which also accepts the prefix itself, a
+ * {@code prefix/*} pattern only matches IDs below the prefix; list the prefix as an exact ID to accept it too.
+ * <p>
  * An empty pattern list matches any ID. A null ID never matches. The matcher only authorizes an ID: it must be applied
  * to an ID whose certificate chain or token signature has already been verified.
  * <p>

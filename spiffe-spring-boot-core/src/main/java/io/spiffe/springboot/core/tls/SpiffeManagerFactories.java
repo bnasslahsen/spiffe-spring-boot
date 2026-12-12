@@ -1,6 +1,7 @@
 package io.spiffe.springboot.core.tls;
 
 import io.spiffe.provider.SpiffeKeyManager;
+import io.spiffe.provider.SpiffeProviderConstants;
 import io.spiffe.provider.SpiffeTrustManager;
 
 import javax.net.ssl.KeyManager;
@@ -23,9 +24,11 @@ import java.security.Provider;
  */
 public final class SpiffeManagerFactories {
 
-    private static final String ALGORITHM = "spiffe";
+    // java-spiffe's own factories of this algorithm read a JVM-wide source; these return the manager they are given.
+    private static final String ALGORITHM = SpiffeProviderConstants.ALGORITHM;
 
-    private static final Provider PROVIDER = new Provider(ALGORITHM, "1.0", "SPIFFE managers") {
+    private static final Provider PROVIDER = new Provider(SpiffeProviderConstants.PROVIDER_NAME, "1.0",
+            "SPIFFE managers bound to one identity source") {
     };
 
     private SpiffeManagerFactories() {
