@@ -15,11 +15,13 @@ import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.Ordered;
+import org.springframework.core.env.Environment;
 import org.springframework.web.method.support.HandlerMethodArgumentResolver;
 import org.springframework.web.reactive.config.WebFluxConfigurer;
 import org.springframework.web.reactive.result.method.annotation.ArgumentResolverConfigurer;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -31,7 +33,8 @@ import java.util.List;
  * {@link SpiffePeerArgumentResolver}. In a reactive web application it registers a {@link SpiffePeerWebFilter}
  * (backing off when a bean of that type exists) and a {@link WebFluxConfigurer} adding
  * {@link SpiffePeerReactiveArgumentResolver}.
- * Both filters use {@code spiffe.mtls.server.allowed-ids} and {@code spiffe.mtls.server.exclude-paths}.
+ * Both filters use {@code spiffe.mtls.server.allowed-ids} and {@code spiffe.mtls.server.exclude-paths}, which defaults
+ * to everything under the Actuator base path ({@code management.endpoints.web.base-path}) and {@code /error}.
  *
  * @author bnasslahsen
  */
@@ -48,10 +51,12 @@ public class SpiffeWebAutoConfiguration {
 
         @Bean
         @ConditionalOnMissingBean(name = "spiffePeerAuthorizationFilter")
-        FilterRegistrationBean<SpiffePeerAuthorizationFilter> spiffePeerAuthorizationFilter(SpiffeProperties properties) {
+        FilterRegistrationBean<SpiffePeerAuthorizationFilter> spiffePeerAuthorizationFilter(SpiffeProperties properties,
+                Environment environment) {
             SpiffeProperties.Mtls.Server server = properties.getMtls().getServer();
             FilterRegistrationBean<SpiffePeerAuthorizationFilter> registration = new FilterRegistrationBean<>(
-                    new SpiffePeerAuthorizationFilter(SpiffeIdMatcher.of(server.getAllowedIds()), server.getExcludePaths()));
+                    new SpiffePeerAuthorizationFilter(SpiffeIdMatcher.of(server.getAllowedIds()),
+                            excludePaths(server, environment)));
             // Ahead of Spring Security, so its filters can already see the peer ID.
             registration.setOrder(Ordered.HIGHEST_PRECEDENCE + 10);
             return registration;
@@ -75,9 +80,9 @@ public class SpiffeWebAutoConfiguration {
 
         @Bean
         @ConditionalOnMissingBean
-        SpiffePeerWebFilter spiffePeerWebFilter(SpiffeProperties properties) {
+        SpiffePeerWebFilter spiffePeerWebFilter(SpiffeProperties properties, Environment environment) {
             SpiffeProperties.Mtls.Server server = properties.getMtls().getServer();
-            return new SpiffePeerWebFilter(SpiffeIdMatcher.of(server.getAllowedIds()), server.getExcludePaths());
+            return new SpiffePeerWebFilter(SpiffeIdMatcher.of(server.getAllowedIds()), excludePaths(server, environment));
         }
 
         @Bean
@@ -89,5 +94,26 @@ public class SpiffeWebAutoConfiguration {
                 }
             };
         }
+    }
+
+    /**
+     * The configured exclude paths, or by default everything under the Actuator base path, and {@code /error}.
+     * <p>
+     * An Actuator base path of {@code /} adds no pattern: it would exclude the whole application.
+     */
+    static List<String> excludePaths(SpiffeProperties.Mtls.Server server, Environment environment) {
+        if (server.getExcludePaths() != null) {
+            return server.getExcludePaths();
+        }
+        List<String> paths = new ArrayList<>();
+        String base = environment.getProperty("management.endpoints.web.base-path", "/actuator").strip();
+        while (base.endsWith("/")) {
+            base = base.substring(0, base.length() - 1);
+        }
+        if (!base.isEmpty()) {
+            paths.add((base.startsWith("/") ? base : "/" + base) + "/**");
+        }
+        paths.add("/error");
+        return paths;
     }
 }

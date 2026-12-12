@@ -113,7 +113,7 @@ spiffe:
       allowed-ids:
         - spiffe://example.org/ns/shop/sa/frontend
         - spiffe://example.org/ns/ops/*
-      exclude-paths: /actuator/**,/error     # the default
+      exclude-paths: /actuator/**,/error     # the default, which follows management.endpoints.web.base-path
 ----
 
 * No client certificate: `401 Unauthorized`.
@@ -253,7 +253,7 @@ The starter is configured before Spring Boot's own resource server, so its decod
 
 With Actuator present, the starter contributes:
 
-* a `spiffe` *health indicator*, which is DOWN when the SVID is missing, expired, or has less than `spiffe.health.min-remaining` (5 minutes by default) left, a sign that rotation has stalled;
+* a `spiffe` *health indicator*, which is DOWN when the SVID is missing, expired, or has less than a fifth of its lifetime left (`spiffe.health.min-remaining-ratio`, `0.2` by default), a sign that rotation has stalled. Set `spiffe.health.min-remaining` for a fixed threshold instead;
 * a `spiffe` *info contributor* with the SPIFFE ID, the identity source and the SVID validity.
 
 Disable either one the usual Spring Boot way: `management.health.spiffe.enabled=false` or `management.info.spiffe.enabled=false`.
