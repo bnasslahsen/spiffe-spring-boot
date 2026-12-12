@@ -13,6 +13,8 @@ import org.springframework.web.reactive.function.client.ClientResponse;
 import reactor.core.publisher.Mono;
 
 import java.net.URI;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -83,5 +85,20 @@ class SpiffeJwtClientTest {
             return Mono.just(ClientResponse.create(org.springframework.http.HttpStatus.OK).build());
         }).block();
         assertThat(seen[0].headers().containsHeader(HttpHeaders.AUTHORIZATION)).isFalse();
+    }
+
+    @Test
+    @DisplayName("WebClient filter reuses the cached JWT-SVID on later calls instead of fetching again")
+    void webClientFilterUsesTheCache() {
+        SpiffeJwtExchangeFilterFunction filter = new SpiffeJwtExchangeFilterFunction(this.identity, this.resolver);
+        List<String> tokens = new ArrayList<>();
+        for (int i = 0; i < 3; i++) {
+            filter.filter(ClientRequest.create(HttpMethod.GET, URI.create("https://orders.internal/a")).build(), request -> {
+                tokens.add(request.headers().getFirst(HttpHeaders.AUTHORIZATION));
+                return Mono.just(ClientResponse.create(org.springframework.http.HttpStatus.OK).build());
+            }).block();
+        }
+        assertThat(tokens).hasSize(3).containsOnly(tokens.get(0));
+        assertThat(this.identity.jwtFetches()).isEqualTo(1);
     }
 }

@@ -102,6 +102,22 @@ public interface SpiffeIdentitySource extends X509Source, AutoCloseable {
     JwtSvid fetchJwtSvid(String audience, String... extraAudiences);
 
     /**
+     * The cached JWT-SVID for the given audiences, without ever calling the backend on the calling thread.
+     * <p>
+     * For callers that must not block, such as a reactive pipeline: on an empty result they call
+     * {@link #fetchJwtSvid(String, String...)} from a thread that may. The default implementation has no cache to read
+     * and always returns empty.
+     *
+     * @param audience       the required audience; must not be null or blank
+     * @param extraAudiences optional further audiences
+     * @return a JWT-SVID that needs no fetch, or an empty {@link Optional}
+     * @throws IllegalArgumentException if {@code audience} is null or blank
+     */
+    default Optional<JwtSvid> cachedJwtSvid(String audience, String... extraAudiences) {
+        return Optional.empty();
+    }
+
+    /**
      * JWT bundles to validate inbound JWT-SVIDs, if this source has any.
      *
      * @return the current JWT bundle set, or an empty {@link Optional} if none has been received (yet)

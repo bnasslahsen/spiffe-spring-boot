@@ -9,12 +9,20 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * Tests for {@link JwtSvidCache}: half-life refresh and per-audience caching.
@@ -68,6 +76,135 @@ class JwtSvidCacheTest {
     void blankAudience() {
         JwtSvidCache cache = new JwtSvidCache(this::fetch, Duration.ofMinutes(1), this.clock);
         assertThatIllegalArgumentException().isThrownBy(() -> cache.get(" "));
+    }
+
+    @Test
+    @DisplayName("with a refresh executor, a token past half-life is served while one renewal runs in the background")
+    void refreshAhead() {
+        List<Runnable> scheduled = new ArrayList<>();
+        JwtSvidCache cache = new JwtSvidCache(this::fetch, Duration.ofMinutes(1), this.clock, 16, scheduled::add);
+        JwtSvid first = cache.get("bob");
+        this.clock.advance(Duration.ofMinutes(6));
+
+        assertThat(cache.get("bob")).isSameAs(first);
+        assertThat(cache.get("bob")).isSameAs(first);
+        assertThat(cache.peek("bob")).containsSame(first);
+        assertThat(scheduled).hasSize(1);
+        assertThat(this.fetches).hasValue(1);
+
+        scheduled.remove(0).run();
+        assertThat(cache.get("bob")).isNotSameAs(first);
+        assertThat(this.fetches).hasValue(2);
+        assertThat(scheduled).isEmpty();
+    }
+
+    @Test
+    @DisplayName("inside the refresh margin the caller waits for a new token, even with a refresh executor")
+    void insideTheMargin() {
+        List<Runnable> scheduled = new ArrayList<>();
+        JwtSvidCache cache = new JwtSvidCache(this::fetch, Duration.ofMinutes(1), this.clock, 16, scheduled::add);
+        JwtSvid first = cache.get("bob");
+        this.clock.advance(Duration.ofMinutes(9).plusSeconds(30));
+
+        assertThat(cache.peek("bob")).isEmpty();
+        assertThat(cache.get("bob")).isNotSameAs(first);
+        assertThat(scheduled).isEmpty();
+    }
+
+    @Test
+    @DisplayName("a failed background renewal keeps the current token and is tried again on the next call")
+    void failedRenewal() {
+        List<Runnable> scheduled = new ArrayList<>();
+        AtomicBoolean down = new AtomicBoolean();
+        JwtSvidCache cache = new JwtSvidCache((audience, extra) -> {
+            if (down.get()) {
+                throw new IllegalStateException("agent down");
+            }
+            return fetch(audience, extra);
+        }, Duration.ofMinutes(1), this.clock, 16, scheduled::add);
+        JwtSvid first = cache.get("bob");
+        this.clock.advance(Duration.ofMinutes(6));
+        down.set(true);
+
+        assertThat(cache.get("bob")).isSameAs(first);
+        scheduled.remove(0).run();
+        assertThat(cache.get("bob")).isSameAs(first);
+        assertThat(scheduled).hasSize(1);
+    }
+
+    @Test
+    @DisplayName("a failed fetch propagates to the caller and nothing is cached")
+    void failedFetch() {
+        JwtSvidCache cache = new JwtSvidCache((audience, extra) -> {
+            throw new IllegalStateException("agent down");
+        }, Duration.ofMinutes(1), this.clock);
+        assertThatThrownBy(() -> cache.get("bob")).isInstanceOf(IllegalStateException.class).hasMessage("agent down");
+        assertThat(cache.peek("bob")).isEmpty();
+    }
+
+    @Test
+    @DisplayName("concurrent callers for one audience share a single fetch, and another audience is not held up by it")
+    void singleFlight() throws Exception {
+        CountDownLatch slowFetchStarted = new CountDownLatch(1);
+        CountDownLatch release = new CountDownLatch(1);
+        JwtSvidCache cache = new JwtSvidCache((audience, extra) -> {
+            if (audience.equals("slow")) {
+                slowFetchStarted.countDown();
+                try {
+                    release.await();
+                } catch (InterruptedException ex) {
+                    throw new IllegalStateException(ex);
+                }
+            }
+            return fetch(audience, extra);
+        }, Duration.ofMinutes(1), this.clock);
+        ExecutorService callers = Executors.newFixedThreadPool(4);
+        try {
+            List<Future<JwtSvid>> slow = new ArrayList<>();
+            for (int i = 0; i < 4; i++) {
+                slow.add(callers.submit(() -> cache.get("slow")));
+            }
+            assertThat(slowFetchStarted.await(5, TimeUnit.SECONDS)).isTrue();
+
+            assertThat(cache.get("fast")).isNotNull();
+
+            release.countDown();
+            JwtSvid shared = slow.get(0).get(5, TimeUnit.SECONDS);
+            for (Future<JwtSvid> caller : slow) {
+                assertThat(caller.get(5, TimeUnit.SECONDS)).isSameAs(shared);
+            }
+            assertThat(this.fetches).hasValue(2);
+        } finally {
+            release.countDown();
+            callers.shutdownNow();
+        }
+    }
+
+    @Test
+    @DisplayName("the cache is bounded: beyond its size the least recently used audience is evicted")
+    void bounded() {
+        JwtSvidCache cache = new JwtSvidCache(this::fetch, Duration.ofMinutes(1), this.clock, 2, null);
+        cache.get("a");
+        cache.get("b");
+        cache.get("a");
+        cache.get("c");
+
+        assertThat(cache.peek("a")).isPresent();
+        assertThat(cache.peek("c")).isPresent();
+        assertThat(cache.peek("b")).isEmpty();
+        assertThatIllegalArgumentException()
+                .isThrownBy(() -> new JwtSvidCache(this::fetch, Duration.ofMinutes(1), this.clock, 0, null));
+    }
+
+    @Test
+    @DisplayName("peek never fetches")
+    void peek() {
+        JwtSvidCache cache = new JwtSvidCache(this::fetch, Duration.ofMinutes(1), this.clock);
+        assertThat(cache.peek("bob")).isEmpty();
+        assertThat(this.fetches).hasValue(0);
+        JwtSvid first = cache.get("bob");
+        assertThat(cache.peek("bob")).containsSame(first);
+        assertThat(this.fetches).hasValue(1);
     }
 
     static final class MutableClock extends Clock {
