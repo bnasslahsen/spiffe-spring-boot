@@ -34,7 +34,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
         properties = { "spring.main.web-application-type=servlet", "server.ssl.bundle=spiffe",
                 "server.ssl.client-auth=need", "spring.http.clients.imperative.factory=http-components",
                 "spring.http.clients.reactive.connector=http-components", "spiffe.ssl.bundles.strict.allowed-ids=spiffe://example.org/ns/other/*",
-                MtlsTestApplication.SECURITY_EXCLUDES })
+                MtlsTestApplication.AUTO_CONFIGURATION_EXCLUDES })
 class HttpComponentsClientIntegrationTest {
 
     @LocalServerPort

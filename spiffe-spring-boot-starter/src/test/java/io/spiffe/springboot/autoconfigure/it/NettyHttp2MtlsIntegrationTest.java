@@ -12,7 +12,7 @@ import java.net.http.HttpClient;
 @SpringBootTest(classes = MtlsTestApplication.class, webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = { "spring.main.web-application-type=reactive", "server.ssl.bundle=spiffe", "server.http2.enabled=true",
                 "server.ssl.client-auth=need", "spiffe.mtls.server.allowed-ids=" + AbstractMtlsServerTest.BOB, AbstractMtlsServerTest.SSL_ALLOWED_IDS,
-                MtlsTestApplication.SECURITY_EXCLUDES })
+                MtlsTestApplication.AUTO_CONFIGURATION_EXCLUDES })
 class NettyHttp2MtlsIntegrationTest extends AbstractMtlsServerTest {
 
     @Override

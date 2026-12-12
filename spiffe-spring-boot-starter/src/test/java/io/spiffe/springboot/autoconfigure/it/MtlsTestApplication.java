@@ -23,7 +23,7 @@ public class MtlsTestApplication {
 
     public static final String SERVER_ID = "spiffe://example.org/ns/demo/sa/server";
 
-    public static final String SECURITY_EXCLUDES = "spring.autoconfigure.exclude="
+    public static final String AUTO_CONFIGURATION_EXCLUDES = "spring.autoconfigure.exclude="
             + "org.springframework.boot.security.autoconfigure.SecurityAutoConfiguration,"
             + "org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration,"
             + "org.springframework.boot.security.autoconfigure.ReactiveUserDetailsServiceAutoConfiguration,"
@@ -31,7 +31,10 @@ public class MtlsTestApplication {
             + "org.springframework.boot.security.autoconfigure.web.servlet.SecurityFilterAutoConfiguration,"
             + "org.springframework.boot.security.autoconfigure.web.reactive.ReactiveWebSecurityAutoConfiguration,"
             + "org.springframework.boot.security.autoconfigure.actuate.web.servlet.ManagementWebSecurityAutoConfiguration,"
-            + "org.springframework.boot.security.autoconfigure.actuate.web.reactive.ReactiveManagementWebSecurityAutoConfiguration";
+            + "org.springframework.boot.security.autoconfigure.actuate.web.reactive.ReactiveManagementWebSecurityAutoConfiguration,"
+            // Jetty is on the test classpath for JettyMtlsIntegrationTest only, which defines its own server factory.
+            + "org.springframework.boot.jetty.autoconfigure.servlet.JettyServletWebServerAutoConfiguration,"
+            + "org.springframework.boot.jetty.autoconfigure.reactive.JettyReactiveWebServerAutoConfiguration";
 
     @Bean(destroyMethod = "close")
     TestIdentitySource spiffeIdentitySource() {

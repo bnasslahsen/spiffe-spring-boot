@@ -52,7 +52,7 @@ SPIFFE Spring Boot connects that platform identity to Spring Boot, so applicatio
 
 * *Finds the agent* on its own: an explicit setting, `SPIFFE_ENDPOINT_SOCKET`, or a list of well-known socket paths.
 * *Keeps the identity fresh*: it streams the X.509-SVID and trust bundles and applies every rotation without a restart.
-* *Turns on mTLS* through a standard Spring Boot SSL bundle called `spiffe`, for Tomcat, Reactor Netty, `RestClient` and `WebClient`.
+* *Turns on mTLS* through a standard Spring Boot SSL bundle called `spiffe`, for Tomcat, Jetty, Reactor Netty, `RestClient` and `WebClient`.
 * *Authorizes callers by SPIFFE ID*, with an allow-list property, a `@SpiffePeer` controller argument, or Spring Security authorization managers.
 * *Handles JWT-SVIDs* both ways: it adds them to outbound calls and validates inbound ones through Spring Security's resource server.
 * *Reports its health* through Actuator, so a stalled rotation turns the `spiffe` health indicator DOWN before the certificate expires.

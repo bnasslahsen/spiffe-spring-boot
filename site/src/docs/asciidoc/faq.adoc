@@ -46,16 +46,22 @@ The starter's trust manager checks the peer's SPIFFE ID instead, which works wit
 *Apache HttpClient 5* adds its own hostname verifier after the handshake. The starter removes it for clients that Spring Boot builds on a SPIFFE bundle: `RestClient` and `RestTemplate` (`spring.http.clients.imperative.factory=http-components`) and `WebClient` (`spring.http.clients.reactive.connector=http-components`). Clients on any other bundle keep it. If you build an HttpClient by hand with its own API, pass `NoopHostnameVerifier.INSTANCE` to its TLS strategy yourself; the SPIFFE ID check still runs in the bundle's trust manager.
 
 [[tomcat-allow-list]]
-=== Does Tomcat enforce `spiffe.ssl.allowed-ids`?
+=== Do Tomcat and Jetty enforce `spiffe.ssl.allowed-ids`?
 
 Yes, during the TLS handshake, as Reactor Netty does.
-Spring Boot configures Tomcat from a bundle's key and trust stores only, which would accept any SVID from a trusted trust domain, so the starter hands Tomcat the `spiffe` bundle's own SSL context instead.
+Spring Boot configures Tomcat and Jetty from a bundle's key and trust stores only, which would accept any SVID from a trusted trust domain, so the starter hands them the `spiffe` bundle's own SSL context instead.
 For per-request rules, with exclude paths, use the xref:features.adoc#peer-authorization[peer authorization filter] (`spiffe.mtls.server.allowed-ids`) or xref:features.adoc#spring-security[Spring Security].
+
+[[jetty-host-check]]
+=== Why is Jetty's host name check off on the `spiffe` bundle?
+
+Jetty compares the request's host with the names in the server certificate and answers `400` when they differ.
+An SVID carries no DNS name, so that check would refuse every request. The starter switches it off for connectors that serve a SPIFFE bundle; callers are identified by their SPIFFE ID instead. Connectors on any other bundle keep the check.
 
 [[resumed-sessions]]
 === Is the peer checked again when a TLS session is resumed?
 
-Yes, on Tomcat, Reactor Netty and the clients that take the bundle's SSL context: the JDK `HttpClient`, Apache HttpClient 5 and Jetty.
+Yes, on Tomcat, Jetty, Reactor Netty and the clients that take the bundle's SSL context: the JDK `HttpClient`, Apache HttpClient 5 and the Jetty client.
 When a session is resumed, Java's TLS stack does not call the trust manager, so a peer that passed once could keep reconnecting after its SVID expired, its trust domain's authority was removed or it left `spiffe.ssl.allowed-ids`.
 The `spiffe` bundle's SSL context comes from java-spiffe's `SpiffeSslContextFactory`, which validates the peer again after every handshake, resumed or not; session resumption stays enabled.
 
@@ -68,7 +74,7 @@ Not covered:
 [[restart-on-rotation]]
 === Do I need to restart the app when the certificate rotates?
 
-No. Tomcat, Reactor Netty and the HTTP clients read the current SVID at every handshake.
+No. Tomcat, Jetty, Reactor Netty and the HTTP clients read the current SVID at every handshake.
 The `spiffe` health indicator goes DOWN if no new SVID arrives in time (`spiffe.health.min-remaining-ratio`), so you hear about a stalled rotation before the certificate expires.
 
 [[startup-timeout]]
