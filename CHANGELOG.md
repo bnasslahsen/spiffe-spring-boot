@@ -6,6 +6,10 @@
 - `SECURITY.md`: how to report a vulnerability privately.
 - CI runs every test against the first and the latest release of Spring Boot 4.0 and 4.1, in addition to 4.2. A
   `boot-4.0` Maven profile supplies the gRPC versions that Spring Boot 4.0 does not manage.
+- `spiffe.workload-api.required`. With `true`, the identity source is created on the property alone, startup waits up
+  to `spiffe.workload-api.init-timeout` for the agent socket to appear, and fails without it. The decision no longer
+  depends on the file system, so it also holds under Spring AOT and in native images, where conditions are evaluated
+  at build time.
 - SonarCloud analysis in CI, with JaCoCo coverage aggregated across modules (`./mvnw verify -Pcoverage`).
 
 ### Removed
@@ -56,6 +60,10 @@
 - The default `spiffe.mtls.server.exclude-paths` follows `management.endpoints.web.base-path` instead of always being
   `/actuator/**`, and the error page follows `server.error.path` instead of always being `/error`. An Actuator
   base path of `/` excludes only the error page.
+- Startup now fails when an allow-list or a JWT audience is configured (`spiffe.mtls.server.allowed-ids`,
+  `spiffe.ssl.allowed-ids`, `spiffe.ssl.bundles.*`, `spiffe.jwt.resource-server.audiences`) but no identity source
+  exists. Before, every SPIFFE integration switched off silently and the setting restricted nobody. Set
+  `spiffe.workload-api.required=false` to start without SPIFFE anyway.
 - Java 17 is now the minimum, the same baseline as Spring Boot 4.2 (was Java 21). The project itself is built with Java 25,
   and CI runs every test on Java 17 too.
 - The default `spiffe.workload-api.known-sockets` now lists SPIRE's socket paths only; for any other agent set

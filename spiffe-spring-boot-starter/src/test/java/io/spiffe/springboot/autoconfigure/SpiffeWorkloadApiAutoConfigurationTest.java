@@ -20,6 +20,9 @@ import org.springframework.boot.autoconfigure.ssl.SslAutoConfiguration;
 import org.springframework.boot.ssl.SslBundles;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
@@ -33,7 +36,7 @@ class SpiffeWorkloadApiAutoConfigurationTest {
 
     private final ApplicationContextRunner runner = new ApplicationContextRunner()
             .withConfiguration(AutoConfigurations.of(SpiffeWorkloadApiAutoConfiguration.class,
-                    SpiffeSslAutoConfiguration.class, SslAutoConfiguration.class, SpiffeJwtClientAutoConfiguration.class,
+                    SpiffeIdentityRequiredAutoConfiguration.class, SpiffeSslAutoConfiguration.class, SslAutoConfiguration.class, SpiffeJwtClientAutoConfiguration.class,
                     SpiffeActuatorAutoConfiguration.class))
             .withPropertyValues("spiffe.workload-api.known-sockets=/nonexistent/agent.sock");
 
@@ -123,5 +126,67 @@ class SpiffeWorkloadApiAutoConfigurationTest {
         } finally {
             silent.close();
         }
+    }
+
+    @Test
+    @DisplayName("a required Workload API with no socket fails startup instead of starting without SPIFFE")
+    void requiredWithoutSocket() {
+        this.runner.withPropertyValues("spiffe.workload-api.required=true", "spiffe.workload-api.init-timeout=300ms")
+                .run(context -> {
+                    assertThat(context).hasFailed();
+                    assertThat(context.getStartupFailure()).rootCause()
+                            .hasMessageContaining("spiffe.workload-api.required=true")
+                            .hasMessageContaining("/nonexistent/agent.sock");
+                });
+    }
+
+    @Test
+    @DisplayName("a required Workload API waits for a socket that is mounted after startup began")
+    void requiredWaitsForTheSocket() throws Exception {
+        Path link = Files.createTempDirectory("spiffe-late").resolve("agent.sock");
+        Thread mount = new Thread(() -> {
+            try {
+                Thread.sleep(400);
+                Files.createSymbolicLink(link, this.agent.socketPath());
+            } catch (Exception ex) {
+                throw new IllegalStateException(ex);
+            }
+        });
+        mount.start();
+        try {
+            this.runner.withPropertyValues("spiffe.workload-api.required=true", "spiffe.workload-api.known-sockets=" + link)
+                    .run(context -> assertThat(context.getBean(SpiffeIdentitySource.class).spiffeId()).hasToString(ALICE));
+        } finally {
+            mount.join();
+            Files.deleteIfExists(link);
+        }
+    }
+
+    @Test
+    @DisplayName("an allow-list with no identity to enforce it fails startup and names the setting")
+    void restrictionWithoutIdentity() {
+        this.runner.withPropertyValues("spiffe.mtls.server.allowed-ids=spiffe://example.org/bob").run(context -> {
+            assertThat(context).hasFailed();
+            assertThat(context.getStartupFailure()).rootCause()
+                    .hasMessageContaining("spiffe.mtls.server.allowed-ids")
+                    .hasMessageContaining("spiffe.workload-api.required=false");
+        });
+    }
+
+    @Test
+    @DisplayName("spiffe.workload-api.required=false starts without SPIFFE even when an allow-list is configured")
+    void notRequired() {
+        this.runner.withPropertyValues("spiffe.mtls.server.allowed-ids=spiffe://example.org/bob",
+                "spiffe.jwt.resource-server.audiences=orders", "spiffe.workload-api.required=false").run(context -> {
+                    assertThat(context).hasNotFailed();
+                    assertThat(context).doesNotHaveBean(SpiffeIdentitySource.class);
+                });
+    }
+
+    @Test
+    @DisplayName("an allow-list with an identity source starts normally")
+    void restrictionWithIdentity() {
+        this.runner.withPropertyValues("spiffe.workload-api.socket=" + this.agent.address(),
+                "spiffe.ssl.allowed-ids=spiffe://example.org/bob").run(context -> assertThat(context).hasNotFailed());
     }
 }

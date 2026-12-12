@@ -107,6 +107,9 @@ public class SpiffeProperties {
         /** Socket address (unix:///path or tcp://ip:port); defaults to SPIFFE_ENDPOINT_SOCKET, then the first known socket that exists. */
         private String socket;
 
+        /** Whether a Workload API is required: true fails startup without one, false never does; unset fails only when an allow-list or audience is configured. */
+        private Boolean required;
+
         /** How long startup waits for the first X.509 SVID. */
         private Duration initTimeout = Duration.ofSeconds(30);
 
@@ -140,6 +143,31 @@ public class SpiffeProperties {
          */
         public void setSocket(String socket) {
             this.socket = socket;
+        }
+
+        /**
+         * Returns whether a Workload API is required ({@code spiffe.workload-api.required}); unset by default.
+         * <p>
+         * {@code true}: the identity source is always created, startup waits up to {@link #getInitTimeout()} for the
+         * socket to appear and fails without it. This does not look at the file system to decide, so it is the setting
+         * to use with Spring AOT and native images, which decide at build time. {@code false}: the application starts
+         * without SPIFFE when no socket is found, whatever else is configured. Unset: as {@code false}, except that
+         * startup fails when no identity source exists while a setting that restricts callers is configured.
+         *
+         * @return {@code true}, {@code false}, or {@code null} if unset
+         */
+        public Boolean getRequired() {
+            return this.required;
+        }
+
+        /**
+         * Sets whether a Workload API is required ({@code spiffe.workload-api.required}).
+         *
+         * @param required {@code true} to fail startup without a Workload API, {@code false} to always start, or
+         *                 {@code null} to fail only when a setting that restricts callers is configured
+         */
+        public void setRequired(Boolean required) {
+            this.required = required;
         }
 
         /**
