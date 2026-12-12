@@ -23,6 +23,10 @@
 | `false`
 | Add the bearer token to every RestClient, RestTemplate and WebClient built by Spring Boot.
 
+| `spiffe.jwt.client.cache-size`
+| `256`
+| How many audience sets keep a cached JWT-SVID; the least recently used one is evicted beyond that.
+
 | `spiffe.jwt.client.default-audience`
 | —
 | Audience used when neither the request nor the host map names one.

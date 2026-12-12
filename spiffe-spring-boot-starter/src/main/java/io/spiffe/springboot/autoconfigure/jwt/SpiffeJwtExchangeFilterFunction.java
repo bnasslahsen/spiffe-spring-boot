@@ -13,9 +13,9 @@ import reactor.core.scheduler.Schedulers;
  * WebClient twin of SpiffeJwtClientHttpRequestInterceptor.
  * <p>
  * Adds {@code Authorization: Bearer <JWT-SVID>} to requests whose audience {@link SpiffeJwtAudienceResolver} resolves
- * and that carry no {@code Authorization} header yet; other requests pass through untouched. The JWT-SVID is fetched
- * on the bounded-elastic scheduler, since a cache miss is a blocking call to the identity source; if the fetch fails,
- * the returned {@link Mono} errors and the request is not sent.
+ * and that carry no {@code Authorization} header yet; other requests pass through untouched. A cached JWT-SVID is used
+ * on the subscribing thread; otherwise it is fetched on the bounded-elastic scheduler, since a cache miss is a blocking
+ * call to the identity source. If the fetch fails, the returned {@link Mono} errors and the request is not sent.
  *
  * @author bnasslahsen
  */
@@ -43,9 +43,10 @@ public class SpiffeJwtExchangeFilterFunction implements ExchangeFilterFunction {
         if (audience == null || request.headers().containsHeader(HttpHeaders.AUTHORIZATION)) {
             return next.exchange(request);
         }
-        // The cache usually answers in memory, but a miss is a blocking gRPC call.
-        return Mono.fromCallable(() -> this.source.fetchJwtSvid(audience).getToken())
-                .subscribeOn(Schedulers.boundedElastic())
-                .flatMap(token -> next.exchange(ClientRequest.from(request).headers(h -> h.setBearerAuth(token)).build()));
+        // A cached token needs no thread hop; only a miss, which is a blocking gRPC call, goes to bounded-elastic.
+        Mono<String> bearer = Mono.defer(() -> this.source.cachedJwtSvid(audience).map(svid -> Mono.just(svid.getToken()))
+                .orElseGet(() -> Mono.fromCallable(() -> this.source.fetchJwtSvid(audience).getToken())
+                        .subscribeOn(Schedulers.boundedElastic())));
+        return bearer.flatMap(token -> next.exchange(ClientRequest.from(request).headers(h -> h.setBearerAuth(token)).build()));
     }
 }

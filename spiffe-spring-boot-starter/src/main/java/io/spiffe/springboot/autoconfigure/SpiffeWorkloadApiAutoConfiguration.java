@@ -35,8 +35,8 @@ public class SpiffeWorkloadApiAutoConfiguration {
      * {@code spiffe.workload-api.known-sockets}. With {@code spiffe.workload-api.required=true} it is
      * always created, and waits for a socket to appear before failing. Construction blocks until the first X.509 SVID
      * arrives or {@code spiffe.workload-api.init-timeout} elapses, socket wait included, in which case application
-     * startup fails rather than running
-     * without an identity. JWT-SVIDs are cached and renewed {@code spiffe.jwt.client.refresh-margin} before expiry,
+     * startup fails rather than running without an identity. Up to {@code spiffe.jwt.client.cache-size} JWT-SVIDs are
+     * cached and renewed {@code spiffe.jwt.client.refresh-margin} before expiry,
      * each fetch is bounded by a fixed 10-second deadline, and reconnects back off up to
      * {@code spiffe.workload-api.max-backoff}. The source is closed when the context shuts down.
      *
@@ -64,6 +64,6 @@ public class SpiffeWorkloadApiAutoConfiguration {
         Duration initTimeout = remaining.isNegative() || remaining.isZero() ? Duration.ofMillis(1) : remaining;
         return WorkloadApiIdentitySource.connect(address, new WorkloadApiIdentitySource.Options(initTimeout,
                 properties.getJwt().getClient().getRefreshMargin(), Duration.ofSeconds(10), api.getSvidHint(),
-                api.getMaxBackoff()));
+                api.getMaxBackoff(), properties.getJwt().getClient().getCacheSize()));
     }
 }

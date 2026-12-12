@@ -5,6 +5,7 @@ import io.spiffe.exception.SocketEndpointAddressException;
 import io.spiffe.springboot.core.AbstractSpiffeIdentitySource;
 import io.spiffe.springboot.core.X509Snapshot;
 import io.spiffe.springboot.core.exception.SpiffeIdentityException;
+import io.spiffe.springboot.core.jwt.JwtSvidCache;
 import io.spiffe.svid.jwtsvid.JwtSvid;
 import io.spiffe.svid.x509svid.X509Svid;
 import io.spiffe.workloadapi.DefaultWorkloadApiClient;
@@ -55,13 +56,28 @@ public final class WorkloadApiIdentitySource extends AbstractSpiffeIdentitySourc
      * @param svidHint         hint of the X.509 SVID to use when the workload has several; null or blank selects the
      *                         first one returned by the agent
      * @param maxBackoff       upper bound of the reconnect delay
+     * @param jwtCacheSize     number of audience sets whose JWT-SVID is cached; the least recently used is evicted
      */
     public record Options(Duration initTimeout, Duration jwtRefreshMargin, Duration jwtFetchTimeout, String svidHint,
-            Duration maxBackoff) {
+            Duration maxBackoff, int jwtCacheSize) {
+
+        /**
+         * Creates options with a JWT-SVID cache of {@link JwtSvidCache#DEFAULT_MAX_ENTRIES} entries.
+         *
+         * @param initTimeout      how long construction waits for the first X.509 SVID
+         * @param jwtRefreshMargin renew a cached JWT-SVID when it is this close to expiry
+         * @param jwtFetchTimeout  deadline of each JWT-SVID fetch call
+         * @param svidHint         hint of the X.509 SVID to use; null or blank selects the first one
+         * @param maxBackoff       upper bound of the reconnect delay
+         */
+        public Options(Duration initTimeout, Duration jwtRefreshMargin, Duration jwtFetchTimeout, String svidHint,
+                Duration maxBackoff) {
+            this(initTimeout, jwtRefreshMargin, jwtFetchTimeout, svidHint, maxBackoff, JwtSvidCache.DEFAULT_MAX_ENTRIES);
+        }
 
         /**
          * Returns the default options: 30 s init timeout, 1 min JWT refresh margin, 10 s JWT fetch timeout, no SVID
-         * hint, and 30 s maximum backoff.
+         * hint, 30 s maximum backoff, and a JWT-SVID cache of {@link JwtSvidCache#DEFAULT_MAX_ENTRIES} entries.
          *
          * @return the default options
          */
@@ -129,7 +145,7 @@ public final class WorkloadApiIdentitySource extends AbstractSpiffeIdentitySourc
      *                                 is interrupted while waiting
      */
     public WorkloadApiIdentitySource(WorkloadApiClient client, Options options, String description) {
-        super(options.jwtRefreshMargin());
+        super(options.jwtRefreshMargin(), options.jwtCacheSize());
         this.client = Objects.requireNonNull(client, "client");
         this.options = options;
         this.description = description;

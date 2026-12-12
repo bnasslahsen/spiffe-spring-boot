@@ -19,6 +19,7 @@
   `spiffe.test.identity=spiffe://example.org/app` gives the application a self-signed identity, so its tests and local
   runs need no SPIRE agent. It also holds `TestPki`, `TestIdentitySource` and `JwtMinter`; the fake Workload API
   server it carries for the project's own tests is internal, not API.
+- `SpiffeIdentitySource.cachedJwtSvid(audience, ...)`: the cached JWT-SVID, if any, without calling the backend.
 - SonarCloud analysis in CI, with JaCoCo coverage aggregated across modules (`./mvnw verify -Pcoverage`).
 
 ### Removed
@@ -82,6 +83,14 @@
   provider name and algorithm (`Spiffe`) instead of their own (`spiffe`).
 - The manager factories use java-spiffe's provider name and algorithm (`Spiffe`, from `SpiffeProviderConstants`)
   instead of their own (`spiffe`).
+- The JWT-SVID cache no longer makes callers wait at half-life. A token past half-life but outside
+  `spiffe.jwt.client.refresh-margin` is served while one renewal runs in the background; callers only wait when there
+  is no usable token. Before, the fetch ran inside `ConcurrentHashMap.compute`, so at half-life every caller for that
+  audience, and callers for other audiences in the same hash bin, waited for the Workload API (up to 10 seconds).
+- The JWT-SVID cache is bounded: `spiffe.jwt.client.cache-size` (256) audience sets, least recently used evicted. It
+  used to keep one entry per audience ever requested.
+- The `WebClient` filter uses a cached JWT-SVID without switching threads, and only goes to the bounded-elastic
+  scheduler on a cache miss.
 - Java 17 is now the minimum, the same baseline as Spring Boot 4.2 (was Java 21). The project itself is built with Java 25,
   and CI runs every test on Java 17 too.
 - The default `spiffe.workload-api.known-sockets` now lists SPIRE's socket paths only; for any other agent set

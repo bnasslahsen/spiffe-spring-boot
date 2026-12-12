@@ -5,24 +5,42 @@ import io.spiffe.svid.jwtsvid.JwtSvid;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.SortedSet;
 import java.util.TreeSet;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.Executor;
+import java.util.concurrent.RejectedExecutionException;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
- * Per-audience-set JWT-SVID cache; renews at half-life or inside the refresh margin, whichever comes first, and never
- * reads iat.
+ * Bounded per-audience-set JWT-SVID cache; renews at half-life or inside the refresh margin, whichever comes first, and
+ * never reads iat.
  * <p>
- * Entries are keyed by the set of audiences, so the order of the audiences does not matter. An entry stays fresh while
- * the current time is both before the midpoint between the moment the cache fetched it (measured with the cache's
- * clock) and the SVID's {@code exp}, and more than the refresh margin before {@code exp}; otherwise the next
- * {@link #get(String, String...)} fetches a new one.
+ * Entries are keyed by the set of audiences, so the order of the audiences does not matter. An entry is <em>fresh</em>
+ * while the current time is before the midpoint between the moment the cache fetched it (measured with the cache's
+ * clock) and the SVID's {@code exp}, and <em>usable</em> while it is more than the refresh margin before {@code exp}.
+ * <ul>
+ * <li>A fresh entry is returned as is.</li>
+ * <li>An entry that is usable but no longer fresh is returned too, while one renewal runs on the refresh executor, so
+ * callers do not wait for the backend. A cache created without a refresh executor renews it on the calling thread
+ * instead and returns the new JWT-SVID.</li>
+ * <li>With no usable entry, the caller fetches one and waits for it.</li>
+ * </ul>
+ * There is at most one fetch in flight per audience set: concurrent callers that need to wait share its result or its
+ * failure, and callers for other audience sets are never held up by it. If a fetch fails, its exception propagates to
+ * the callers waiting for it and the previous entry, if any, is kept; a failed background renewal is logged and tried
+ * again on the next call.
  * <p>
- * The cache is thread-safe. The fetch runs inside {@link ConcurrentHashMap#compute}, so concurrent requests for the
- * same audience set wait for a single fetch. If the fetch fails, the exception propagates and the previous entry, if
- * any, is kept but is still not fresh. Entries are only removed by {@link #clear()}.
+ * The cache holds at most its maximum number of entries and evicts the least recently used one beyond that, so
+ * audiences taken from request data cannot grow it without limit. It is thread-safe.
  * <p>
  * It exists beside java-spiffe's {@code io.spiffe.workloadapi.CachedJwtSource} because that class renews at half-life
  * with no refresh margin, measures the lifetime from the token's {@code iat} (which an issuer may backdate) where this
@@ -32,6 +50,11 @@ import java.util.concurrent.ConcurrentHashMap;
  * @author bnasslahsen
  */
 public final class JwtSvidCache {
+
+    /** Entries kept when no maximum is given. */
+    public static final int DEFAULT_MAX_ENTRIES = 256;
+
+    private static final Logger log = Logger.getLogger(JwtSvidCache.class.getName());
 
     /** The backend call the cache wraps. */
     @FunctionalInterface
@@ -48,7 +71,7 @@ public final class JwtSvidCache {
         JwtSvid fetch(String audience, String... extraAudiences);
     }
 
-    private record Entry(JwtSvid svid, Instant fetchedAt, Instant expiresAt) {
+    private record Cached(JwtSvid svid, Instant fetchedAt, Instant expiresAt) {
     }
 
     private final Fetcher fetcher;
@@ -57,10 +80,15 @@ public final class JwtSvidCache {
 
     private final Clock clock;
 
-    private final Map<SortedSet<String>, Entry> entries = new ConcurrentHashMap<>();
+    private final Executor refresher;
+
+    // Access-ordered and guarded by its own monitor; never held during a fetch.
+    private final Map<SortedSet<String>, Cached> entries;
+
+    private final Map<SortedSet<String>, CompletableFuture<Cached>> inFlight = new ConcurrentHashMap<>();
 
     /**
-     * Creates a cache that measures time with the system UTC clock.
+     * Creates a cache that measures time with the system UTC clock and renews on the calling thread.
      *
      * @param fetcher       the backend call used on a cache miss or renewal
      * @param refreshMargin renew an entry when it is this close to expiry
@@ -71,7 +99,7 @@ public final class JwtSvidCache {
     }
 
     /**
-     * Creates a cache that measures time with the given clock.
+     * Creates a cache that measures time with the given clock and renews on the calling thread.
      *
      * @param fetcher       the backend call used on a cache miss or renewal
      * @param refreshMargin renew an entry when it is this close to expiry
@@ -79,14 +107,40 @@ public final class JwtSvidCache {
      * @throws NullPointerException if any argument is null
      */
     public JwtSvidCache(Fetcher fetcher, Duration refreshMargin, Clock clock) {
-        this.fetcher = Objects.requireNonNull(fetcher, "fetcher");
-        this.refreshMargin = Objects.requireNonNull(refreshMargin, "refreshMargin");
-        this.clock = Objects.requireNonNull(clock, "clock");
+        this(fetcher, refreshMargin, clock, DEFAULT_MAX_ENTRIES, null);
     }
 
     /**
-     * Returns a fresh JWT-SVID for the given audiences, fetching a new one when none is cached or the cached one is due
-     * for renewal.
+     * Creates a bounded cache that renews usable entries on the given executor.
+     *
+     * @param fetcher       the backend call used on a cache miss or renewal
+     * @param refreshMargin renew an entry when it is this close to expiry
+     * @param clock         the clock used to timestamp fetches and decide freshness
+     * @param maxEntries    the number of audience sets kept; the least recently used one is evicted beyond it
+     * @param refresher     runs the renewal of an entry that is past half-life but still usable; {@code null} to renew
+     *                      on the calling thread. The cache does not shut it down.
+     * @throws NullPointerException     if {@code fetcher}, {@code refreshMargin} or {@code clock} is null
+     * @throws IllegalArgumentException if {@code maxEntries} is less than 1
+     */
+    public JwtSvidCache(Fetcher fetcher, Duration refreshMargin, Clock clock, int maxEntries, Executor refresher) {
+        this.fetcher = Objects.requireNonNull(fetcher, "fetcher");
+        this.refreshMargin = Objects.requireNonNull(refreshMargin, "refreshMargin");
+        this.clock = Objects.requireNonNull(clock, "clock");
+        if (maxEntries < 1) {
+            throw new IllegalArgumentException("the JWT-SVID cache needs room for at least one entry, got " + maxEntries);
+        }
+        this.refresher = refresher;
+        this.entries = new LinkedHashMap<>(16, 0.75f, true) {
+            @Override
+            protected boolean removeEldestEntry(Map.Entry<SortedSet<String>, Cached> eldest) {
+                return size() > maxEntries;
+            }
+        };
+    }
+
+    /**
+     * Returns a JWT-SVID for the given audiences, fetching a new one when none is cached or the cached one can no
+     * longer be used.
      *
      * @param audience       the required audience; must not be null or blank
      * @param extraAudiences further audiences; may be null or empty, must not contain null
@@ -95,15 +149,26 @@ public final class JwtSvidCache {
      * @throws RuntimeException         any exception thrown by the {@link Fetcher}, unchanged
      */
     public JwtSvid get(String audience, String... extraAudiences) {
-        if (audience == null || audience.isBlank()) {
-            throw new IllegalArgumentException("a JWT-SVID needs an audience");
-        }
-        SortedSet<String> key = new TreeSet<>();
-        key.add(audience);
-        if (extraAudiences != null) {
-            key.addAll(java.util.Arrays.asList(extraAudiences));
-        }
-        return this.entries.compute(key, (k, existing) -> fresh(existing) ? existing : load(audience, extraAudiences)).svid();
+        SortedSet<String> key = key(audience, extraAudiences);
+        Cached cached = cached(key, audience, extraAudiences);
+        return (cached != null) ? cached.svid() : load(key, audience, extraAudiences).svid();
+    }
+
+    /**
+     * Returns the cached JWT-SVID for the given audiences without ever calling the backend on the calling thread.
+     * <p>
+     * A usable entry that is past half-life is returned and renewed on the refresh executor, as {@link #get} does.
+     * For callers that must not block, such as a reactive pipeline: on an empty result they call
+     * {@link #get(String, String...)} from a thread that may.
+     *
+     * @param audience       the required audience; must not be null or blank
+     * @param extraAudiences further audiences; may be null or empty, must not contain null
+     * @return the cached JWT-SVID, or empty when {@link #get(String, String...)} would have to fetch one
+     * @throws IllegalArgumentException if {@code audience} is null or blank
+     */
+    public Optional<JwtSvid> peek(String audience, String... extraAudiences) {
+        Cached cached = cached(key(audience, extraAudiences), audience, extraAudiences);
+        return Optional.ofNullable(cached).map(Cached::svid);
     }
 
     /**
@@ -111,21 +176,104 @@ public final class JwtSvidCache {
      * new one.
      */
     public void clear() {
-        this.entries.clear();
+        synchronized (this.entries) {
+            this.entries.clear();
+        }
     }
 
-    private boolean fresh(Entry entry) {
+    private static SortedSet<String> key(String audience, String... extraAudiences) {
+        if (audience == null || audience.isBlank()) {
+            throw new IllegalArgumentException("a JWT-SVID needs an audience");
+        }
+        SortedSet<String> key = new TreeSet<>();
+        key.add(audience);
+        if (extraAudiences != null) {
+            key.addAll(Arrays.asList(extraAudiences));
+        }
+        return key;
+    }
+
+    /** The entry to serve without waiting, or null when the caller has to fetch one. */
+    private Cached cached(SortedSet<String> key, String audience, String... extraAudiences) {
+        Cached entry;
+        synchronized (this.entries) {
+            entry = this.entries.get(key);
+        }
         if (entry == null) {
-            return false;
+            return null;
         }
         Instant now = this.clock.instant();
+        if (!now.plus(this.refreshMargin).isBefore(entry.expiresAt())) {
+            return null;
+        }
         Duration lifetime = Duration.between(entry.fetchedAt(), entry.expiresAt());
-        Instant halfLife = entry.fetchedAt().plus(lifetime.dividedBy(2));
-        return now.isBefore(halfLife) && now.plus(this.refreshMargin).isBefore(entry.expiresAt());
+        if (now.isBefore(entry.fetchedAt().plus(lifetime.dividedBy(2)))) {
+            return entry;
+        }
+        if (this.refresher == null) {
+            return null;
+        }
+        refreshInBackground(key, audience, extraAudiences);
+        return entry;
     }
 
-    private Entry load(String audience, String... extraAudiences) {
-        JwtSvid svid = this.fetcher.fetch(audience, extraAudiences);
-        return new Entry(svid, this.clock.instant(), svid.getExpiry().toInstant());
+    private Cached load(SortedSet<String> key, String audience, String... extraAudiences) {
+        CompletableFuture<Cached> mine = new CompletableFuture<>();
+        CompletableFuture<Cached> running = this.inFlight.putIfAbsent(key, mine);
+        if (running != null) {
+            return await(running);
+        }
+        return fetch(key, mine, audience, extraAudiences);
+    }
+
+    private void refreshInBackground(SortedSet<String> key, String audience, String... extraAudiences) {
+        CompletableFuture<Cached> mine = new CompletableFuture<>();
+        if (this.inFlight.putIfAbsent(key, mine) != null) {
+            return;
+        }
+        try {
+            this.refresher.execute(() -> {
+                try {
+                    fetch(key, mine, audience, extraAudiences);
+                } catch (RuntimeException ex) {
+                    log.log(Level.FINE, ex, () -> "could not renew the JWT-SVID for " + key + " ahead of time");
+                }
+            });
+        } catch (RejectedExecutionException ex) {
+            this.inFlight.remove(key, mine);
+            mine.completeExceptionally(ex);
+        }
+    }
+
+    /** Runs the one fetch for a key that {@code mine} stands for, and publishes its result to the callers waiting. */
+    private Cached fetch(SortedSet<String> key, CompletableFuture<Cached> mine, String audience, String... extraAudiences) {
+        try {
+            JwtSvid svid = this.fetcher.fetch(audience, extraAudiences);
+            Cached entry = new Cached(svid, this.clock.instant(), svid.getExpiry().toInstant());
+            synchronized (this.entries) {
+                this.entries.put(key, entry);
+            }
+            mine.complete(entry);
+            return entry;
+        } catch (RuntimeException | Error ex) {
+            mine.completeExceptionally(ex);
+            throw ex;
+        } finally {
+            this.inFlight.remove(key, mine);
+        }
+    }
+
+    private static Cached await(CompletableFuture<Cached> running) {
+        try {
+            return running.join();
+        } catch (CompletionException ex) {
+            if (ex.getCause() instanceof RuntimeException cause) {
+                throw cause;
+            }
+            if (ex.getCause() instanceof Error cause) {
+                throw cause;
+            }
+            throw ex;
+        }
     }
 }
