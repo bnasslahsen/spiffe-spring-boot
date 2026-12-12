@@ -89,7 +89,7 @@ If no agent is found, nothing is configured and the app starts exactly as it wou
 | `SpiffeAuthorizationManagers` | Spring Security | `.requestMatchers("/admin").access(hasSpiffeId("spiffe://td/ns/ops/*"))` |
 | `SpiffeJwtDecoder` (servlet) and a `ReactiveJwtDecoder` (WebFlux) | `spiffe.jwt.resource-server.audiences` set | Boot's resource server then accepts bearer JWT-SVIDs, checked against the agent's JWT bundles |
 | JWT-SVID client interceptors | always (beans); globally only with `spiffe.jwt.client.auto-apply=true` | `RestClient.builder().requestInterceptor(spiffeJwtClientHttpRequestInterceptor)`; set the audience per call with `.attribute(SpiffeJwtAudienceResolver.AUDIENCE_ATTRIBUTE, "aud")` or per host with `spiffe.jwt.client.audiences.<host>` |
-| Health `spiffe` and info `spiffe` | actuator on the classpath | DOWN when the SVID is missing, expired or under `spiffe.health.min-remaining`, which means rotation has stalled |
+| Health `spiffe` and info `spiffe` | actuator on the classpath | DOWN when the SVID is missing, expired or has under a fifth of its lifetime left (`spiffe.health.min-remaining-ratio`), which means rotation has stalled |
 
 ### Rotation
 
@@ -120,14 +120,15 @@ handshake, so nothing needs a restart. The integration tests rotate both servers
 | `spiffe.ssl.allowed-ids` | any | Peer allow-list enforced by the default bundle's trust manager |
 | `spiffe.ssl.bundles.<name>.allowed-ids` | — | Extra bundles, one allow-list each |
 | `spiffe.mtls.server.allowed-ids` | — (off) | Caller allow-list enforced by the web filter |
-| `spiffe.mtls.server.exclude-paths` | `/actuator/**,/error` | Paths the filter never blocks |
+| `spiffe.mtls.server.exclude-paths` | `<Actuator base path>/**,/error` | Paths the filter never blocks. The default follows `management.endpoints.web.base-path` (`/actuator`) |
 | `spiffe.jwt.client.default-audience` | — | Audience used when nothing more specific applies |
 | `spiffe.jwt.client.audiences.<host>` | — | Audience per target host (or `host:port`) |
 | `spiffe.jwt.client.auto-apply` | `false` | Add JWT-SVIDs to every Boot-built RestClient, RestTemplate and WebClient |
 | `spiffe.jwt.client.refresh-margin` | `1m` | Renew a cached JWT-SVID this long before expiry (it is also renewed at half-life) |
 | `spiffe.jwt.resource-server.audiences` | — | Activates `SpiffeJwtDecoder` |
 | `spiffe.jwt.resource-server.allowed-ids` | any | Accepted caller SPIFFE IDs (exact, `prefix/*`, or `spiffe://trust-domain`) |
-| `spiffe.health.min-remaining` | `5m` | Health goes DOWN below this remaining SVID lifetime |
+| `spiffe.health.min-remaining-ratio` | `0.2` | Health goes DOWN when less than this share of the SVID's lifetime is left |
+| `spiffe.health.min-remaining` | — | A fixed threshold instead of the ratio |
 
 ID patterns accept three forms everywhere:
 - an exact ID: `spiffe://td/ns/a/sa/b`

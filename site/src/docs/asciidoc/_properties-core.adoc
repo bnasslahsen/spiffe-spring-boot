@@ -8,8 +8,12 @@
 | Master switch for every SPIFFE auto-configuration.
 
 | `spiffe.health.min-remaining`
-| `5m`
-| Report DOWN when the X.509 SVID has less than this left, which means rotation has stalled.
+| —
+| Report DOWN when the X.509 SVID has less than this left; unset by default, so min-remaining-ratio applies.
+
+| `spiffe.health.min-remaining-ratio`
+| `0.2`
+| Report DOWN when the X.509 SVID has less than this fraction of its lifetime left, which means rotation has stalled.
 
 | `spiffe.jwt.client.audiences.<host>`
 | —
@@ -40,8 +44,8 @@
 | Client SPIFFE IDs allowed to call this application; empty disables enforcement.
 
 | `spiffe.mtls.server.exclude-paths`
-| `/actuator/**`, `/error`
-| Path patterns that skip enforcement, such as probes served on the main port.
+| `<Actuator base path>/**`, `/error`
+| Path patterns that skip enforcement, such as probes served on the main port; defaults to the Actuator base path and /error.
 
 | `spiffe.ssl.allowed-ids`
 | —

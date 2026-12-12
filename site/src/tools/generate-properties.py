@@ -14,7 +14,7 @@ DISPLAY_NAME = {
 }
 DEFAULTS = {
     "spiffe.workload-api.known-sockets": "the well-known agent socket paths listed in xref:getting-started.adoc#step-4-run-it-next-to-an-agent[Getting started]",
-    "spiffe.mtls.server.exclude-paths": "`/actuator/**`, `/error`",
+    "spiffe.mtls.server.exclude-paths": "`<Actuator base path>/**`, `/error`",
 }
 
 

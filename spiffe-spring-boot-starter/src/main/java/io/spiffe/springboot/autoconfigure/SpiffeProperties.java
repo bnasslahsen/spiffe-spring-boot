@@ -381,8 +381,8 @@ public class SpiffeProperties {
             /** Client SPIFFE IDs allowed to call this application; empty disables enforcement. */
             private List<String> allowedIds = new ArrayList<>();
 
-            /** Path patterns that skip enforcement, such as probes served on the main port. */
-            private List<String> excludePaths = new ArrayList<>(List.of("/actuator/**", "/error"));
+            /** Path patterns that skip enforcement, such as probes served on the main port; defaults to the Actuator base path and /error. */
+            private List<String> excludePaths;
 
             /**
              * Returns the client SPIFFE ID patterns allowed to call this application
@@ -406,9 +406,13 @@ public class SpiffeProperties {
 
             /**
              * Returns the path patterns that skip enforcement, such as probes served on the main port
-             * ({@code spiffe.mtls.server.exclude-paths}); defaults to {@code /actuator/**} and {@code /error}.
+             * ({@code spiffe.mtls.server.exclude-paths}).
+             * <p>
+             * When unset, the web auto-configuration excludes everything under the Actuator base path
+             * ({@code management.endpoints.web.base-path}, {@code /actuator} by default) and {@code /error}. An
+             * Actuator base path of {@code /} excludes nothing, since it would cover the whole application.
              *
-             * @return the mutable list of excluded path patterns
+             * @return the excluded path patterns, or {@code null} to use that default
              */
             public List<String> getExcludePaths() {
                 return this.excludePaths;
@@ -417,7 +421,7 @@ public class SpiffeProperties {
             /**
              * Sets the path patterns that skip enforcement ({@code spiffe.mtls.server.exclude-paths}).
              *
-             * @param excludePaths the excluded path patterns
+             * @param excludePaths the excluded path patterns; {@code null} for the default, empty to exclude nothing
              */
             public void setExcludePaths(List<String> excludePaths) {
                 this.excludePaths = excludePaths;
@@ -614,14 +618,19 @@ public class SpiffeProperties {
      */
     public static class Health {
 
-        /** Report DOWN when the X.509 SVID has less than this left, which means rotation has stalled. */
-        private Duration minRemaining = Duration.ofMinutes(5);
+        /** Report DOWN when the X.509 SVID has less than this left; unset by default, so min-remaining-ratio applies. */
+        private Duration minRemaining;
+
+        /** Report DOWN when the X.509 SVID has less than this fraction of its lifetime left, which means rotation has stalled. */
+        private double minRemainingRatio = 0.2;
 
         /**
          * Returns the minimum remaining X.509 SVID lifetime below which health reports {@code DOWN}
-         * ({@code spiffe.health.min-remaining}); defaults to 5 minutes.
+         * ({@code spiffe.health.min-remaining}); unset by default.
+         * <p>
+         * When set, it replaces {@link #getMinRemainingRatio()}.
          *
-         * @return the minimum remaining SVID lifetime
+         * @return the minimum remaining SVID lifetime, or {@code null} to use the ratio
          */
         public Duration getMinRemaining() {
             return this.minRemaining;
@@ -631,10 +640,33 @@ public class SpiffeProperties {
          * Sets the minimum remaining X.509 SVID lifetime below which health reports {@code DOWN}
          * ({@code spiffe.health.min-remaining}).
          *
-         * @param minRemaining the minimum remaining SVID lifetime
+         * @param minRemaining the minimum remaining SVID lifetime, or {@code null} to use the ratio
          */
         public void setMinRemaining(Duration minRemaining) {
             this.minRemaining = minRemaining;
+        }
+
+        /**
+         * Returns the fraction of the X.509 SVID's lifetime below which health reports {@code DOWN}
+         * ({@code spiffe.health.min-remaining-ratio}); defaults to 0.2.
+         * <p>
+         * Agents renew an SVID well before it expires (SPIRE at half its lifetime), so an SVID with a fifth of its
+         * lifetime left means rotation has stalled, whether SVIDs live for minutes or for days.
+         *
+         * @return the minimum remaining fraction of the SVID lifetime, between 0 and 1
+         */
+        public double getMinRemainingRatio() {
+            return this.minRemainingRatio;
+        }
+
+        /**
+         * Sets the fraction of the X.509 SVID's lifetime below which health reports {@code DOWN}
+         * ({@code spiffe.health.min-remaining-ratio}).
+         *
+         * @param minRemainingRatio the minimum remaining fraction of the SVID lifetime, between 0 and 1
+         */
+        public void setMinRemainingRatio(double minRemainingRatio) {
+            this.minRemainingRatio = minRemainingRatio;
         }
     }
 }
