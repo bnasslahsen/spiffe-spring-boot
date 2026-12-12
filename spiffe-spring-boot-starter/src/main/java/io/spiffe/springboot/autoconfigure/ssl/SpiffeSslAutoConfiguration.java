@@ -86,4 +86,31 @@ public class SpiffeSslAutoConfiguration {
             return new SpiffeNettySslCustomizer(sslBundles);
         }
     }
+
+    /** Apache HttpClient 5 verifies hostnames itself, which no SVID can pass; see {@link SpiffeHttpComponentsTls}. */
+    @Configuration(proxyBeanMethods = false)
+    @ConditionalOnClass(name = { "org.springframework.boot.http.client.HttpComponentsClientHttpRequestFactoryBuilder",
+            "org.springframework.boot.http.client.autoconfigure.ClientHttpRequestFactoryBuilderCustomizer",
+            "org.apache.hc.client5.http.ssl.DefaultClientTlsStrategy" })
+    static class HttpComponentsClientConfiguration {
+
+        @Bean
+        SpiffeHttpComponentsTls.RequestFactoryCustomizer spiffeHttpComponentsRequestFactoryCustomizer() {
+            return new SpiffeHttpComponentsTls.RequestFactoryCustomizer();
+        }
+    }
+
+    /** The same for a {@code WebClient} on Apache HttpClient 5. */
+    @Configuration(proxyBeanMethods = false)
+    @ConditionalOnClass(name = { "org.springframework.boot.http.client.reactive.HttpComponentsClientHttpConnectorBuilder",
+            "org.springframework.boot.http.client.autoconfigure.reactive.ClientHttpConnectorBuilderCustomizer",
+            "org.apache.hc.client5.http.ssl.DefaultClientTlsStrategy", "org.apache.hc.core5.reactive.ReactiveResponseConsumer",
+            "reactor.core.publisher.Mono" })
+    static class HttpComponentsConnectorConfiguration {
+
+        @Bean
+        SpiffeHttpComponentsTls.ConnectorCustomizer spiffeHttpComponentsConnectorCustomizer() {
+            return new SpiffeHttpComponentsTls.ConnectorCustomizer();
+        }
+    }
 }

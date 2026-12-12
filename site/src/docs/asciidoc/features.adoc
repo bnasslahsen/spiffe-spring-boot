@@ -77,7 +77,7 @@ The integration tests rotate both servers while they run.
 
 SVIDs normally carry no DNS name, so classic hostname verification would fail.
 The starter's trust manager checks the peer's SPIFFE ID instead, and plain HTTPS clients keep working.
-See the xref:faq.adoc#hostname-verification[FAQ] for the one client that needs care.
+This holds for the JDK, Reactor Netty, Jetty and Apache HttpClient 5 clients that Spring Boot builds; see the xref:faq.adoc#hostname-verification[FAQ] for clients built by hand.
 
 [[per-service-bundles]]
 == One bundle per upstream service
