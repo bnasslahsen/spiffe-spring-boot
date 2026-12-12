@@ -120,6 +120,19 @@ spiffe:
 * A SPIFFE ID that is not allowed: `403 Forbidden`.
 * An empty list enforces nothing; the filter still records the caller for <<spiffe-peer,`@SpiffePeer`>>.
 
+[[audit-mode]]
+=== Trying an allow-list before enforcing it
+
+Set `spiffe.mtls.server.mode=audit` to roll an allow-list out safely. Nothing is refused; each request that would get a `401` or a `403` is logged at WARN instead, at most once a minute per caller, with control characters in the path replaced:
+
+[source,text]
+----
+SPIFFE audit: GET /orders would be refused (403, SPIFFE ID spiffe://example.org/ns/shop/sa/cart is not allowed); allowed because spiffe.mtls.server.mode=audit; this caller is logged at most once a minute
+----
+
+Deploy with `audit`, read the log until it only shows callers you mean to refuse, then switch back to `enforce` (the default).
+Audit mode applies to this filter only: `spiffe.ssl.allowed-ids` is always enforced during the TLS handshake.
+
 Exclude paths only apply to canonical request paths. A path with `.` or `..` segments, `;` parameters, `%` escapes, `//` or `\` is always enforced, so `/actuator/..;/admin` cannot slip past `/actuator/**`.
 
 [[id-patterns]]

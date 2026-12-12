@@ -20,6 +20,10 @@
   runs need no SPIRE agent. It also holds `TestPki`, `TestIdentitySource` and `JwtMinter`; the fake Workload API
   server it carries for the project's own tests is internal, not API.
 - `SpiffeIdentitySource.cachedJwtSvid(audience, ...)`: the cached JWT-SVID, if any, without calling the backend.
+- `spiffe.mtls.server.mode=audit`: the peer authorization filter lets through each request that
+  `spiffe.mtls.server.allowed-ids` would refuse and logs it at WARN (method, path, would-be status and reason), at
+  most once a minute per caller. It
+  lets a running fleet try an allow-list before enforcing it. The default, `enforce`, is unchanged.
 - SonarCloud analysis in CI, with JaCoCo coverage aggregated across modules (`./mvnw verify -Pcoverage`).
 
 ### Removed

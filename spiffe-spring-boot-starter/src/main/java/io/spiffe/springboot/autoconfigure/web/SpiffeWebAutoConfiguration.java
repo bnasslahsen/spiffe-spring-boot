@@ -33,8 +33,9 @@ import java.util.List;
  * {@link SpiffePeerArgumentResolver}. In a reactive web application it registers a {@link SpiffePeerWebFilter}
  * (backing off when a bean of that type exists) and a {@link WebFluxConfigurer} adding
  * {@link SpiffePeerReactiveArgumentResolver}.
- * Both filters use {@code spiffe.mtls.server.allowed-ids} and {@code spiffe.mtls.server.exclude-paths}, which defaults
- * to everything under the Actuator base path ({@code management.endpoints.web.base-path}) and the error page ({@code server.error.path}).
+ * Both filters use {@code spiffe.mtls.server.allowed-ids}, {@code spiffe.mtls.server.mode} and
+ * {@code spiffe.mtls.server.exclude-paths}, which defaults to everything under the Actuator base path
+ * ({@code management.endpoints.web.base-path}) and the error page ({@code server.error.path}).
  *
  * @author bnasslahsen
  */
@@ -56,7 +57,8 @@ public class SpiffeWebAutoConfiguration {
             SpiffeProperties.Mtls.Server server = properties.getMtls().getServer();
             FilterRegistrationBean<SpiffePeerAuthorizationFilter> registration = new FilterRegistrationBean<>(
                     new SpiffePeerAuthorizationFilter(SpiffeIdMatcher.of(server.getAllowedIds()),
-                            excludePaths(server, environment)));
+                            excludePaths(server, environment),
+                            server.getMode() == SpiffeProperties.Mtls.Server.Mode.AUDIT));
             // Ahead of Spring Security, so its filters can already see the peer ID.
             registration.setOrder(Ordered.HIGHEST_PRECEDENCE + 10);
             return registration;
@@ -82,7 +84,8 @@ public class SpiffeWebAutoConfiguration {
         @ConditionalOnMissingBean
         SpiffePeerWebFilter spiffePeerWebFilter(SpiffeProperties properties, Environment environment) {
             SpiffeProperties.Mtls.Server server = properties.getMtls().getServer();
-            return new SpiffePeerWebFilter(SpiffeIdMatcher.of(server.getAllowedIds()), excludePaths(server, environment));
+            return new SpiffePeerWebFilter(SpiffeIdMatcher.of(server.getAllowedIds()), excludePaths(server, environment),
+                    server.getMode() == SpiffeProperties.Mtls.Server.Mode.AUDIT);
         }
 
         @Bean
