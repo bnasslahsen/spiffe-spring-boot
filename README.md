@@ -123,6 +123,7 @@ handshake, so nothing needs a restart. The integration tests rotate both servers
 | `spiffe.ssl.allowed-ids` | any | Peer allow-list enforced by the default bundle's trust manager |
 | `spiffe.ssl.bundles.<name>.allowed-ids` | — | Extra bundles, one allow-list each |
 | `spiffe.mtls.server.allowed-ids` | — (off) | Caller allow-list enforced by the web filter |
+| `spiffe.mtls.server.mode` | `enforce` | `audit` lets through what the allow-list would refuse and logs it, once a minute per caller, to try an allow-list before enforcing it |
 | `spiffe.mtls.server.exclude-paths` | `<Actuator base path>/**,<error path>` | Paths the filter never blocks. The default follows `management.endpoints.web.base-path` (`/actuator`) and `server.error.path` (`/error`) |
 | `spiffe.jwt.client.default-audience` | — | Audience used when nothing more specific applies |
 | `spiffe.jwt.client.audiences.<host>` | — | Audience per target host (or `host:port`) |

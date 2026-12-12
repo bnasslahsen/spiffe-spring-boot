@@ -28,6 +28,8 @@ import java.util.Optional;
  * an empty body;</li>
  * <li>otherwise the exchange proceeds.</li>
  * </ul>
+ * In audit-only mode nothing is refused: an exchange that would get a 401 or a 403 is logged at WARN, at most once a
+ * minute per caller, then proceeds.
  *
  * @see SpiffePeerAuthorizationFilter
  * @author bnasslahsen
@@ -38,6 +40,8 @@ public class SpiffePeerWebFilter implements WebFilter {
 
     private final List<String> excludePaths;
 
+    private final SpiffeAuditLog audit;
+
     /**
      * Creates a filter that enforces the given allow-list outside the given exclude paths.
      *
@@ -47,8 +51,23 @@ public class SpiffePeerWebFilter implements WebFilter {
      * @throws NullPointerException if {@code excludePaths} or one of its elements is {@code null}
      */
     public SpiffePeerWebFilter(SpiffeIdMatcher allowed, List<String> excludePaths) {
+        this(allowed, excludePaths, false);
+    }
+
+    /**
+     * Creates a filter that enforces the given allow-list, or only audits it, outside the given exclude paths.
+     *
+     * @param allowed      the SPIFFE IDs allowed to call; {@link SpiffeIdMatcher#any()} records the peer without
+     *                     enforcing anything
+     * @param excludePaths Ant-style path patterns, relative to the application context path, that skip enforcement
+     * @param auditOnly    {@code true} to let through each request the allow-list would refuse, and log it at WARN at most
+     *                     once a minute per caller
+     * @throws NullPointerException if {@code excludePaths} or one of its elements is {@code null}
+     */
+    public SpiffePeerWebFilter(SpiffeIdMatcher allowed, List<String> excludePaths, boolean auditOnly) {
         this.allowed = allowed;
         this.excludePaths = List.copyOf(excludePaths);
+        this.audit = auditOnly ? new SpiffeAuditLog() : null;
     }
 
     @Override
@@ -60,14 +79,14 @@ public class SpiffePeerWebFilter implements WebFilter {
         if (this.allowed.isAny() || SpiffePeers.isExcluded(path, this.excludePaths)) {
             return chain.filter(exchange);
         }
-        if (peer.isEmpty()) {
-            exchange.getResponse().setStatusCode(HttpStatus.UNAUTHORIZED);
-            return exchange.getResponse().setComplete();
+        if (peer.isPresent() && this.allowed.matches(peer.get())) {
+            return chain.filter(exchange);
         }
-        if (!this.allowed.matches(peer.get())) {
-            exchange.getResponse().setStatusCode(HttpStatus.FORBIDDEN);
-            return exchange.getResponse().setComplete();
+        if (this.audit != null) {
+            this.audit.refused(exchange.getRequest().getMethod().name(), path, peer);
+            return chain.filter(exchange);
         }
-        return chain.filter(exchange);
+        exchange.getResponse().setStatusCode(peer.isEmpty() ? HttpStatus.UNAUTHORIZED : HttpStatus.FORBIDDEN);
+        return exchange.getResponse().setComplete();
     }
 }

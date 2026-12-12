@@ -51,6 +51,10 @@
 | `<Actuator base path>/**`, `<error path>`
 | Path patterns that skip enforcement, such as probes served on the main port; defaults to the Actuator base path and the error page (server.error.path).
 
+| `spiffe.mtls.server.mode`
+| `enforce`
+| What the filter does with a caller the allow-list rejects: enforce refuses it, audit logs it and lets it through.
+
 | `spiffe.ssl.allowed-ids`
 | —
 | Peer SPIFFE IDs the default bundle's trust manager accepts; empty accepts any ID from a trusted bundle.
