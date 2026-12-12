@@ -26,8 +26,8 @@ import java.util.Map;
  * {@code spiffe.ssl.enabled} is {@code false}. Runs before Spring Boot's {@link SslAutoConfiguration}, so the bundles
  * are registered alongside any {@code spring.ssl.bundle.*} ones.
  * <p>
- * On an embedded Tomcat, which Spring Boot configures from a bundle's key and trust stores only, and on an embedded
- * Reactor Netty server, it also hands each server serving a SPIFFE bundle that bundle's own SSL context, so the SPIFFE
+ * On an embedded Tomcat or Jetty, which Spring Boot configures from a bundle's key and trust stores only, and on an
+ * embedded Reactor Netty server, it also hands each server serving a SPIFFE bundle that bundle's own SSL context, so the SPIFFE
  * trust manager and its allow-list apply to inbound handshakes, resumed TLS sessions included.
  *
  * @author bnasslahsen
@@ -111,6 +111,17 @@ public class SpiffeSslAutoConfiguration {
         @Bean
         SpiffeHttpComponentsTls.ConnectorCustomizer spiffeHttpComponentsConnectorCustomizer() {
             return new SpiffeHttpComponentsTls.ConnectorCustomizer();
+        }
+    }
+
+    /** Boot configures Jetty from a bundle's stores only and never reloads them; this uses the bundle's context. */
+    @Configuration(proxyBeanMethods = false)
+    @ConditionalOnClass(name = { "org.springframework.boot.jetty.JettyWebServerFactory", "org.eclipse.jetty.server.Server" })
+    static class JettySslConfiguration {
+
+        @Bean
+        SpiffeJettySslCustomizer spiffeJettySslCustomizer(SslBundles sslBundles) {
+            return new SpiffeJettySslCustomizer(sslBundles);
         }
     }
 }
