@@ -8,6 +8,7 @@ import io.spiffe.spiffeid.SpiffeId;
 import io.spiffe.spiffeid.TrustDomain;
 import io.spiffe.svid.jwtsvid.JwtSvid;
 import io.spiffe.svid.x509svid.X509Svid;
+import io.spiffe.workloadapi.JwtSource;
 import io.spiffe.workloadapi.X509Source;
 
 import java.util.Optional;
@@ -100,6 +101,21 @@ public interface SpiffeIdentitySource extends X509Source, AutoCloseable {
      * @throws io.spiffe.springboot.core.exception.SpiffeIdentityException if the backend cannot issue a JWT-SVID
      */
     JwtSvid fetchJwtSvid(String audience, String... extraAudiences);
+
+    /**
+     * This source as a java-spiffe {@link JwtSource}, for code written against java-spiffe.
+     * <p>
+     * A type cannot be both an {@link X509Source} and a {@link JwtSource}, since each is a {@code BundleSource} of a
+     * different bundle type, hence this view. It serves JWT-SVIDs from the same cache as
+     * {@link #fetchJwtSvid(String, String...)} and JWT bundles from {@link #jwtBundles()}. It only issues JWT-SVIDs
+     * for the workload's own SPIFFE ID: asking for another subject fails with a
+     * {@link io.spiffe.exception.JwtSvidException}. Closing the view does nothing; close this source instead.
+     *
+     * @return a {@link JwtSource} backed by this source
+     */
+    default JwtSource asJwtSource() {
+        return new IdentityJwtSource(this);
+    }
 
     /**
      * JWT bundles to validate inbound JWT-SVIDs, if this source has any.

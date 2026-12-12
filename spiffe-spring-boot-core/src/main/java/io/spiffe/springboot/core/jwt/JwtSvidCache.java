@@ -23,6 +23,10 @@ import java.util.concurrent.ConcurrentHashMap;
  * The cache is thread-safe. The fetch runs inside {@link ConcurrentHashMap#compute}, so concurrent requests for the
  * same audience set wait for a single fetch. If the fetch fails, the exception propagates and the previous entry, if
  * any, is kept but is still not fresh. Entries are only removed by {@link #clear()}.
+ * <p>
+ * java-spiffe's {@code io.spiffe.workloadapi.CachedJwtSource} applies the same half-life rule. This cache exists beside
+ * it because it also renews inside a refresh margin, takes its clock as a parameter, and wraps any fetcher, including
+ * one that bounds the call with a deadline, where {@code CachedJwtSource} needs a Workload API client.
  *
  * @author bnasslahsen
  */

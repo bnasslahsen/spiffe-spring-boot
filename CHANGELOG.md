@@ -13,6 +13,8 @@
   first SVID together. The decision no longer
   depends on the file system, so it also holds under Spring AOT and in native images, where conditions are evaluated
   at build time.
+- `SpiffeIdentitySource.asJwtSource()`: the identity source as a java-spiffe `JwtSource`, for code written against
+  java-spiffe. It shares the source's JWT-SVID cache.
 - SonarCloud analysis in CI, with JaCoCo coverage aggregated across modules (`./mvnw verify -Pcoverage`).
 
 ### Removed
@@ -68,6 +70,9 @@
   happen when no socket is configured and none is found at a known path. Before, every SPIFFE integration switched off
   silently and the setting restricted nobody. Set
   `spiffe.workload-api.required=false` to start without SPIFFE anyway.
+- Less code that repeats java-spiffe: `SpiffeCertificates` now reads the SPIFFE ID with java-spiffe's own
+  `CertificateUtils.getSpiffeId`, the method its trust manager uses, and the manager factories use java-spiffe's
+  provider name and algorithm (`Spiffe`) instead of their own (`spiffe`).
 - Java 17 is now the minimum, the same baseline as Spring Boot 4.2 (was Java 21). The project itself is built with Java 25,
   and CI runs every test on Java 17 too.
 - The default `spiffe.workload-api.known-sockets` now lists SPIRE's socket paths only; for any other agent set
