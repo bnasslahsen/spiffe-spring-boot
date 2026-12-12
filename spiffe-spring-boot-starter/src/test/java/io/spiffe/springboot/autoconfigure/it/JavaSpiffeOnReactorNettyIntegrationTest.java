@@ -45,7 +45,7 @@ import static org.awaitility.Awaitility.await;
 @SpringBootTest(classes = JavaSpiffeOnReactorNettyIntegrationTest.App.class,
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = { "spring.main.web-application-type=reactive", "server.ssl.bundle=spiffe",
-                "server.ssl.client-auth=need", MtlsTestApplication.SECURITY_EXCLUDES })
+                "server.ssl.client-auth=need", MtlsTestApplication.AUTO_CONFIGURATION_EXCLUDES })
 class JavaSpiffeOnReactorNettyIntegrationTest {
 
     static final String ALICE = "spiffe://example.org/ns/demo/sa/alice";

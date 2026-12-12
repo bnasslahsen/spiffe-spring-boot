@@ -52,7 +52,7 @@ Anything in Spring Boot that accepts a bundle name accepts it:
 [cols="2,3",options="header"]
 |===
 | Where | How
-| Embedded server (Tomcat or Reactor Netty) | `server.ssl.bundle=spiffe`
+| Embedded server (Tomcat, Jetty or Reactor Netty) | `server.ssl.bundle=spiffe`
 | Every Boot-built HTTP client | `spring.http.clients.ssl.bundle=spiffe`
 | One `RestClient` | `builder.apply(restClientSsl.fromBundle("spiffe"))`
 | One `WebClient` | `builder.apply(webClientSsl.fromBundle("spiffe"))`
@@ -60,7 +60,7 @@ Anything in Spring Boot that accepts a bundle name accepts it:
 
 To restrict which peers the `spiffe` bundle accepts, set `spiffe.ssl.allowed-ids` (<<id-patterns,patterns>>).
 It applies during the TLS handshake on both sides: a server using the bundle refuses other clients, and a client using it refuses other servers.
-Tomcat and Reactor Netty enforce it; other embedded servers are not wired for it, so use the <<peer-authorization,peer authorization filter>> there.
+Tomcat, Jetty and Reactor Netty all enforce it.
 An empty list accepts any SVID that chains to a trusted bundle.
 The check also runs when a TLS session is resumed; see the xref:faq.adoc#resumed-sessions[FAQ].
 
@@ -69,7 +69,7 @@ The check also runs when a TLS session is resumed; see the xref:faq.adoc#resumed
 
 When the agent pushes a new SVID, the starter updates the bundle:
 
-*Tomcat*, *Reactor Netty* and every HTTP client read the current SVID at each TLS handshake through live key and trust managers, so nothing needs a restart.
+*Tomcat*, *Jetty*, *Reactor Netty* and every HTTP client read the current SVID at each TLS handshake through live key and trust managers, so nothing needs a restart.
 The integration tests rotate both servers while they run.
 
 [[spiffe-id-check]]

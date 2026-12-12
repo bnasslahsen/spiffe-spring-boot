@@ -25,6 +25,11 @@
   own hostname verifier after the handshake, which no SVID passes, so every call failed with "Certificate subject
   doesn't contain a common name and does not have alternative names". The starter now builds the client's TLS strategy
   without that verifier when the bundle is a SPIFFE one; other bundles keep it.
+- An embedded Jetty server on the `spiffe` bundle now works. Spring Boot configures Jetty from a bundle's stores and
+  never reloads them, so Jetty did not enforce `spiffe.ssl.allowed-ids`, kept serving its first certificate after a
+  rotation, did not validate the peer on a resumed TLS session, and answered `400` to every request because an SVID
+  has no DNS name for Jetty's host check. The starter now gives Jetty the bundle's SSL context and switches that host
+  check off for SPIFFE connectors.
 - Tomcat and Reactor Netty servers, and the clients that take the bundle's SSL context (the JDK `HttpClient`, Apache
   HttpClient 5, Jetty), now validate the peer again when a TLS session is resumed, through java-spiffe 0.10.0's
   `SpiffeSslContextFactory` ([GHSA-w53v-q5q4-h4hc](https://github.com/spiffe/java-spiffe/security/advisories/GHSA-w53v-q5q4-h4hc)).

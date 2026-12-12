@@ -30,7 +30,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.awaitility.Awaitility.await;
 
 /**
- * The same mTLS scenarios run against Tomcat and Reactor Netty.
+ * The same mTLS scenarios run against Tomcat, Jetty and Reactor Netty.
  *
  * @author bnasslahsen
  */

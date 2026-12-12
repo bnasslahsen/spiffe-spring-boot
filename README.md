@@ -26,7 +26,7 @@ Requirements: Spring Boot 4.0, 4.1 or 4.2 and Java 17 or later (the project itse
 ![How a Spring Boot application gets its SPIFFE identity from a SPIFFE Workload API such as SPIRE through the starter](site/src/docs/asciidoc/img/how-it-works.svg)
 
 - The starter finds the agent's Workload API socket (for example a SPIRE agent's) and streams the workload's X.509-SVID and trust bundles from it.
-- It turns them into a rotating `spiffe` SSL bundle for Tomcat, Netty, `RestClient` and `WebClient`.
+- It turns them into a rotating `spiffe` SSL bundle for Tomcat, Jetty, Reactor Netty, `RestClient` and `WebClient`.
 - It also serves JWT-SVIDs on demand.
 
 Your code never touches certificates or tokens: it sets `server.ssl.bundle=spiffe` and, if it wants, an allow-list.
@@ -94,7 +94,7 @@ If no agent is found, nothing is configured and the app starts exactly as it wou
 ### Rotation
 
 When the agent pushes a new SVID, the starter re-registers the `spiffe` SSL bundle:
-**Tomcat**, **Reactor Netty** and every HTTP client use live key and trust managers that read the current SVID at each
+**Tomcat**, **Jetty**, **Reactor Netty** and every HTTP client use live key and trust managers that read the current SVID at each
 handshake, so nothing needs a restart. The integration tests rotate both servers.
 
 ### Caveats worth knowing
@@ -102,8 +102,8 @@ handshake, so nothing needs a restart. The integration tests rotate both servers
 - **Hostname verification.** SVIDs normally carry no DNS SAN, so this verification is replaced by a SPIFFE ID check:
   - The JDK `HttpClient`, Reactor Netty and `RestClient`/`WebClient` built on them all work, because the starter's `X509ExtendedTrustManager` does the check instead.
   - Apache HttpClient 5 adds its own hostname verifier after the handshake. The starter removes it for clients built on a SPIFFE bundle (`RestClient`, `RestTemplate` and `WebClient` through Spring Boot's client builders); other bundles keep it. A client you build by hand with HttpClient's own API still needs `NoopHostnameVerifier`.
-- **Two allow-lists, two layers.** `spiffe.ssl.allowed-ids` is enforced during the TLS handshake, on Tomcat and Reactor Netty alike, so a caller that is not on it never reaches the application. `spiffe.mtls.server.allowed-ids` is enforced per request by the peer authorization filter, which also honours `spiffe.mtls.server.exclude-paths`.
-- **Resumed TLS sessions are checked again.** Tomcat, Reactor Netty and the clients that take the bundle's SSL context (the JDK `HttpClient`, Apache HttpClient 5, Jetty) use java-spiffe's `SpiffeSslContextFactory`, which validates the peer again when a session is resumed: a caller whose SVID expired or that left `spiffe.ssl.allowed-ids` is refused. The Reactor Netty client, `WebClient`'s default, builds its own context from the managers and does not check the server again on a resumed session.
+- **Two allow-lists, two layers.** `spiffe.ssl.allowed-ids` is enforced during the TLS handshake, on Tomcat, Jetty and Reactor Netty alike, so a caller that is not on it never reaches the application. `spiffe.mtls.server.allowed-ids` is enforced per request by the peer authorization filter, which also honours `spiffe.mtls.server.exclude-paths`.
+- **Resumed TLS sessions are checked again.** Tomcat, Jetty, Reactor Netty and the clients that take the bundle's SSL context (the JDK `HttpClient`, Apache HttpClient 5, Jetty) use java-spiffe's `SpiffeSslContextFactory`, which validates the peer again when a session is resumed: a caller whose SVID expired or that left `spiffe.ssl.allowed-ids` is refused. The Reactor Netty client, `WebClient`'s default, builds its own context from the managers and does not check the server again on a resumed session.
 
 ## Configuration reference
 
@@ -141,7 +141,7 @@ ID patterns accept three forms everywhere:
 
 | Module | Purpose | Depends on |
 |---|---|---|
-| `spiffe-spring-boot-starter` | The dependency an application adds: all the auto-configuration. Every integration is optional and conditional on its classpath | `spiffe-spring-boot-core`, `spring-boot-starter`; optional: Spring MVC, WebFlux, Tomcat, Reactor Netty, `RestClient`, `WebClient`, Spring Security (web, OAuth2 JOSE), health and actuator |
+| `spiffe-spring-boot-starter` | The dependency an application adds: all the auto-configuration. Every integration is optional and conditional on its classpath | `spiffe-spring-boot-core`, `spring-boot-starter`; optional: Spring MVC, WebFlux, Tomcat, Jetty, Reactor Netty, `RestClient`, `WebClient`, Spring Security (web, OAuth2 JOSE), health and actuator |
 | `spiffe-spring-boot-core` | Spring-free code:<br>- the identity source, on java-spiffe's Workload API client<br>- its transport on `grpc-netty-shaded` (epoll on Linux, NIO unix sockets elsewhere, no extra native jars)<br>- java-spiffe's key and trust managers, wired to the live identity<br>- the JWT-SVID cache and validator | `java-spiffe-core`, `java-spiffe-provider`, `grpc-netty-shaded`, `grpc-api` |
 
 The starter depends on the core, and the core never depends on Spring.
@@ -162,7 +162,7 @@ CI analyses every push to `main` and every pull request on [SonarCloud](https://
 No test needs live infrastructure:
 - A fake Workload API serves real unix sockets, enforces the `workload.spiffe.io` header, and pushes rotations.
 - A throwaway SPIFFE PKI and a JWT minter supply certificates and tokens.
-- Real Tomcat and Reactor Netty servers are started with `server.ssl.bundle=spiffe` and rotated while running.
+- Real Tomcat, Jetty and Reactor Netty servers are started with `server.ssl.bundle=spiffe` and rotated while running.
 
 ## Sample and end-to-end tests
 
