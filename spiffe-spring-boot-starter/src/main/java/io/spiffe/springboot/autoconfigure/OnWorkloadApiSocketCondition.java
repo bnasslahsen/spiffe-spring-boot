@@ -9,8 +9,8 @@ import org.springframework.core.type.AnnotatedTypeMetadata;
 import java.util.Optional;
 
 /**
- * Matches when a Workload API address is configured, exported in SPIFFE_ENDPOINT_SOCKET, or present at a well-known
- * path.
+ * Matches when a Workload API is required ({@code spiffe.workload-api.required=true}), or when its address is
+ * configured, exported in SPIFFE_ENDPOINT_SOCKET, or present at a well-known path.
  *
  * @author bnasslahsen
  */
@@ -18,6 +18,10 @@ class OnWorkloadApiSocketCondition extends SpringBootCondition {
 
     @Override
     public ConditionOutcome getMatchOutcome(ConditionContext context, AnnotatedTypeMetadata metadata) {
+        // Decided on the property alone, never on the file system: Spring AOT evaluates conditions at build time.
+        if (context.getEnvironment().getProperty("spiffe.workload-api.required", Boolean.class, false)) {
+            return ConditionOutcome.match("spiffe.workload-api.required=true");
+        }
         try {
             Optional<WorkloadApiAddress> address = WorkloadApiAddresses.resolve(context.getEnvironment());
             return address.map(a -> ConditionOutcome.match("SPIFFE Workload API found at " + a))

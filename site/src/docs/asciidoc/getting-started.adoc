@@ -149,6 +149,7 @@ SPIFFE identity spiffe://example.org/ns/shop/sa/orders obtained from the Workloa
 ----
 
 TIP: If no socket is found, the starter configures nothing and the app starts as if it were not there, which keeps local development on plain HTTP simple.
+In production set `spiffe.workload-api.required=true`, so a missing socket fails startup instead.
 If a socket is found but no SVID arrives within `spiffe.workload-api.init-timeout` (30s by default), startup fails with a message that says what to check.
 
 == Step 5: Check it works
