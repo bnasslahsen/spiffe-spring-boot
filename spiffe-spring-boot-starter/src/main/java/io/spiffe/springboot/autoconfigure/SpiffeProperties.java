@@ -406,8 +406,21 @@ public class SpiffeProperties {
          */
         public static class Server {
 
+            /** What the peer authorization filter does with a caller the allow-list rejects. */
+            public enum Mode {
+
+                /** Refuse the request: 401 without an X.509-SVID, 403 for a SPIFFE ID that is not allowed. */
+                ENFORCE,
+
+                /** Log the request that would be refused, and let it through. */
+                AUDIT
+            }
+
             /** Client SPIFFE IDs allowed to call this application; empty disables enforcement. */
             private List<String> allowedIds = new ArrayList<>();
+
+            /** What the filter does with a caller the allow-list rejects: enforce refuses it, audit logs it and lets it through. */
+            private Mode mode = Mode.ENFORCE;
 
             /** Path patterns that skip enforcement, such as probes served on the main port; defaults to the Actuator base path and the error page (server.error.path). */
             private List<String> excludePaths;
@@ -430,6 +443,25 @@ public class SpiffeProperties {
              */
             public void setAllowedIds(List<String> allowedIds) {
                 this.allowedIds = allowedIds;
+            }
+
+            /**
+             * Returns what the filter does with a caller the allow-list rejects ({@code spiffe.mtls.server.mode});
+             * defaults to {@link Mode#ENFORCE}.
+             *
+             * @return the enforcement mode
+             */
+            public Mode getMode() {
+                return this.mode;
+            }
+
+            /**
+             * Sets what the filter does with a caller the allow-list rejects ({@code spiffe.mtls.server.mode}).
+             *
+             * @param mode {@link Mode#ENFORCE} to refuse the request, {@link Mode#AUDIT} to log it and let it through
+             */
+            public void setMode(Mode mode) {
+                this.mode = mode;
             }
 
             /**
