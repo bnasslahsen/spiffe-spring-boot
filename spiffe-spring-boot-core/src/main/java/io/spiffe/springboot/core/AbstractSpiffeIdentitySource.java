@@ -5,6 +5,7 @@ import io.spiffe.springboot.core.exception.SpiffeIdentityException;
 import io.spiffe.springboot.core.jwt.JwtSvidCache;
 import io.spiffe.svid.jwtsvid.JwtSvid;
 
+import java.time.Clock;
 import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
@@ -51,17 +52,40 @@ public abstract class AbstractSpiffeIdentitySource implements SpiffeIdentitySour
         return t;
     });
 
+    private final ExecutorService jwtRefresher = Executors.newCachedThreadPool(r -> {
+        Thread t = new Thread(r, "spiffe-jwt-svid-refresh");
+        t.setDaemon(true);
+        return t;
+    });
+
     private final JwtSvidCache jwtCache;
 
     /**
-     * Creates the shared state and the JWT-SVID cache.
+     * Creates the shared state and a JWT-SVID cache of {@link JwtSvidCache#DEFAULT_MAX_ENTRIES} entries.
      *
      * @param jwtRefreshMargin how long before expiry a cached JWT-SVID is renewed (it is also renewed at half-life);
      *                         see {@link JwtSvidCache}
      * @throws NullPointerException if {@code jwtRefreshMargin} is null
      */
     protected AbstractSpiffeIdentitySource(Duration jwtRefreshMargin) {
-        this.jwtCache = new JwtSvidCache(this::doFetchJwtSvid, jwtRefreshMargin);
+        this(jwtRefreshMargin, JwtSvidCache.DEFAULT_MAX_ENTRIES);
+    }
+
+    /**
+     * Creates the shared state and the JWT-SVID cache.
+     * <p>
+     * The cache renews JWT-SVIDs that are past half-life ahead of time, on daemon threads named
+     * {@code spiffe-jwt-svid-refresh}.
+     *
+     * @param jwtRefreshMargin how long before expiry a cached JWT-SVID is renewed (it is also renewed at half-life);
+     *                         see {@link JwtSvidCache}
+     * @param jwtCacheSize     the number of audience sets the cache keeps
+     * @throws NullPointerException     if {@code jwtRefreshMargin} is null
+     * @throws IllegalArgumentException if {@code jwtCacheSize} is less than 1
+     */
+    protected AbstractSpiffeIdentitySource(Duration jwtRefreshMargin, int jwtCacheSize) {
+        this.jwtCache = new JwtSvidCache(this::doFetchJwtSvid, jwtRefreshMargin, Clock.systemUTC(), jwtCacheSize,
+                this.jwtRefresher);
     }
 
     @Override
@@ -76,6 +100,11 @@ public abstract class AbstractSpiffeIdentitySource implements SpiffeIdentitySour
     @Override
     public JwtSvid fetchJwtSvid(String audience, String... extraAudiences) {
         return this.jwtCache.get(audience, extraAudiences);
+    }
+
+    @Override
+    public Optional<JwtSvid> cachedJwtSvid(String audience, String... extraAudiences) {
+        return this.jwtCache.peek(audience, extraAudiences);
     }
 
     @Override
@@ -166,6 +195,7 @@ public abstract class AbstractSpiffeIdentitySource implements SpiffeIdentitySour
      */
     protected void shutdownNotifier() {
         this.notifier.shutdownNow();
+        this.jwtRefresher.shutdownNow();
     }
 
     private static void safely(Runnable action) {

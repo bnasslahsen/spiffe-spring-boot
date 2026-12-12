@@ -506,6 +506,9 @@ public class SpiffeProperties {
             /** Renew a cached JWT-SVID when it has less than this left. */
             private Duration refreshMargin = Duration.ofMinutes(1);
 
+            /** How many audience sets keep a cached JWT-SVID; the least recently used one is evicted beyond that. */
+            private int cacheSize = 256;
+
             /**
              * Returns the audience used when neither the request nor the host map names one
              * ({@code spiffe.jwt.client.default-audience}); unset by default.
@@ -584,6 +587,28 @@ public class SpiffeProperties {
              */
             public void setRefreshMargin(Duration refreshMargin) {
                 this.refreshMargin = refreshMargin;
+            }
+
+            /**
+             * Returns how many audience sets keep a cached JWT-SVID ({@code spiffe.jwt.client.cache-size}); defaults
+             * to 256.
+             * <p>
+             * The bound matters when audiences come from request data: without it every new audience would stay
+             * cached. Beyond it, the least recently used entry is evicted.
+             *
+             * @return the maximum number of cached JWT-SVIDs
+             */
+            public int getCacheSize() {
+                return this.cacheSize;
+            }
+
+            /**
+             * Sets how many audience sets keep a cached JWT-SVID ({@code spiffe.jwt.client.cache-size}).
+             *
+             * @param cacheSize the maximum number of cached JWT-SVIDs, at least 1
+             */
+            public void setCacheSize(int cacheSize) {
+                this.cacheSize = cacheSize;
             }
         }
 

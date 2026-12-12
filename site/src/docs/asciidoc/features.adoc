@@ -209,6 +209,8 @@ spiffe:
 ----
 
 Tokens are cached per audience and renewed at half-life, or `spiffe.jwt.client.refresh-margin` before expiry, whichever comes first.
+At half-life the renewal runs in the background while the current token keeps being served, so calls only wait for the agent when there is no usable token.
+The cache keeps `spiffe.jwt.client.cache-size` audiences (256 by default) and evicts the least recently used.
 
 [[jwt-svid-resource-server]]
 == Validating inbound JWT-SVIDs
