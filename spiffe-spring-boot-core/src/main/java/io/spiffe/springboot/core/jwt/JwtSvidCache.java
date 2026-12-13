@@ -24,9 +24,10 @@ import java.util.concurrent.ConcurrentHashMap;
  * same audience set wait for a single fetch. If the fetch fails, the exception propagates and the previous entry, if
  * any, is kept but is still not fresh. Entries are only removed by {@link #clear()}.
  * <p>
- * java-spiffe's {@code io.spiffe.workloadapi.CachedJwtSource} applies the same half-life rule. This cache exists beside
- * it because it also renews inside a refresh margin, takes its clock as a parameter, and wraps any fetcher, including
- * one that bounds the call with a deadline, where {@code CachedJwtSource} needs a Workload API client.
+ * It exists beside java-spiffe's {@code io.spiffe.workloadapi.CachedJwtSource} because that class renews at half-life
+ * with no refresh margin, measures the lifetime from the token's {@code iat} (which an issuer may backdate) where this
+ * cache uses the fetch time, opens its own JWT bundles watch next to the identity source's, and sets no deadline on
+ * the fetch, where this cache wraps a fetcher that bounds the call.
  *
  * @author bnasslahsen
  */
