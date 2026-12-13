@@ -12,7 +12,9 @@ import io.spiffe.spiffeid.SpiffeId;
  * @param path     the request path
  * @param enforced {@code true} if the request was refused, {@code false} if audit mode
  *                 ({@code spiffe.mtls.server.mode=audit}) let it through
+ * @param reason   why the policy refused the request, as given by its
+ *                 {@link SpiffeAuthorizationPolicy.Decision#reason() decision}
  * @author bnasslahsen
  */
-public record SpiffePeerDenial(int status, SpiffeId peer, String method, String path, boolean enforced) {
+public record SpiffePeerDenial(int status, SpiffeId peer, String method, String path, boolean enforced, String reason) {
 }

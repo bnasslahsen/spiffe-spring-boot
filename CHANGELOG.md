@@ -54,7 +54,8 @@
   `management.metrics.enable.spiffe=false` turns them off.
 - `SpiffeSvidRotatedEvent`, a Spring application event published after each X.509 SVID rotation (not for the first SVID).
 - `SpiffePeerDenialListener`: beans of this type are told about each request the peer filters refuse, or that audit
-  mode lets through (`SpiffePeerDenial.enforced()` is then `false`).
+  mode lets through (`SpiffePeerDenial.enforced()` is then `false`). `SpiffePeerDenial.reason()` is what the
+  authorization policy answered, which the audit-mode log line shows too.
 - Failure analyzers: a startup that fails for lack of a SPIFFE identity, or because the `spiffe` SSL bundle was not
   registered, now prints a description and an action.
 - `SpiffeIdentityListener.onSourceError` and `onJwtSvidFetch`, both no-ops by default, and

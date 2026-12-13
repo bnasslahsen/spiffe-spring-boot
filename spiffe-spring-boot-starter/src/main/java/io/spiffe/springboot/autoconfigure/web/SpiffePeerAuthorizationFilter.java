@@ -131,14 +131,14 @@ public class SpiffePeerAuthorizationFilter extends OncePerRequestFilter {
             return;
         }
         int status = peer.isEmpty() ? HttpServletResponse.SC_UNAUTHORIZED : HttpServletResponse.SC_FORBIDDEN;
+        String reason = SpiffePeers.reason(decision);
         SpiffePeers.denied(this.denialListeners.get(), status, peer.orElse(null), request.getMethod(),
-                request.getRequestURI(), this.audit == null);
+                request.getRequestURI(), this.audit == null, reason);
         if (this.audit != null) {
-            this.audit.refused(request.getMethod(), request.getRequestURI(), peer);
+            this.audit.refused(request.getMethod(), request.getRequestURI(), peer, status, reason);
             chain.doFilter(request, response);
             return;
         }
-        response.sendError(status,
-                (decision != null && decision.reason() != null) ? decision.reason() : "the request is not allowed");
+        response.sendError(status, reason);
     }
 }

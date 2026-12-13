@@ -125,10 +125,13 @@ public class SpiffePeerWebFilter implements WebFilter {
             return chain.filter(exchange);
         }
         HttpStatus status = peer.isEmpty() ? HttpStatus.UNAUTHORIZED : HttpStatus.FORBIDDEN;
+        String reason = SpiffePeers.reason(decision);
+        // The whole path, context path included, as the servlet filter reports it.
+        String fullPath = exchange.getRequest().getPath().value();
         SpiffePeers.denied(this.denialListeners.get(), status.value(), peer.orElse(null),
-                exchange.getRequest().getMethod().name(), exchange.getRequest().getPath().value(), this.audit == null);
+                exchange.getRequest().getMethod().name(), fullPath, this.audit == null, reason);
         if (this.audit != null) {
-            this.audit.refused(exchange.getRequest().getMethod().name(), path, peer);
+            this.audit.refused(exchange.getRequest().getMethod().name(), fullPath, peer, status.value(), reason);
             return chain.filter(exchange);
         }
         exchange.getResponse().setStatusCode(status);
