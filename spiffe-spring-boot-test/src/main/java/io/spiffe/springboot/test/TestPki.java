@@ -14,21 +14,26 @@ import org.bouncycastle.asn1.x509.KeyUsage;
 import org.bouncycastle.cert.X509v3CertificateBuilder;
 import org.bouncycastle.cert.jcajce.JcaX509CertificateConverter;
 import org.bouncycastle.cert.jcajce.JcaX509v3CertificateBuilder;
+import org.bouncycastle.operator.OperatorCreationException;
 import org.bouncycastle.operator.jcajce.JcaContentSignerBuilder;
 
 import java.io.ByteArrayOutputStream;
 import java.math.BigInteger;
+import java.security.GeneralSecurityException;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 import java.security.PrivateKey;
 import java.security.PublicKey;
+import java.security.cert.CertificateException;
 import java.security.cert.X509Certificate;
 import java.security.spec.ECGenParameterSpec;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
@@ -134,7 +139,8 @@ public final class TestPki {
         return new X509Snapshot(issue(spiffeId).toX509Svid(), X509BundleSet.of(bundles), Instant.now());
     }
 
-    private X509Certificate sign(X509v3CertificateBuilder builder) throws Exception {
+    private X509Certificate sign(X509v3CertificateBuilder builder)
+            throws OperatorCreationException, CertificateException {
         return new JcaX509CertificateConverter()
                 .getCertificate(builder.build(new JcaContentSignerBuilder("SHA256withECDSA").build(this.caKeys.getPrivate())));
     }
@@ -143,7 +149,7 @@ public final class TestPki {
         return BigInteger.valueOf(SERIALS.incrementAndGet());
     }
 
-    private static KeyPair keyPair() throws Exception {
+    private static KeyPair keyPair() throws GeneralSecurityException {
         KeyPairGenerator generator = KeyPairGenerator.getInstance("EC");
         generator.initialize(new ECGenParameterSpec("secp256r1"));
         return generator.generateKeyPair();
@@ -151,6 +157,22 @@ public final class TestPki {
 
     /** An issued leaf (chain[0]) and its private key. */
     public record Issued(X509Certificate[] chain, PrivateKey key) {
+
+        @Override
+        public boolean equals(Object other) {
+            return other instanceof Issued issued && Arrays.equals(this.chain, issued.chain)
+                    && Objects.equals(this.key, issued.key);
+        }
+
+        @Override
+        public int hashCode() {
+            return 31 * Arrays.hashCode(this.chain) + Objects.hashCode(this.key);
+        }
+
+        @Override
+        public String toString() {
+            return "Issued[" + leaf().getSubjectX500Principal() + ", serial " + leaf().getSerialNumber() + "]";
+        }
 
         public X509Certificate leaf() {
             return this.chain[0];
