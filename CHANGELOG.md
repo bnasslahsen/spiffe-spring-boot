@@ -17,7 +17,8 @@
   java-spiffe. It shares the source's JWT-SVID cache.
 - `spiffe-spring-boot-test`, a published test-support module. With it on the test classpath,
   `spiffe.test.identity=spiffe://example.org/app` gives the application a self-signed identity, so its tests and local
-  runs need no SPIRE agent. It also holds `TestPki`, `TestIdentitySource`, `JwtMinter` and `FakeWorkloadApiServer`.
+  runs need no SPIRE agent. It also holds `TestPki`, `TestIdentitySource` and `JwtMinter`; the fake Workload API
+  server it carries for the project's own tests is internal, not API.
 - SonarCloud analysis in CI, with JaCoCo coverage aggregated across modules (`./mvnw verify -Pcoverage`).
 
 ### Removed

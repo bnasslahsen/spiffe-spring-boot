@@ -1,7 +1,7 @@
 package io.spiffe.springboot.core.workloadapi;
 
 import io.spiffe.springboot.core.workloadapi.internal.ShadedGrpcChannelProvider;
-import io.spiffe.springboot.test.FakeWorkloadApiServer;
+import io.spiffe.springboot.test.internal.FakeWorkloadApiServer;
 import io.spiffe.springboot.test.JwtMinter;
 import io.spiffe.springboot.test.TestPki;
 import io.spiffe.spiffeid.SpiffeId;
