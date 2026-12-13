@@ -1,14 +1,14 @@
 package io.spiffe.springboot.autoconfigure.security;
 
-import java.util.Collection;
-import java.util.function.Function;
-
 import io.spiffe.spiffeid.SpiffeId;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.web.server.ServerHttpSecurity;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.web.server.authentication.ReactivePreAuthenticatedAuthenticationManager;
 import reactor.core.publisher.Mono;
+
+import java.util.Collection;
+import java.util.function.Function;
 
 /**
  * Authenticates mTLS callers by their SPIFFE ID in a WebFlux security chain: the reactive counterpart of
