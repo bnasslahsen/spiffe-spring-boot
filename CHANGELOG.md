@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- `SECURITY.md`: how to report a vulnerability privately.
 - SonarCloud analysis in CI, with JaCoCo coverage aggregated across modules (`./mvnw verify -Pcoverage`).
 
 ### Removed
@@ -11,6 +12,9 @@
   Spring-free `spiffe-spring-boot-core`.
 
 ### Fixed
+- Documentation: the starter's snapshots are on the Maven Central snapshot repository, so Getting started, the FAQ and
+  the README now show that repository in place of a build from source; the README no longer says the end-to-end scripts
+  need a k3s VM (they run on Docker Compose).
 - Tomcat and Reactor Netty servers, and the clients that take the bundle's SSL context (the JDK `HttpClient`, Apache
   HttpClient 5, Jetty), now validate the peer again when a TLS session is resumed, through java-spiffe 0.10.0's
   `SpiffeSslContextFactory` ([GHSA-w53v-q5q4-h4hc](https://github.com/spiffe/java-spiffe/security/advisories/GHSA-w53v-q5q4-h4hc)).
