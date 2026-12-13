@@ -100,6 +100,17 @@ abstract class AbstractMtlsServerTest {
     }
 
     @Test
+    @DisplayName("after a rotation the handshake still refuses a caller that is not on spiffe.ssl.allowed-ids")
+    void allowListSurvivesRotation() throws Exception {
+        X509Snapshot rotated = this.serverIdentity.rotate();
+        await().atMost(Duration.ofSeconds(10)).pollInterval(Duration.ofMillis(200)).untilAsserted(() -> assertThat(
+                this.bob.get(url("/hello")).serverCertificate().getSerialNumber())
+                .isEqualTo(rotated.leaf().getSerialNumber()));
+
+        assertThatThrownBy(() -> this.dave.get(url("/hello"))).isInstanceOf(Exception.class);
+    }
+
+    @Test
     @DisplayName("SVID rotation reaches the running server with no restart")
     void rotationWithoutRestart() throws Exception {
         BigInteger before = this.bob.get(url("/hello")).serverCertificate().getSerialNumber();
