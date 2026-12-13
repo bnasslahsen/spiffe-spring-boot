@@ -1,7 +1,16 @@
 package io.spiffe.springboot.core.tls;
 
+import java.io.IOException;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
+import java.net.Socket;
 import java.nio.ByteBuffer;
 import java.security.KeyStore;
+import java.security.cert.CertificateException;
+import java.security.cert.X509Certificate;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import javax.net.ssl.KeyManager;
@@ -11,6 +20,9 @@ import javax.net.ssl.SSLEngine;
 import javax.net.ssl.SSLEngineResult.HandshakeStatus;
 import javax.net.ssl.SSLException;
 import javax.net.ssl.SSLParameters;
+import javax.net.ssl.SSLServerSocket;
+import javax.net.ssl.SSLSocket;
+import javax.net.ssl.SSLSocketFactory;
 import javax.net.ssl.TrustManager;
 import javax.net.ssl.TrustManagerFactory;
 import javax.net.ssl.X509ExtendedTrustManager;
@@ -222,6 +234,131 @@ class CompositeSpiffeTrustManagerTest {
         assertThat(CompositeSpiffeTrustManager.systemTrust().getAcceptedIssuers()).isNotEmpty();
     }
 
+    // --- without a connection, and other entry points ---
+
+    @Test
+    @DisplayName("without a connection there is no host name to verify: only an X.509-SVID is accepted as a server")
+    void withoutAConnection() throws Exception {
+        CompositeSpiffeTrustManager manager = client().build();
+
+        assertThatCode(() -> manager.checkServerTrusted(this.pki.issue(ALICE).chain(), "ECDHE_ECDSA"))
+                .doesNotThrowAnyException();
+        assertThatThrownBy(() -> manager.checkServerTrusted(this.legacy.issueForHost("www.partner.example").chain(),
+                "ECDHE_ECDSA")).isInstanceOf(CertificateException.class)
+                .hasMessageContaining("does not verify host names");
+        assertThatThrownBy(() -> manager.checkServerTrusted(new X509Certificate[0], "ECDHE_ECDSA"))
+                .isInstanceOf(CertificateException.class).hasMessageContaining("no certificate");
+        assertThatThrownBy(() -> manager.checkServerTrusted(null, "ECDHE_ECDSA"))
+                .isInstanceOf(CertificateException.class);
+    }
+
+    @Test
+    @DisplayName("without a connection, clients are still checked on the right trust")
+    void clientsWithoutAConnection() throws Exception {
+        X509ExtendedTrustManager legacyClients = trusting(this.legacy);
+        CompositeSpiffeTrustManager manager = CompositeSpiffeTrustManager
+                .builder(this.bundles, SpiffeIdMatcher.of(BOB)).otherClients(() -> legacyClients).build();
+
+        assertThatCode(() -> manager.checkClientTrusted(this.pki.issue(BOB).chain(), "EC")).doesNotThrowAnyException();
+        assertThatCode(() -> manager.checkClientTrusted(this.legacy.issueForHost("batch-17").chain(), "EC"))
+                .doesNotThrowAnyException();
+        assertThatThrownBy(() -> manager.checkClientTrusted(this.unknown.issueForHost("batch-17").chain(), "EC"))
+                .isInstanceOf(CertificateException.class);
+        assertThatThrownBy(() -> manager.checkClientTrusted(this.pki.issue(CAROL).chain(), "EC"))
+                .isInstanceOf(CertificateException.class);
+    }
+
+    @Test
+    @DisplayName("a host rule needs a host name, and the manager describes itself")
+    void builder() throws Exception {
+        assertThatThrownBy(() -> client().host(" ", SpiffeIdMatcher.any())).isInstanceOf(IllegalArgumentException.class);
+        assertThat(client().host("payments.internal.", SpiffeIdMatcher.of(BOB)).build()).hasToString(
+                "CompositeSpiffeTrustManager[one of [" + ALICE + "], hosts=[payments.internal], otherServers=true, "
+                        + "otherClients=false]");
+    }
+
+    // --- sockets ---
+
+    @Test
+    @DisplayName("over sockets: SVID and other servers are told apart, host names are verified, and no session is resumed")
+    void sockets() throws Exception {
+        SSLContext client = FullHandshakeSslContext.create("TLS", svid(BOB), client().build());
+        X509ExtendedTrustManager legacyClients = trusting(this.legacy);
+        SSLContext spiffeServer = FullHandshakeSslContext.create("TLS", svid(ALICE), CompositeSpiffeTrustManager
+                .builder(this.bundles, SpiffeIdMatcher.of(BOB)).otherClients(() -> legacyClients).build());
+        SSLContext site = context(key(this.legacy.issueForHost("localhost")),
+                new SpiffeTrustManager(this.trust.bundles(), SpiffeIdMatcher.any()));
+        SSLContext misnamedSite = context(key(this.legacy.issueForHost("elsewhere.example")),
+                new SpiffeTrustManager(this.trust.bundles(), SpiffeIdMatcher.any()));
+
+        try (SSLServerSocket spiffe = listen(spiffeServer); SSLServerSocket other = listen(site);
+                SSLServerSocket misnamed = listen(misnamedSite)) {
+            for (int i = 0; i < 3; i++) {
+                exchange(client, spiffe, true);
+            }
+            assertThat(this.spiffeValidations).as("three connections, validated on both sides each time").hasValue(6);
+
+            exchange(client, other, true);
+            assertThatThrownBy(() -> exchange(client, misnamed, true)).isInstanceOf(IOException.class);
+            assertThatThrownBy(() -> exchange(client, other, false)).as("no host name verification")
+                    .isInstanceOf(IOException.class);
+
+            // A client of the legacy authority, accepted by the server's other trust.
+            SSLContext legacyClient = context(key(this.legacy.issueForHost("batch-17")),
+                    new SpiffeTrustManager(this.trust.bundles(), SpiffeIdMatcher.of(ALICE)));
+            exchange(legacyClient, spiffe, true);
+        }
+    }
+
+    @Test
+    @DisplayName("the full-handshake context creates sockets in every way a socket factory offers")
+    void socketFactory() throws Exception {
+        SSLContext client = FullHandshakeSslContext.create("TLS", svid(BOB), client().build());
+        SSLContext server = FullHandshakeSslContext.create("TLS", svid(ALICE),
+                CompositeSpiffeTrustManager.builder(this.bundles, SpiffeIdMatcher.of(BOB)).build());
+        SSLSocketFactory factory = client.getSocketFactory();
+        InetAddress loopback = InetAddress.getLoopbackAddress();
+
+        try (SSLServerSocket listener = listen(server)) {
+            int port = listener.getLocalPort();
+            List<ThrowingSupplier<Socket>> ways = List.of(
+                    () -> {
+                        Socket socket = factory.createSocket();
+                        socket.connect(new InetSocketAddress(loopback, port));
+                        return socket;
+                    },
+                    () -> factory.createSocket("localhost", port),
+                    () -> factory.createSocket("localhost", port, loopback, 0),
+                    () -> factory.createSocket(loopback, port),
+                    () -> factory.createSocket(loopback, port, loopback, 0),
+                    () -> factory.createSocket(new Socket(loopback, port), "localhost", port, true));
+            for (ThrowingSupplier<Socket> way : ways) {
+                exchange((SSLSocket) way.get(), listener, true);
+            }
+        }
+        assertThat(this.spiffeValidations).as("six connections, none resumed").hasValue(12);
+        assertThat(factory.getDefaultCipherSuites()).isNotEmpty();
+        assertThat(factory.getSupportedCipherSuites()).isNotEmpty();
+    }
+
+    @Test
+    @DisplayName("the full-handshake context answers like an ordinary context, and is already initialised")
+    void fullHandshakeContext() throws Exception {
+        SSLContext context = FullHandshakeSslContext.create("TLS", svid(BOB), client().build());
+
+        assertThat(context.getProtocol()).isEqualTo("TLS");
+        assertThat(context.getDefaultSSLParameters().getProtocols()).isNotEmpty();
+        assertThat(context.getSupportedSSLParameters().getProtocols()).contains("TLSv1.3");
+        assertThat(context.getClientSessionContext()).isNotNull();
+        assertThat(context.getServerSessionContext()).isNotNull();
+        assertThat(context.createSSLEngine()).isNotNull();
+        // Its managers are its own: initialising it again changes nothing.
+        context.init(null, null, null);
+        assertThatCode(() -> connect(context, server(svid(ALICE)), "alice.example", true)).doesNotThrowAnyException();
+        assertThatThrownBy(() -> FullHandshakeSslContext.create("NoSuchProtocol", svid(BOB), client().build()))
+                .isInstanceOf(IllegalStateException.class);
+    }
+
     // --- resumed sessions ---
 
     @ParameterizedTest(name = "{0}")
@@ -275,6 +412,51 @@ class CompositeSpiffeTrustManagerTest {
     }
 
     // --- harness ---
+
+    @FunctionalInterface
+    private interface ThrowingSupplier<T> {
+
+        T get() throws Exception;
+    }
+
+    private static SSLServerSocket listen(SSLContext context) throws IOException {
+        SSLServerSocket listener = (SSLServerSocket) context.getServerSocketFactory().createServerSocket(0, 10,
+                InetAddress.getLoopbackAddress());
+        listener.setNeedClientAuth(true);
+        return listener;
+    }
+
+    private static void exchange(SSLContext client, SSLServerSocket listener, boolean verifyHostName) throws Exception {
+        exchange((SSLSocket) client.getSocketFactory().createSocket("localhost", listener.getLocalPort()), listener,
+                verifyHostName);
+    }
+
+    /** One byte each way over a new connection to the listener; the handshake happens on the first write. */
+    private static void exchange(SSLSocket socket, SSLServerSocket listener, boolean verifyHostName) throws Exception {
+        CompletableFuture<Void> serverSide = CompletableFuture.runAsync(() -> {
+            try (Socket accepted = listener.accept()) {
+                accepted.setSoTimeout(5000);
+                int read = accepted.getInputStream().read();
+                accepted.getOutputStream().write(read);
+                accepted.getOutputStream().flush();
+            } catch (IOException ex) {
+                // The client's assertion reports a failed exchange.
+            }
+        });
+        try (socket) {
+            socket.setSoTimeout(5000);
+            SSLParameters parameters = socket.getSSLParameters();
+            parameters.setEndpointIdentificationAlgorithm(verifyHostName ? "HTTPS" : null);
+            socket.setSSLParameters(parameters);
+            socket.getOutputStream().write(7);
+            socket.getOutputStream().flush();
+            if (socket.getInputStream().read() != 7) {
+                throw new IOException("the server did not answer");
+            }
+        } finally {
+            serverSide.get(10, TimeUnit.SECONDS);
+        }
+    }
 
     private SSLContext server(KeyManager key) throws Exception {
         // A server that asks for no particular client; the tests of the client side do not look at it.
@@ -365,6 +547,7 @@ class CompositeSpiffeTrustManagerTest {
             case NEED_WRAP -> engine.wrap(ByteBuffer.allocate(0), out);
             case NEED_UNWRAP, NEED_UNWRAP_AGAIN -> drain(engine, in);
             default -> {
+                // FINISHED or NOT_HANDSHAKING: this side has nothing to do in this round.
             }
         }
     }

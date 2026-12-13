@@ -168,7 +168,7 @@ spiffe:
 Here a caller is accepted with an SVID from `ns/shop`, or with a certificate of the legacy authority.
 Such a caller has no SPIFFE ID: `@SpiffePeer` has nothing to inject for it, and `spiffe.mtls.server.allowed-ids` answers it with a 401.
 Leave that list unset, or <<peer-authorization,exclude>> the paths those callers use, until they have moved.
-Startup fails if the named bundle does not exist or holds no certificate.
+Startup fails if the named bundle does not exist or has no trust store of its own: a bundle without one would fall back to the JVM's certificate authorities, and any public authority could then vouch for a caller.
 
 === What it costs
 

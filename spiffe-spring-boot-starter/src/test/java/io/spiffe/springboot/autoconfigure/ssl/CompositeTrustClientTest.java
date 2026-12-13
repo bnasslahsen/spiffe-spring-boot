@@ -204,6 +204,40 @@ class CompositeTrustClientTest {
                         .hasMessageContaining("is a SPIFFE bundle"));
     }
 
+    @Test
+    @DisplayName("startup fails when the additional-trust-bundle has no trust store, instead of trusting the JVM's authorities")
+    void additionalTrustBundleWithoutTrustMaterial() {
+        TestPki.Issued identity = PUBLIC_CA.issueForHost("localhost");
+        this.runner.withPropertyValues("spiffe.ssl.additional-trust-bundle=keys-only",
+                "spring.ssl.bundle.pem.keys-only.keystore.certificate=" + identity.chainPem(),
+                "spring.ssl.bundle.pem.keys-only.keystore.private-key=" + identity.keyPem())
+                .run(context -> assertThat(cause(context.getStartupFailure()))
+                        .hasMessageContaining("has no trust material"));
+    }
+
+    @Test
+    @DisplayName("the additional trust is read from the bundle as it is now, so a reloaded bundle applies")
+    void additionalTrustBundleFollowsReloads() {
+        this.runner.withPropertyValues("spiffe.ssl.additional-trust-bundle=legacy",
+                "spring.ssl.bundle.pem.legacy.truststore.certificate=" + PUBLIC_CA.caPem()).run(context -> {
+                    SslBundles bundles = context.getBean(SslBundles.class);
+                    javax.net.ssl.X509TrustManager trust = (javax.net.ssl.X509TrustManager) bundles.getBundle("spiffe")
+                            .getManagers().getTrustManagers()[0];
+                    assertThat(trust.getAcceptedIssuers()).contains(PUBLIC_CA.ca());
+                    assertThat(trust.getAcceptedIssuers()).as("asked twice, answered from the same bundle")
+                            .contains(PUBLIC_CA.ca());
+
+                    TestPki replacement = TestPki.forTrustDomain("replacement-ca.example");
+                    java.security.KeyStore store = java.security.KeyStore.getInstance("PKCS12");
+                    store.load(null, null);
+                    store.setCertificateEntry("ca", replacement.ca());
+                    ((org.springframework.boot.ssl.SslBundleRegistry) bundles).updateBundle("legacy", SslBundle.of(
+                            org.springframework.boot.ssl.SslStoreBundle.of(null, null, store)));
+
+                    assertThat(trust.getAcceptedIssuers()).contains(replacement.ca()).doesNotContain(PUBLIC_CA.ca());
+                });
+    }
+
     private static Throwable cause(Throwable failure) {
         assertThat(failure).as("startup must fail").isNotNull();
         return NestedExceptionUtils.getMostSpecificCause(failure);

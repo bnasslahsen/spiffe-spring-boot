@@ -1,5 +1,7 @@
 package io.spiffe.springboot.autoconfigure.ssl;
 
+import java.security.KeyStore;
+import java.security.KeyStoreException;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -159,6 +161,14 @@ public class SpiffeSslAutoConfiguration {
             this.name = name;
         }
 
+        private static boolean hasCertificates(KeyStore trustStore) {
+            try {
+                return trustStore != null && trustStore.size() > 0;
+            } catch (KeyStoreException ex) {
+                return false;
+            }
+        }
+
         @Override
         public X509TrustManager get() {
             SslBundle bundle = this.bundles.getObject().getBundle(this.name);
@@ -166,11 +176,17 @@ public class SpiffeSslAutoConfiguration {
             if (cached != null && cached.getKey() == bundle) {
                 return cached.getValue();
             }
+            // Without a trust store of its own, a bundle's trust managers are the JVM's default ones: every public
+            // certificate authority would then be accepted for client certificates. Refuse that.
+            if (!hasCertificates(bundle.getStores().getTrustStore())) {
+                throw new IllegalStateException("SSL bundle '" + this.name + "', named by spiffe.ssl "
+                        + "additional-trust-bundle, has no trust material: give it a trust store that holds the "
+                        + "certificate authority of the callers without a SPIFFE ID");
+            }
             X509TrustManager trustManager = Arrays.stream(bundle.getManagers().getTrustManagers())
                     .filter(X509TrustManager.class::isInstance).map(X509TrustManager.class::cast).findFirst()
-                    .filter(manager -> manager.getAcceptedIssuers().length > 0)
                     .orElseThrow(() -> new IllegalStateException("SSL bundle '" + this.name
-                            + "', named by spiffe.ssl additional-trust-bundle, has no trust material"));
+                            + "', named by spiffe.ssl additional-trust-bundle, has no X.509 trust manager"));
             this.current.set(Map.entry(bundle, trustManager));
             return trustManager;
         }
