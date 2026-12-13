@@ -1,25 +1,35 @@
 package io.spiffe.springboot.autoconfigure.security;
 
 import io.spiffe.spiffeid.SpiffeId;
+import io.spiffe.springboot.autoconfigure.jwt.internal.SpiffeJwtSvid;
+import io.spiffe.springboot.core.tls.SpiffeCertificates;
 import io.spiffe.springboot.core.tls.SpiffeIdMatcher;
 import org.springframework.security.authorization.AuthorizationDecision;
 import org.springframework.security.authorization.AuthorizationManager;
 import org.springframework.security.core.Authentication;
+import org.springframework.util.ClassUtils;
 
+import java.security.cert.X509Certificate;
 import java.util.List;
 
 /**
  * Authorization rules on the caller's SPIFFE ID, which is the principal name for both x509 and JWT-SVID authentication.
  * <p>
  * The managers returned by this class parse {@link Authentication#getName()} as a {@link SpiffeId} and match it
- * against a {@link SpiffeIdMatcher}. They fail closed: access is denied when there is no {@link Authentication}, when
- * it is not authenticated, when its name is {@code null}, or when its name is not a valid SPIFFE ID.
+ * against a {@link SpiffeIdMatcher}, but only when the authentication proves that ID: its credentials are the client
+ * certificate carrying that SPIFFE ID (x509 authentication), or a JWT-SVID validated by the starter's
+ * {@code SpiffeJwtDecoder}. A login whose name merely looks like a SPIFFE ID, such as a username or an identity
+ * provider's token, is denied. They fail closed: access is also denied when there is no {@link Authentication}, when
+ * it is not authenticated, or when its name is {@code null} or not a valid SPIFFE ID.
  * <p>
  * Example: {@code .requestMatchers("/orders/**").access(hasSpiffeId("spiffe://example.org/billing"))}.
  *
  * @author bnasslahsen
  */
 public final class SpiffeAuthorizationManagers {
+
+    private static final boolean JWT_PRESENT = ClassUtils.isPresent("org.springframework.security.oauth2.jwt.Jwt",
+            SpiffeAuthorizationManagers.class.getClassLoader());
 
     private SpiffeAuthorizationManagers() {
     }
@@ -72,9 +82,26 @@ public final class SpiffeAuthorizationManagers {
             return false;
         }
         try {
-            return matcher.matches(SpiffeId.parse(authentication.getName()));
+            SpiffeId id = SpiffeId.parse(authentication.getName());
+            return provesId(authentication.getCredentials(), id) && matcher.matches(id);
         } catch (RuntimeException ignored) {
             return false;
+        }
+    }
+
+    // The name alone proves nothing: a username or another issuer's token can be called spiffe://... too.
+    private static boolean provesId(Object credentials, SpiffeId id) {
+        if (credentials instanceof X509Certificate certificate) {
+            return SpiffeCertificates.spiffeId(certificate).filter(id::equals).isPresent();
+        }
+        return JWT_PRESENT && JwtSvids.provesId(credentials, id);
+    }
+
+    /** Only loaded when Spring Security's OAuth2 JOSE module is present. */
+    private static final class JwtSvids {
+
+        static boolean provesId(Object credentials, SpiffeId id) {
+            return credentials instanceof SpiffeJwtSvid svid && id.toString().equals(svid.getSubject());
         }
     }
 }
