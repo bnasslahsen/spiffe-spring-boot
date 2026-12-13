@@ -40,7 +40,6 @@ class OnRestrictionsWithoutIdentityCondition extends SpringBootCondition {
         if (!properties.getSsl().getAllowedIds().isEmpty()) {
             restrictions.add("spiffe.ssl.allowed-ids");
         }
-        properties.getSsl().getBundles().keySet().forEach(name -> restrictions.add("spiffe.ssl.bundles." + name));
         if (!properties.getJwt().getResourceServer().getAudiences().isEmpty()) {
             restrictions.add("spiffe.jwt.resource-server.audiences");
         }
