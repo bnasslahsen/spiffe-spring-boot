@@ -6,15 +6,11 @@
 - `SECURITY.md`: how to report a vulnerability privately.
 - CI runs every test against the first and the latest release of Spring Boot 4.0 and 4.1, in addition to 4.2. A
   `boot-4.0` Maven profile supplies the gRPC versions that Spring Boot 4.0 does not manage.
-- `spiffe.workload-api.required`. With `true`, the identity source is created on the property alone, startup waits up
-  to `spiffe.workload-api.init-timeout` for the agent socket to appear, and fails without it. The decision no longer
 - `spiffe.workload-api.required`. With `true`, the identity source is created on the property alone, startup waits for
   the agent socket to appear, and fails without it; `spiffe.workload-api.init-timeout` covers the socket wait and the
   first SVID together. The decision no longer
   depends on the file system, so it also holds under Spring AOT and in native images, where conditions are evaluated
   at build time.
-- `SpiffeIdentitySource.asJwtSource()`: the identity source as a java-spiffe `JwtSource`, for code written against
-  java-spiffe. It shares the source's JWT-SVID cache.
 - `spiffe-spring-boot-test`, a published test-support module. With it on the test classpath,
   `spiffe.test.identity=spiffe://example.org/app` gives the application a self-signed identity, so its tests and local
   runs need no SPIRE agent. It also holds `TestPki`, `TestIdentitySource` and `JwtMinter`; the fake Workload API
@@ -38,6 +34,17 @@
   refresh), with no restart: the mTLS list and rules, and the SSL bundles' `allowed-ids`. An invalid new list is
   ignored with a warning. New in the core: `SpiffeIdMatcher.refreshing(...)`.
 - SonarCloud analysis in CI, with JaCoCo coverage aggregated across modules (`./mvnw verify -Pcoverage`).
+- Micrometer meters, registered when Micrometer is on the classpath: `spiffe.x509.svid.remaining`,
+  `spiffe.x509.svid.rotations`, `spiffe.source.errors`, `spiffe.jwt.svid.fetch` and `spiffe.peer.denied`.
+  `management.metrics.enable.spiffe=false` turns them off.
+- `SpiffeSvidRotatedEvent`, a Spring application event published after each X.509 SVID rotation (not for the first SVID).
+- `SpiffePeerDenialListener`: beans of this type are told about each request the peer filters refuse, or that audit
+  mode lets through (`SpiffePeerDenial.enforced()` is then `false`). `SpiffePeerDenial.reason()` is what the
+  authorization policy answered, which the audit-mode log line shows too.
+- Failure analyzers: a startup that fails for lack of a SPIFFE identity, or because the `spiffe` SSL bundle was not
+  registered, now prints a description and an action.
+- `SpiffeIdentityListener.onSourceError` and `onJwtSvidFetch`, both no-ops by default, and
+  `AbstractSpiffeIdentitySource.publishError`.
 
 ### Changed
 - **The types an application uses moved out of the `autoconfigure` packages**, which now hold only the
@@ -64,22 +71,43 @@
   `authenticated()` rules written for users: a rule meant for users only must now say so.
   `spiffe.jwt.resource-server.coexist=false` restores the previous behaviour. Applications whose only decoder is the
   SPIFFE one are not affected.
-- Micrometer meters, registered when Micrometer is on the classpath: `spiffe.x509.svid.remaining`,
-  `spiffe.x509.svid.rotations`, `spiffe.source.errors`, `spiffe.jwt.svid.fetch` and `spiffe.peer.denied`.
-  `management.metrics.enable.spiffe=false` turns them off.
-- `SpiffeSvidRotatedEvent`, a Spring application event published after each X.509 SVID rotation (not for the first SVID).
-- `SpiffePeerDenialListener`: beans of this type are told about each request the peer filters refuse, or that audit
-  mode lets through (`SpiffePeerDenial.enforced()` is then `false`). `SpiffePeerDenial.reason()` is what the
-  authorization policy answered, which the audit-mode log line shows too.
-- Failure analyzers: a startup that fails for lack of a SPIFFE identity, or because the `spiffe` SSL bundle was not
-  registered, now prints a description and an action.
-- `SpiffeIdentityListener.onSourceError` and `onJwtSvidFetch`, both no-ops by default, and
-  `AbstractSpiffeIdentitySource.publishError`.
-- SonarCloud analysis in CI, with JaCoCo coverage aggregated across modules (`./mvnw verify -Pcoverage`).
-
-### Changed
 - The starter's classes log through Spring's logging facade, so their log levels follow `logging.level.*`
   whatever the logging system. The Spring-free core still uses `java.util.logging`, as java-spiffe does.
+- The `spiffe` health indicator's default threshold is now relative: DOWN when less than a fifth of the SVID's lifetime
+  is left (`spiffe.health.min-remaining-ratio`, `0.2`). The fixed 5-minute default reported short-lived SVIDs as DOWN
+  for most of their life. `spiffe.health.min-remaining` still sets a fixed threshold, and is unset by default.
+- The default `spiffe.mtls.server.exclude-paths` follows `management.endpoints.web.base-path` instead of always being
+  `/actuator/**`, and the error page follows `server.error.path` instead of always being `/error`. An Actuator
+  base path of `/` excludes only the error page.
+- Startup now fails when an allow-list or a JWT audience is configured (`spiffe.mtls.server.allowed-ids`,
+  `spiffe.ssl.allowed-ids`, `spiffe.jwt.resource-server.audiences`) but no identity source exists, which can only
+  happen when no socket is configured and none is found at a known path. Before, every SPIFFE integration switched off
+  silently and the setting restricted nobody. Set
+  `spiffe.workload-api.required=false` to start without SPIFFE anyway.
+- The manager factories use java-spiffe's provider name and algorithm (`Spiffe`, from `SpiffeProviderConstants`)
+  instead of their own (`spiffe`).
+- The JWT-SVID cache no longer makes callers wait at half-life. A token past half-life but outside
+  `spiffe.jwt.client.refresh-margin` is served while one renewal runs in the background; callers only wait when there
+  is no usable token. Before, the fetch ran inside `ConcurrentHashMap.compute`, so at half-life every caller for that
+  audience, and callers for other audiences in the same hash bin, waited for the Workload API (up to 10 seconds).
+- The JWT-SVID cache is bounded: `spiffe.jwt.client.cache-size` (256) audience sets, least recently used evicted. It
+  used to keep one entry per audience ever requested.
+- The `WebClient` filter uses a cached JWT-SVID without switching threads, and only goes to the bounded-elastic
+  scheduler on a cache miss.
+- Java 17 is now the minimum, the same baseline as Spring Boot 4.2 (was Java 21). The project itself is built with Java 25,
+  and CI runs every test on Java 17 too.
+- The default `spiffe.workload-api.known-sockets` now lists SPIRE's socket paths only; for any other agent set
+  `SPIFFE_ENDPOINT_SOCKET` or `spiffe.workload-api.socket`.
+- Leaner dependencies: the unused optional `spring-boot-servlet`, `jakarta.servlet-api`, `spring-security-config` and
+  `spring-security-oauth2-resource-server` dependencies are gone. Generated gRPC code no longer needs `javax.annotation-api`.
+- Maven groupId is now `io.github.bnasslahsen` (was `org.spiffe-spring-boot`); artifact IDs are unchanged.
+- Java packages moved from `org.spiffespringboot.*` to `io.spiffe.springboot.*`.
+- `SpiffeIdentityException` moved to `io.spiffe.springboot.core.exception`.
+- Implementation helpers moved to `io.spiffe.springboot.core.workloadapi.internal`. They are not public API and may
+  change without notice.
+- Code style aligned with [java-spiffe](https://github.com/spiffe/java-spiffe).
+- Upgraded java-spiffe 0.8.17 → 0.10.0; its versions now come from java-spiffe's BOM. The Workload API watches no longer
+  need the starter's own restart on a server-sent `CANCELLED`, which java-spiffe now retries.
 
 ### Removed
 - The `test-jar` of `spiffe-spring-boot-core`: its classes are now in `spiffe-spring-boot-test`, under the same package
@@ -93,6 +121,9 @@
 - `spiffe.mtls.server.rules` and `spiffe.ssl.bundles.<name>.allowed-ids` now also fail startup when no identity source
   exists, as the other allow-lists do. Before, an application with only these settings and no agent socket started
   with every SPIFFE integration off, so the rules and the bundle's list restricted nobody.
+- `SpiffeAuthorizationManagers` and `spiffeAuthz` authorize on a SPIFFE ID only when the credentials prove it: a client
+  certificate that carries that ID, or a JWT-SVID the starter validated. Before, any authenticated login whose name
+  parsed as a SPIFFE ID passed, for example a form user or an identity provider's token named `spiffe://...`.
 - Documentation: the starter's snapshots are on the Maven Central snapshot repository, so Getting started, the FAQ and
   the README now show that repository in place of a build from source; the README no longer says the end-to-end scripts
   need a k3s VM (they run on Docker Compose).
@@ -127,43 +158,3 @@
 - `spiffe.mtls.server.exclude-paths` could be bypassed with a non-canonical path: `/actuator/..;/admin` matched
   `/actuator/**` while the container served `/admin`. Exclusion now applies only to canonical paths (no dot segments,
   `;` parameters, `%` escapes, empty segments or backslashes); any other path is enforced.
-
-### Changed
-- The `spiffe` health indicator's default threshold is now relative: DOWN when less than a fifth of the SVID's lifetime
-  is left (`spiffe.health.min-remaining-ratio`, `0.2`). The fixed 5-minute default reported short-lived SVIDs as DOWN
-  for most of their life. `spiffe.health.min-remaining` still sets a fixed threshold, and is unset by default.
-- The default `spiffe.mtls.server.exclude-paths` follows `management.endpoints.web.base-path` instead of always being
-  `/actuator/**`, and the error page follows `server.error.path` instead of always being `/error`. An Actuator
-  base path of `/` excludes only the error page.
-- Startup now fails when an allow-list or a JWT audience is configured (`spiffe.mtls.server.allowed-ids`,
-  `spiffe.ssl.allowed-ids`, `spiffe.jwt.resource-server.audiences`) but no identity source exists, which can only
-  happen when no socket is configured and none is found at a known path. Before, every SPIFFE integration switched off
-  silently and the setting restricted nobody. Set
-  `spiffe.workload-api.required=false` to start without SPIFFE anyway.
-- Less code that repeats java-spiffe: `SpiffeCertificates` now reads the SPIFFE ID with java-spiffe's own
-  `CertificateUtils.getSpiffeId`, the method its trust manager uses, and the manager factories use java-spiffe's
-  provider name and algorithm (`Spiffe`) instead of their own (`spiffe`).
-- The manager factories use java-spiffe's provider name and algorithm (`Spiffe`, from `SpiffeProviderConstants`)
-  instead of their own (`spiffe`).
-- The JWT-SVID cache no longer makes callers wait at half-life. A token past half-life but outside
-  `spiffe.jwt.client.refresh-margin` is served while one renewal runs in the background; callers only wait when there
-  is no usable token. Before, the fetch ran inside `ConcurrentHashMap.compute`, so at half-life every caller for that
-  audience, and callers for other audiences in the same hash bin, waited for the Workload API (up to 10 seconds).
-- The JWT-SVID cache is bounded: `spiffe.jwt.client.cache-size` (256) audience sets, least recently used evicted. It
-  used to keep one entry per audience ever requested.
-- The `WebClient` filter uses a cached JWT-SVID without switching threads, and only goes to the bounded-elastic
-  scheduler on a cache miss.
-- Java 17 is now the minimum, the same baseline as Spring Boot 4.2 (was Java 21). The project itself is built with Java 25,
-  and CI runs every test on Java 17 too.
-- The default `spiffe.workload-api.known-sockets` now lists SPIRE's socket paths only; for any other agent set
-  `SPIFFE_ENDPOINT_SOCKET` or `spiffe.workload-api.socket`.
-- Leaner dependencies: the unused optional `spring-boot-servlet`, `jakarta.servlet-api`, `spring-security-config` and
-  `spring-security-oauth2-resource-server` dependencies are gone. Generated gRPC code no longer needs `javax.annotation-api`.
-- Maven groupId is now `io.github.bnasslahsen` (was `org.spiffe-spring-boot`); artifact IDs are unchanged.
-- Java packages moved from `org.spiffespringboot.*` to `io.spiffe.springboot.*`.
-- `SpiffeIdentityException` moved to `io.spiffe.springboot.core.exception`.
-- Implementation helpers moved to `io.spiffe.springboot.core.workloadapi.internal`. They are not public API and may
-  change without notice.
-- Code style aligned with [java-spiffe](https://github.com/spiffe/java-spiffe).
-- Upgraded java-spiffe 0.8.17 → 0.10.0; its versions now come from java-spiffe's BOM. The Workload API watches no longer
-  need the starter's own restart on a server-sent `CANCELLED`, which java-spiffe now retries.
