@@ -8,9 +8,9 @@ import org.eclipse.jetty.server.Server;
 import org.eclipse.jetty.server.SslConnectionFactory;
 import org.springframework.boot.jetty.JettyWebServerFactory;
 import org.springframework.boot.ssl.SslBundles;
+import org.springframework.boot.web.server.Http2;
 import org.springframework.boot.web.server.Ssl;
 import org.springframework.boot.web.server.WebServerFactoryCustomizer;
-import org.springframework.util.StringUtils;
 
 import javax.net.ssl.SSLContext;
 
@@ -26,6 +26,10 @@ import javax.net.ssl.SSLContext;
  * Server customizers run after Boot has created its TLS connector, so the context set here wins. Jetty's check of the
  * request's host name against the certificate is switched off for these connectors: an SVID carries no DNS name, so the
  * check would answer 400 to every request, and the peer is identified by its SPIFFE ID instead.
+ * <p>
+ * Startup fails when {@code server.http2.enabled} is set, since Jetty's ALPN negotiation fails on java-spiffe's SSL
+ * context and every handshake would be refused, and when server-name bundles are set, since the one context set here
+ * would silently replace theirs.
  *
  * @author bnasslahsen
  */
@@ -39,13 +43,21 @@ final class SpiffeJettySslCustomizer implements WebServerFactoryCustomizer<Jetty
 
     @Override
     public void customize(JettyWebServerFactory factory) {
-        factory.addServerCustomizers(server -> customize(server, factory.getSsl()));
+        factory.addServerCustomizers(server -> customize(server, factory.getSsl(), factory.getHttp2()));
     }
 
-    private void customize(Server server, Ssl ssl) {
-        if (!Ssl.isEnabled(ssl) || !StringUtils.hasText(ssl.getBundle())
-                || !(this.bundles.getBundle(ssl.getBundle()) instanceof SpiffeSslBundle bundle)) {
+    private void customize(Server server, Ssl ssl, Http2 http2) {
+        String name = Ssl.isEnabled(ssl) ? ssl.getBundle() : null;
+        if (name == null || name.isBlank() || !(this.bundles.getBundle(name) instanceof SpiffeSslBundle bundle)) {
             return;
+        }
+        if (http2 != null && http2.isEnabled()) {
+            throw new IllegalStateException("server.http2.enabled is not supported on Jetty with the SPIFFE bundle \""
+                    + name + "\": ALPN fails on java-spiffe's SSL context; disable HTTP/2, or use Tomcat or Reactor Netty");
+        }
+        if (!ssl.getServerNameBundles().isEmpty()) {
+            throw new IllegalStateException("server.ssl.server-name-bundles is not supported on Jetty with the SPIFFE"
+                    + " bundle \"" + name + "\"; use Tomcat or Reactor Netty");
         }
         // The managers read the live snapshot, so this one context stays current across rotations.
         SSLContext context = bundle.createSslContext();
