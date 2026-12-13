@@ -86,6 +86,7 @@ If no agent is found, nothing is configured and the app starts exactly as it wou
 | **`spiffe` SSL bundle** | an identity source exists | `server.ssl.bundle=spiffe`, `spring.http.clients.ssl.bundle=spiffe`, `RestClientSsl.fromBundle("spiffe")`, `WebClientSsl.fromBundle("spiffe")` |
 | Extra bundles with their own peer allow-list | `spiffe.ssl.bundles.<name>.allowed-ids` | `ssl.fromBundle("<name>")` for a client that must only talk to one service |
 | Peer authorization filter (servlet and WebFlux) | web app; enforces once `spiffe.mtls.server.allowed-ids` is set | 401 without an SVID, 403 for a SPIFFE ID that is not allowed; always records the caller for `@SpiffePeer` |
+| Rules per path, or your own policy | `spiffe.mtls.server.rules[n]` (paths, methods, allowed-ids), or a `SpiffeAuthorizationPolicy` bean | A list per path and method ahead of the general one; or decisions from your own code. The lists follow the configuration properties when they are bound again, with no restart |
 | `@SpiffePeer` argument | web app | `String hello(@SpiffePeer SpiffeId caller)` |
 | `SpiffeHttpConfigurer` | Spring Security on the classpath | `http.with(spiffe(), withDefaults())`: mTLS callers are authenticated by SPIFFE ID in that filter chain, next to an existing form, basic or OAuth2 login. WebFlux: `http.x509(SpiffeServerHttpSecurity.spiffeX509())` |
 | `spiffeAuthz` bean | Spring Security | `@PreAuthorize("@spiffeAuthz.hasId(authentication, 'spiffe://td/ns/ops/*')")` |
@@ -131,6 +132,7 @@ handshake, so nothing needs a restart. The integration tests rotate both servers
 | `spiffe.ssl.bundles.<name>.allowed-ids` | — | Extra bundles, one allow-list each |
 | `spiffe.mtls.server.allowed-ids` | — (off) | Caller allow-list enforced by the web filter |
 | `spiffe.mtls.server.mode` | `enforce` | `audit` lets through what the allow-list would refuse and logs it, once a minute per caller, to try an allow-list before enforcing it |
+| `spiffe.mtls.server.rules[n].paths`, `.methods`, `.allowed-ids` | — | Caller allow-list per path and method, tried in order before `allowed-ids` |
 | `spiffe.mtls.server.exclude-paths` | `<Actuator base path>/**,<error path>` | Paths the filter never blocks. The default follows `management.endpoints.web.base-path` (`/actuator`) and `server.error.path` (`/error`) |
 | `spiffe.jwt.client.default-audience` | — | Audience used when nothing more specific applies |
 | `spiffe.jwt.client.audiences.<host>` | — | Audience per target host (or `host:port`) |

@@ -16,6 +16,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -60,8 +61,16 @@ public class SpiffeSslAutoConfiguration {
     public SpiffeSslBundleRegistrar spiffeSslBundleRegistrar(SpiffeIdentitySource source, SpiffeProperties properties) {
         SpiffeProperties.Ssl ssl = properties.getSsl();
         Map<String, SpiffeIdMatcher> bundles = new LinkedHashMap<>();
-        bundles.put(ssl.getBundleName(), SpiffeIdMatcher.of(ssl.getAllowedIds()));
-        ssl.getBundles().forEach((name, bundle) -> bundles.put(name, SpiffeIdMatcher.of(bundle.getAllowedIds())));
+        // The matchers read the properties on every handshake, so the lists follow them when they are bound again.
+        bundles.put(ssl.getBundleName(), SpiffeIdMatcher.refreshing(ssl::getAllowedIds));
+        ssl.getBundles().forEach((name, bundle) -> {
+            List<String> registered = List.copyOf(bundle.getAllowedIds());
+            bundles.put(name, SpiffeIdMatcher.refreshing(() -> {
+                // A bundle that is no longer configured keeps the list it was registered with, rather than none.
+                SpiffeProperties.Ssl.Bundle current = ssl.getBundles().get(name);
+                return (current != null) ? current.getAllowedIds() : registered;
+            }));
+        });
         return new SpiffeSslBundleRegistrar(source, bundles);
     }
 
