@@ -31,13 +31,11 @@ Its only SPIFFE-aware code is two controllers; the identity itself comes entirel
 
 [source,shell,subs="attributes"]
 ----
-git clone {repo}.git
-(cd spiffe-spring-boot && ./mvnw install -DskipTests)    # until the starter is on Maven Central
 git clone {sample-repo}.git
 cd spiffe-spring-boot-sample && ./mvnw verify
 ----
 
-The sample's CI does the same against the starter's `main` branch on every push and every night.
+The sample takes the starter's latest `main` snapshot from the Maven Central snapshot repository, so there is nothing to install first. Its CI runs the same build on every push and every night.
 
 == What the end-to-end tests prove
 

@@ -41,6 +41,19 @@ Your code never touches certificates or tokens: it sets `server.ssl.bundle=spiff
 </dependency>
 ```
 
+There is no release yet. Snapshots of `main` are published to the Maven Central snapshot repository, which a build has to add:
+
+```xml
+<repositories>
+    <repository>
+        <id>central-snapshots</id>
+        <url>https://central.sonatype.com/repository/maven-snapshots/</url>
+        <releases><enabled>false</enabled></releases>
+        <snapshots><enabled>true</enabled></snapshots>
+    </repository>
+</repositories>
+```
+
 ```yaml
 server:
   ssl:
@@ -153,7 +166,7 @@ No test needs live infrastructure:
 ## Sample and end-to-end tests
 
 The demo workload and the end-to-end scripts are in
-[`spiffe-spring-boot-sample`](https://github.com/bnasslahsen/spiffe-spring-boot-sample). They deploy the sample to real infrastructure and check the following:
+[`spiffe-spring-boot-sample`](https://github.com/bnasslahsen/spiffe-spring-boot-sample). They start a SPIRE server, a SPIRE agent and the sample applications with Docker Compose on one machine, and check the following:
 - `/whoami` returns an identity from the expected trust domain
 - an mTLS call is accepted, and the callee sees the caller's SPIFFE ID
 - a JWT-SVID call is accepted, and the callee sees `sub` set to the caller's ID
@@ -161,8 +174,11 @@ The demo workload and the end-to-end scripts are in
 - a cross-trust-domain call fails the handshake
 - the served certificate rotates with no restart
 
-The scripts target a SPIRE agent on a k3s VM.
+No Kubernetes cluster is needed.
 
+## Security
+
+To report a vulnerability, see [SECURITY.md](SECURITY.md). Please do not open a public issue for it.
 
 ## License
 
