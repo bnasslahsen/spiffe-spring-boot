@@ -13,6 +13,8 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.logging.Level;
@@ -52,11 +54,8 @@ public abstract class AbstractSpiffeIdentitySource implements SpiffeIdentitySour
         return t;
     });
 
-    private final ExecutorService jwtRefresher = Executors.newCachedThreadPool(r -> {
-        Thread t = new Thread(r, "spiffe-jwt-svid-refresh");
-        t.setDaemon(true);
-        return t;
-    });
+    // Two renewal threads at most, which exit when idle; a renewal is only queued for a still-usable JWT-SVID.
+    private final ThreadPoolExecutor jwtRefresher = jwtRefresher();
 
     private final JwtSvidCache jwtCache;
 
@@ -204,5 +203,16 @@ public abstract class AbstractSpiffeIdentitySource implements SpiffeIdentitySour
         } catch (RuntimeException ex) {
             log.log(Level.WARNING, "SPIFFE identity listener failed", ex);
         }
+    }
+
+    private static ThreadPoolExecutor jwtRefresher() {
+        ThreadPoolExecutor executor = new ThreadPoolExecutor(2, 2, 60, TimeUnit.SECONDS, new LinkedBlockingQueue<>(),
+                r -> {
+                    Thread t = new Thread(r, "spiffe-jwt-svid-refresh");
+                    t.setDaemon(true);
+                    return t;
+                });
+        executor.allowCoreThreadTimeOut(true);
+        return executor;
     }
 }

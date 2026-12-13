@@ -15,8 +15,11 @@ import java.util.TreeSet;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Executor;
 import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -35,9 +38,9 @@ import java.util.logging.Logger;
  * <li>With no usable entry, the caller fetches one and waits for it.</li>
  * </ul>
  * There is at most one fetch in flight per audience set: concurrent callers that need to wait share its result or its
- * failure, and callers for other audience sets are never held up by it. If a fetch fails, its exception propagates to
- * the callers waiting for it and the previous entry, if any, is kept; a failed background renewal is logged and tried
- * again on the next call.
+ * failure, for one minute at most, and callers for other audience sets are never held up by it. If a fetch fails, its
+ * exception propagates to the callers waiting for it and the previous entry, if any, is kept; a failed background
+ * renewal is logged as a warning and tried again on the next call.
  * <p>
  * The cache holds at most its maximum number of entries and evicts the least recently used one beyond that, so
  * audiences taken from request data cannot grow it without limit. It is thread-safe.
@@ -55,6 +58,9 @@ public final class JwtSvidCache {
     public static final int DEFAULT_MAX_ENTRIES = 256;
 
     private static final Logger log = Logger.getLogger(JwtSvidCache.class.getName());
+
+    // A caller joining another's fetch waits this long at most, so a fetcher that hangs cannot block every later call.
+    private static final Duration MAX_WAIT = Duration.ofMinutes(1);
 
     /** The backend call the cache wraps. */
     @FunctionalInterface
@@ -193,6 +199,19 @@ public final class JwtSvidCache {
         return key;
     }
 
+    /** The entry for the key if it is still before half-life, or null. */
+    private Cached fresh(SortedSet<String> key) {
+        Cached entry;
+        synchronized (this.entries) {
+            entry = this.entries.get(key);
+        }
+        if (entry == null) {
+            return null;
+        }
+        Duration lifetime = Duration.between(entry.fetchedAt(), entry.expiresAt());
+        return this.clock.instant().isBefore(entry.fetchedAt().plus(lifetime.dividedBy(2))) ? entry : null;
+    }
+
     /** The entry to serve without waiting, or null when the caller has to fetch one. */
     private Cached cached(SortedSet<String> key, String audience, String... extraAudiences) {
         Cached entry;
@@ -221,7 +240,14 @@ public final class JwtSvidCache {
         CompletableFuture<Cached> mine = new CompletableFuture<>();
         CompletableFuture<Cached> running = this.inFlight.putIfAbsent(key, mine);
         if (running != null) {
-            return await(running);
+            return await(running, key);
+        }
+        // A fetch for this key may have finished between the caller's miss and taking the slot: reuse its entry.
+        Cached fresh = fresh(key);
+        if (fresh != null) {
+            this.inFlight.remove(key, mine);
+            mine.complete(fresh);
+            return fresh;
         }
         return fetch(key, mine, audience, extraAudiences);
     }
@@ -236,7 +262,7 @@ public final class JwtSvidCache {
                 try {
                     fetch(key, mine, audience, extraAudiences);
                 } catch (RuntimeException ex) {
-                    log.log(Level.FINE, ex, () -> "could not renew the JWT-SVID for " + key + " ahead of time");
+                    log.log(Level.WARNING, ex, () -> "could not renew the JWT-SVID for " + key + " ahead of time");
                 }
             });
         } catch (RejectedExecutionException ex) {
@@ -263,17 +289,22 @@ public final class JwtSvidCache {
         }
     }
 
-    private static Cached await(CompletableFuture<Cached> running) {
+    private static Cached await(CompletableFuture<Cached> running, SortedSet<String> key) {
         try {
-            return running.join();
-        } catch (CompletionException ex) {
+            return running.get(MAX_WAIT.toMillis(), TimeUnit.MILLISECONDS);
+        } catch (ExecutionException | CompletionException ex) {
             if (ex.getCause() instanceof RuntimeException cause) {
                 throw cause;
             }
             if (ex.getCause() instanceof Error cause) {
                 throw cause;
             }
-            throw ex;
+            throw new IllegalStateException(ex.getCause());
+        } catch (TimeoutException ex) {
+            throw new IllegalStateException("gave up waiting " + MAX_WAIT + " for the JWT-SVID fetch for " + key, ex);
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("interrupted waiting for the JWT-SVID fetch for " + key, ex);
         }
     }
 }
