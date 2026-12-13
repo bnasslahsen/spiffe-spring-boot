@@ -18,6 +18,7 @@ import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.reactive.function.client.WebClient;
 
+import javax.net.ssl.SSLPeerUnverifiedException;
 import java.security.cert.CertificateException;
 import java.time.Duration;
 
@@ -104,7 +105,11 @@ class HttpComponentsClientIntegrationTest {
         RestClient client = this.builder.apply(this.ssl.fromBundle("plain")).build();
 
         assertThatThrownBy(() -> client.get().uri("https://localhost:" + this.port + "/hello").retrieve().body(String.class))
-                .isInstanceOf(ResourceAccessException.class).rootCause().isInstanceOf(CertificateException.class)
-                .hasMessageContaining("No name matching localhost");
+                .isInstanceOf(ResourceAccessException.class).rootCause()
+                // The JDK refuses during the handshake, or older HttpClient 5 releases refuse right after it.
+                .satisfiesAnyOf(cause -> assertThat(cause).isInstanceOf(CertificateException.class)
+                        .hasMessageContaining("No name matching localhost"),
+                        cause -> assertThat(cause).isInstanceOf(SSLPeerUnverifiedException.class)
+                                .hasMessageContaining("localhost"));
     }
 }
