@@ -26,8 +26,12 @@ import java.net.UnixDomainSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.FileAttribute;
+import java.nio.file.attribute.PosixFilePermission;
+import java.nio.file.attribute.PosixFilePermissions;
 import java.time.Duration;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -65,6 +69,10 @@ public final class FakeWorkloadApiServer implements AutoCloseable {
     /** The smallest sun_path among the supported platforms, macOS's. */
     private static final int MAX_SOCKET_PATH = 104;
 
+    /** Unix domain sockets need a POSIX file system, so its permissions are always available here. */
+    private static final FileAttribute<Set<PosixFilePermission>> OWNER_ONLY = PosixFilePermissions
+            .asFileAttribute(PosixFilePermissions.fromString("rwx------"));
+
     private final Path socket;
 
     private EventLoopGroup group;
@@ -81,7 +89,7 @@ public final class FakeWorkloadApiServer implements AutoCloseable {
      */
     public static FakeWorkloadApiServer unixSocket() {
         try {
-            Path dir = Files.createTempDirectory("sbs");
+            Path dir = Files.createTempDirectory("sbs", OWNER_ONLY);
             Path socket = dir.resolve("api.sock");
             if (socket.toString().getBytes(StandardCharsets.UTF_8).length >= MAX_SOCKET_PATH) {
                 Files.delete(dir);
