@@ -6,6 +6,8 @@ import io.netty.handler.ssl.ClientAuth;
 import io.netty.handler.ssl.IdentityCipherSuiteFilter;
 import io.netty.handler.ssl.JdkSslContext;
 import io.netty.handler.ssl.SslContext;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
 import org.springframework.boot.reactor.netty.NettyReactiveWebServerFactory;
 import org.springframework.boot.ssl.SslBundle;
 import org.springframework.boot.ssl.SslBundles;
@@ -17,7 +19,6 @@ import reactor.netty.tcp.SslProvider;
 
 import java.util.Map;
 import java.util.TreeMap;
-import java.util.logging.Logger;
 
 /**
  * Serves a {@link SpiffeSslBundle} on Reactor Netty through a Netty {@link JdkSslContext} around the bundle's
@@ -31,7 +32,7 @@ import java.util.logging.Logger;
  */
 final class SpiffeNettySslCustomizer implements WebServerFactoryCustomizer<NettyReactiveWebServerFactory> {
 
-    private static final Logger log = Logger.getLogger(SpiffeNettySslCustomizer.class.getName());
+    private static final Log log = LogFactory.getLog(SpiffeNettySslCustomizer.class);
 
     private final SslBundles bundles;
 
@@ -56,7 +57,7 @@ final class SpiffeNettySslCustomizer implements WebServerFactoryCustomizer<Netty
         Map<String, SslProvider> serverNames = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
         for (Ssl.ServerNameSslBundle named : ssl.getServerNameBundles()) {
             if (!(this.bundles.getBundle(named.bundle()) instanceof SpiffeSslBundle namedBundle)) {
-                log.warning(() -> "server name " + named.serverName() + " uses a bundle that is not a SPIFFE bundle; "
+                log.warn("server name " + named.serverName() + " uses a bundle that is not a SPIFFE bundle; "
                         + "resumed TLS sessions are not validated again on this Reactor Netty server");
                 return server;
             }

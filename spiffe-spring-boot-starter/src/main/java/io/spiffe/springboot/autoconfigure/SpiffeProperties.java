@@ -34,6 +34,7 @@ public class SpiffeProperties {
 
     private final Health health = new Health();
 
+
     /**
      * Returns whether the SPIFFE auto-configurations are enabled ({@code spiffe.enabled}); defaults to {@code true}.
      *
@@ -96,6 +97,7 @@ public class SpiffeProperties {
     public Health getHealth() {
         return this.health;
     }
+
 
     /**
      * Where and how to reach a node agent's Workload API.
@@ -782,4 +784,5 @@ public class SpiffeProperties {
             this.minRemainingRatio = minRemainingRatio;
         }
     }
+
 }

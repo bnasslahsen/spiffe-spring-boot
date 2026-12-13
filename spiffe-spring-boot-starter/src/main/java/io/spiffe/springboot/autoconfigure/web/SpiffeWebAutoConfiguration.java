@@ -4,6 +4,7 @@ import io.spiffe.springboot.autoconfigure.SpiffeProperties;
 import io.spiffe.springboot.autoconfigure.SpiffeWorkloadApiAutoConfiguration;
 import io.spiffe.springboot.core.SpiffeIdentitySource;
 import io.spiffe.springboot.core.tls.SpiffeIdMatcher;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBooleanProperty;
@@ -53,12 +54,13 @@ public class SpiffeWebAutoConfiguration {
         @Bean
         @ConditionalOnMissingBean(name = "spiffePeerAuthorizationFilter")
         FilterRegistrationBean<SpiffePeerAuthorizationFilter> spiffePeerAuthorizationFilter(SpiffeProperties properties,
-                Environment environment) {
+                Environment environment, ObjectProvider<SpiffePeerDenialListener> denialListeners) {
             SpiffeProperties.Mtls.Server server = properties.getMtls().getServer();
-            FilterRegistrationBean<SpiffePeerAuthorizationFilter> registration = new FilterRegistrationBean<>(
-                    new SpiffePeerAuthorizationFilter(SpiffeIdMatcher.of(server.getAllowedIds()),
-                            excludePaths(server, environment),
-                            server.getMode() == SpiffeProperties.Mtls.Server.Mode.AUDIT));
+            SpiffePeerAuthorizationFilter filter = new SpiffePeerAuthorizationFilter(
+                    SpiffeIdMatcher.of(server.getAllowedIds()), excludePaths(server, environment),
+                    server.getMode() == SpiffeProperties.Mtls.Server.Mode.AUDIT);
+            filter.setDenialListeners(denialListeners.orderedStream().toList());
+            FilterRegistrationBean<SpiffePeerAuthorizationFilter> registration = new FilterRegistrationBean<>(filter);
             // Ahead of Spring Security, so its filters can already see the peer ID.
             registration.setOrder(Ordered.HIGHEST_PRECEDENCE + 10);
             return registration;
@@ -82,10 +84,13 @@ public class SpiffeWebAutoConfiguration {
 
         @Bean
         @ConditionalOnMissingBean
-        SpiffePeerWebFilter spiffePeerWebFilter(SpiffeProperties properties, Environment environment) {
+        SpiffePeerWebFilter spiffePeerWebFilter(SpiffeProperties properties, Environment environment,
+                ObjectProvider<SpiffePeerDenialListener> denialListeners) {
             SpiffeProperties.Mtls.Server server = properties.getMtls().getServer();
-            return new SpiffePeerWebFilter(SpiffeIdMatcher.of(server.getAllowedIds()), excludePaths(server, environment),
-                    server.getMode() == SpiffeProperties.Mtls.Server.Mode.AUDIT);
+            SpiffePeerWebFilter filter = new SpiffePeerWebFilter(SpiffeIdMatcher.of(server.getAllowedIds()),
+                    excludePaths(server, environment), server.getMode() == SpiffeProperties.Mtls.Server.Mode.AUDIT);
+            filter.setDenialListeners(denialListeners.orderedStream().toList());
+            return filter;
         }
 
         @Bean

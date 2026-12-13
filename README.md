@@ -95,6 +95,10 @@ If no agent is found, nothing is configured and the app starts exactly as it wou
 | A `@Primary` routing `JwtDecoder` (or `ReactiveJwtDecoder`) | as above, and the application has one other `JwtDecoder`: its own, or Spring Boot's from `spring.security.oauth2.resourceserver.jwt.*` | That decoder is kept for user tokens; tokens whose `sub` is a SPIFFE ID are validated as JWT-SVIDs. No fallback between the two |
 | JWT-SVID client interceptors | always (beans); globally only with `spiffe.jwt.client.auto-apply=true` | `RestClient.builder().requestInterceptor(spiffeJwtClientHttpRequestInterceptor)`; set the audience per call with `.attribute(SpiffeJwtAudienceResolver.AUDIENCE_ATTRIBUTE, "aud")` or per host with `spiffe.jwt.client.audiences.<host>` |
 | Health `spiffe` and info `spiffe` | actuator on the classpath | DOWN when the SVID is missing, expired or has under a fifth of its lifetime left (`spiffe.health.min-remaining-ratio`), which means rotation has stalled |
+| Metrics | Micrometer on the classpath | `spiffe.x509.svid.remaining` (seconds), `spiffe.x509.svid.rotations`, `spiffe.source.errors`, `spiffe.jwt.svid.fetch`, `spiffe.peer.denied` |
+| `SpiffeSvidRotatedEvent` | always | `@EventListener void onRotation(SpiffeSvidRotatedEvent event)` runs after each X.509 SVID rotation |
+| `SpiffePeerDenialListener` | a bean of that type | Called for each request the peer filter refuses, or audit mode lets through, for audit records or alerts |
+| Startup failure analysis | always | A missing agent, an init timeout or an unregistered `spiffe` bundle is reported with what to check, not as a stack trace |
 
 ### Rotation
 

@@ -11,6 +11,7 @@ import reactor.core.publisher.Mono;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * Reactive twin of SpiffePeerAuthorizationFilter.
@@ -42,6 +43,8 @@ public class SpiffePeerWebFilter implements WebFilter {
 
     private final SpiffeAuditLog audit;
 
+    private final AtomicReference<List<SpiffePeerDenialListener>> denialListeners = new AtomicReference<>(List.of());
+
     /**
      * Creates a filter that enforces the given allow-list outside the given exclude paths.
      *
@@ -70,6 +73,16 @@ public class SpiffePeerWebFilter implements WebFilter {
         this.audit = auditOnly ? new SpiffeAuditLog() : null;
     }
 
+    /**
+     * Sets who is told about each refused request. The auto-configuration passes every
+     * {@link SpiffePeerDenialListener} bean.
+     *
+     * @param denialListeners the listeners, called in order
+     */
+    public void setDenialListeners(List<SpiffePeerDenialListener> denialListeners) {
+        this.denialListeners.set(List.copyOf(denialListeners));
+    }
+
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, WebFilterChain chain) {
         SslInfo ssl = exchange.getRequest().getSslInfo();
@@ -82,11 +95,14 @@ public class SpiffePeerWebFilter implements WebFilter {
         if (peer.isPresent() && this.allowed.matches(peer.get())) {
             return chain.filter(exchange);
         }
+        HttpStatus status = peer.isEmpty() ? HttpStatus.UNAUTHORIZED : HttpStatus.FORBIDDEN;
+        SpiffePeers.denied(this.denialListeners.get(), status.value(), peer.orElse(null),
+                exchange.getRequest().getMethod().name(), exchange.getRequest().getPath().value(), this.audit == null);
         if (this.audit != null) {
             this.audit.refused(exchange.getRequest().getMethod().name(), path, peer);
             return chain.filter(exchange);
         }
-        exchange.getResponse().setStatusCode(peer.isEmpty() ? HttpStatus.UNAUTHORIZED : HttpStatus.FORBIDDEN);
+        exchange.getResponse().setStatusCode(status);
         return exchange.getResponse().setComplete();
     }
 }

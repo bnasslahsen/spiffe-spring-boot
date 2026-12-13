@@ -7,3 +7,4 @@ io.spiffe.springboot.autoconfigure.jwt.SpiffeResourceServerAutoConfiguration
 io.spiffe.springboot.autoconfigure.jwt.SpiffeJwtCoexistenceAutoConfiguration
 io.spiffe.springboot.autoconfigure.jwt.SpiffeJwtClientAutoConfiguration
 io.spiffe.springboot.autoconfigure.actuate.SpiffeActuatorAutoConfiguration
+io.spiffe.springboot.autoconfigure.observe.SpiffeObservabilityAutoConfiguration
