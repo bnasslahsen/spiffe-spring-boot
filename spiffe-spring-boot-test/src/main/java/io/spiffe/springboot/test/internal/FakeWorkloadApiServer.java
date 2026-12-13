@@ -1,4 +1,4 @@
-package io.spiffe.springboot.test;
+package io.spiffe.springboot.test.internal;
 
 import com.google.protobuf.ByteString;
 import io.grpc.Metadata;
@@ -18,6 +18,8 @@ import io.grpc.netty.shaded.io.netty.channel.socket.nio.NioServerDomainSocketCha
 import io.grpc.netty.shaded.io.netty.channel.unix.DomainSocketAddress;
 import io.grpc.stub.ServerCallStreamObserver;
 import io.grpc.stub.StreamObserver;
+import io.spiffe.springboot.test.JwtMinter;
+import io.spiffe.springboot.test.TestPki;
 import io.spiffe.workloadapi.grpc.SpiffeWorkloadAPIGrpc;
 import io.spiffe.workloadapi.grpc.Workload;
 
@@ -39,6 +41,8 @@ import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * A scriptable SPIFFE Workload API on a real unix socket that enforces the workload.spiffe.io header like real agents.
+ * <p>
+ * Not API: it serves this project's own tests and may change in any release.
  *
  * @author bnasslahsen
  */

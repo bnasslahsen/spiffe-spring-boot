@@ -12,7 +12,7 @@
 
     <artifactId>spiffe-spring-boot-test</artifactId>
     <name>Spring Boot SPIFFE :: Test support</name>
-    <description>Test support for SPIFFE applications: a self-signed identity source, a test PKI, a JWT-SVID minter and a fake Workload API, so tests and local runs need no SPIRE agent. Never a production dependency.</description>
+    <description>Test support for SPIFFE applications: a self-signed identity source, a test PKI and a JWT-SVID minter, so tests and local runs need no SPIRE agent. Never a production dependency.</description>
 
     <properties>
         <automatic-module-name>io.spiffe.springboot.test</automatic-module-name>
@@ -35,7 +35,7 @@
             <groupId>com.nimbusds</groupId>
             <artifactId>nimbus-jose-jwt</artifactId>
         </dependency>
-        <!-- The fake Workload API server. java-spiffe brings both at runtime only. -->
+        <!-- The internal fake Workload API server, for this project's tests. java-spiffe brings both at runtime only. -->
         <dependency>
             <groupId>io.grpc</groupId>
             <artifactId>grpc-stub</artifactId>

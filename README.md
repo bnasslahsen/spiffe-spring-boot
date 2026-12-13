@@ -147,7 +147,7 @@ ID patterns accept three forms everywhere:
 | `spiffe-spring-boot-starter` | The dependency an application adds: all the auto-configuration. Every integration is optional and conditional on its classpath | `spiffe-spring-boot-core`, `spring-boot-starter`; optional: Spring MVC, WebFlux, Tomcat, Jetty, Reactor Netty, `RestClient`, `WebClient`, Spring Security (web, OAuth2 JOSE), health and actuator |
 | `spiffe-spring-boot-core` | Spring-free code:<br>- the identity source, on java-spiffe's Workload API client<br>- its transport on `grpc-netty-shaded` (epoll on Linux, NIO unix sockets elsewhere, no extra native jars)<br>- java-spiffe's key and trust managers, wired to the live identity<br>- the JWT-SVID cache and validator | `java-spiffe-core`, `java-spiffe-provider`, `grpc-netty-shaded`, `grpc-api` |
 
-| `spiffe-spring-boot-test` | Test support, for the `test` scope only: `spiffe.test.identity=spiffe://example.org/app` gives the application a self-signed identity, so tests and local runs need no agent. Also a test PKI, a JWT-SVID minter and a fake Workload API server | `spiffe-spring-boot-core`, Bouncy Castle, `nimbus-jose-jwt` |
+| `spiffe-spring-boot-test` | Test support, for the `test` scope only: `spiffe.test.identity=spiffe://example.org/app` gives the application a self-signed identity, so tests and local runs need no agent. Also a test PKI and a JWT-SVID minter | `spiffe-spring-boot-core`, Bouncy Castle, `nimbus-jose-jwt` |
 
 The starter depends on the core, and the core never depends on Spring.
 
