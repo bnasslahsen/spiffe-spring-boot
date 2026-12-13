@@ -100,11 +100,12 @@ class SpiffeSecurityTest {
     }
 
     @Test
-    @DisplayName("spiffeAuthz checks the authenticated name and refuses users, anonymous callers and empty patterns")
+    @DisplayName("spiffeAuthz checks the proven SPIFFE ID and refuses users, names alone, anonymous callers and empty patterns")
     void spiffeAuthz() {
         SpiffeAuthorization authz = new SpiffeAuthorization();
-        var bob = new TestingAuthenticationToken("spiffe://example.org/ns/demo/sa/bob", null, List.of());
-        bob.setAuthenticated(true);
+        Authentication bob = x509("spiffe://example.org/ns/demo/sa/bob", "spiffe://example.org/ns/demo/sa/bob");
+        var nameOnly = new TestingAuthenticationToken("spiffe://example.org/ns/demo/sa/bob", null, List.of());
+        nameOnly.setAuthenticated(true);
         var user = new TestingAuthenticationToken("alice", null, List.of());
         user.setAuthenticated(true);
         var unauthenticated = new TestingAuthenticationToken("spiffe://example.org/ns/demo/sa/bob", null);
@@ -116,6 +117,8 @@ class SpiffeSecurityTest {
         assertThat(authz.inTrustDomain(bob, "other.org")).isFalse();
         assertThat(authz.isWorkload(bob)).isTrue();
         assertThat(authz.isWorkload(user)).isFalse();
+        assertThat(authz.isWorkload(nameOnly)).isFalse();
+        assertThat(authz.hasId(nameOnly, "spiffe://example.org")).isFalse();
         assertThat(authz.hasId(user, "spiffe://example.org")).isFalse();
         assertThat(authz.hasId(unauthenticated, "spiffe://example.org")).isFalse();
         assertThat(authz.hasId(null, "spiffe://example.org")).isFalse();

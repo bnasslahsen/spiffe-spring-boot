@@ -1,8 +1,5 @@
 package io.spiffe.springboot.autoconfigure.security;
 
-import java.net.http.HttpResponse;
-import java.util.List;
-
 import io.spiffe.springboot.test.TestIdentitySource;
 import io.spiffe.springboot.test.TestPki;
 import org.junit.jupiter.api.DisplayName;
@@ -22,6 +19,9 @@ import org.springframework.security.web.server.SecurityWebFilterChain;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 import reactor.core.publisher.Mono;
+
+import java.net.http.HttpResponse;
+import java.util.List;
 
 import static io.spiffe.springboot.autoconfigure.security.SpiffeServerHttpSecurity.spiffeX509;
 import static org.assertj.core.api.Assertions.assertThat;

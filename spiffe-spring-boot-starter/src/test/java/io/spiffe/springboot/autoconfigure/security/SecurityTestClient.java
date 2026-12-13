@@ -1,5 +1,15 @@
 package io.spiffe.springboot.autoconfigure.security;
 
+import io.spiffe.provider.SpiffeKeyManager;
+import io.spiffe.provider.SpiffeTrustManager;
+import io.spiffe.springboot.core.SpiffeIdentitySource;
+import io.spiffe.springboot.core.tls.SpiffeIdMatcher;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
+
+import javax.net.ssl.KeyManager;
+import javax.net.ssl.SSLContext;
+import javax.net.ssl.TrustManager;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -7,17 +17,6 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Base64;
-
-import javax.net.ssl.KeyManager;
-import javax.net.ssl.SSLContext;
-import javax.net.ssl.TrustManager;
-
-import io.spiffe.provider.SpiffeKeyManager;
-import io.spiffe.provider.SpiffeTrustManager;
-import io.spiffe.springboot.core.SpiffeIdentitySource;
-import io.spiffe.springboot.core.tls.SpiffeIdMatcher;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.GrantedAuthority;
 
 /**
  * Calls a test server over TLS as a workload (with an SVID), as a user (HTTP basic, no certificate), or as nobody.
