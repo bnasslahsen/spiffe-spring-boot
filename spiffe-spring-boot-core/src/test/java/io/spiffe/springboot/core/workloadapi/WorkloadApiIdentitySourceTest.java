@@ -4,7 +4,7 @@ import com.google.protobuf.ByteString;
 import io.spiffe.spiffeid.TrustDomain;
 import io.spiffe.springboot.core.X509Snapshot;
 import io.spiffe.springboot.core.exception.SpiffeIdentityException;
-import io.spiffe.springboot.test.FakeWorkloadApiServer;
+import io.spiffe.springboot.test.internal.FakeWorkloadApiServer;
 import io.spiffe.springboot.test.JwtMinter;
 import io.spiffe.springboot.test.TestPki;
 import io.spiffe.svid.jwtsvid.JwtSvid;

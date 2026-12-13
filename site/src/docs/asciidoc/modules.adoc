@@ -18,7 +18,7 @@ image::img/modules.svg[The modules: starter and core,width=100%]
 | Spring-free code: the identity source (on java-spiffe's Workload API client), its `grpc-netty-shaded` transport, java-spiffe's rotating key and trust managers, and the JWT-SVID cache and validator.
 
 | `spiffe-spring-boot-test`
-| Test support, for the `test` scope only: a self-signed identity switched on with `spiffe.test.identity`, a test PKI, a JWT-SVID minter and a fake Workload API server. See xref:getting-started.adoc#testing[Testing without an agent].
+| Test support, for the `test` scope only: a self-signed identity switched on with `spiffe.test.identity`, a test PKI and a JWT-SVID minter. See xref:getting-started.adoc#testing[Testing without an agent].
 |===
 
 == What each module depends on

@@ -8,7 +8,7 @@ import io.spiffe.springboot.autoconfigure.ssl.SpiffeSslAutoConfiguration;
 import io.spiffe.springboot.autoconfigure.ssl.SpiffeSslBundleRegistrar;
 import io.spiffe.springboot.core.SpiffeIdentitySource;
 import io.spiffe.springboot.core.workloadapi.WorkloadApiIdentitySource;
-import io.spiffe.springboot.test.FakeWorkloadApiServer;
+import io.spiffe.springboot.test.internal.FakeWorkloadApiServer;
 import io.spiffe.springboot.test.TestIdentitySource;
 import io.spiffe.springboot.test.TestPki;
 import org.junit.jupiter.api.AfterEach;
