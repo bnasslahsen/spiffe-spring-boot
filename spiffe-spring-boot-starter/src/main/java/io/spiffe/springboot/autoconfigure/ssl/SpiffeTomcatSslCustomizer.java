@@ -48,12 +48,32 @@ final class SpiffeTomcatSslCustomizer implements WebServerFactoryCustomizer<Tomc
         }
         // The managers read the live snapshot, so this one context stays current across rotations and bundle reloads.
         SpiffeTomcatSslContext context = new SpiffeTomcatSslContext(bundle);
+        set(protocol, hostName, context);
+        // Spring Boot reconfigures the host from the bundle's stores each time the bundle is updated, which is at every
+        // SVID rotation. Up to 4.0.8 and 4.1.1 it did so with a new SSLHostConfig, which drops the context set above:
+        // from the first rotation on, Tomcat would accept any SVID of a trusted trust domain and stop checking resumed
+        // sessions. Boot registered its handler before this customizer ran, so this one runs after it and puts the
+        // context back.
+        this.bundles.addBundleUpdateHandler(bundleName, updated -> {
+            if (set(protocol, hostName, context)) {
+                protocol.reloadSslHostConfig(hostName);
+            }
+        });
+    }
+
+    /** Returns whether a certificate of the host did not already use {@code context}. */
+    private static boolean set(AbstractHttp11Protocol<?> protocol, String hostName, SpiffeTomcatSslContext context) {
+        boolean changed = false;
         for (SSLHostConfig config : protocol.findSslHostConfigs()) {
             if (hostName.equalsIgnoreCase(config.getHostName())) {
                 for (SSLHostConfigCertificate certificate : config.getCertificates()) {
-                    certificate.setSslContext(context);
+                    if (certificate.getSslContext() != context) {
+                        certificate.setSslContext(context);
+                        changed = true;
+                    }
                 }
             }
         }
+        return changed;
     }
 }
