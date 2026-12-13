@@ -3,7 +3,7 @@ include::_attributes.adoc[]
 :description: The SPIFFE Spring Boot demo application and the end-to-end tests that verify mTLS, JWT-SVIDs and rotation against a real SPIFFE Workload API.
 
 The {sample-repo}[spiffe-spring-boot-sample] repository holds a small demo workload and the scripts that test the starter on real infrastructure.
-Its only SPIFFE-aware code is two controllers; the identity itself comes entirely from the starter.
+Its only SPIFFE-aware code is one controller; the identity itself comes entirely from the starter.
 
 == The demo application
 
@@ -39,26 +39,39 @@ The sample takes the starter's latest `main` snapshot from the Maven Central sna
 
 == What the end-to-end tests prove
 
-The tests deploy the demo to real infrastructure and assert on its responses:
+The sample starts a SPIRE server, a SPIRE agent and the demo three times, as `alice`, `bob` and `carol`, and runs a guided tour (`demo/tour.sh`) that calls the applications with `curl` and checks each answer.
+It runs in two ways, with the same image and the same `application.yml`:
+
+* *Docker Compose*: the agent tells the applications apart by their Unix user.
+* *Kubernetes* (a local kind cluster, SPIRE's Helm chart and the SPIFFE CSI driver): by their service account.
 
 [cols="1,3",options="header"]
 |===
-| Suite | Checks
+| Step | Checks
 
-| `spire`
-| Two workloads, carol and dave, get their identities from a SPIRE server, agent and CSI driver. carol calls dave over mTLS and dave's `@SpiffePeer` sees carol. dave calling carol gets `403`, because dave is not on carol's allow-list. A JWT-SVID call succeeds and the callee sees `sub` = carol. `/actuator/health/spiffe` is UP. dave sets no `SPIFFE_ENDPOINT_SOCKET`, which proves the starter finds the socket on its own.
+| Identity
+| Each application gets its own SPIFFE ID from the agent, with no SPIFFE setting of its own.
 
-| `rotation`
-| A workload with a 6-minute SVID gets a new certificate serial with no pod restart, and mTLS keeps working.
+| mTLS is enforced
+| A call with no client SVID gets `401`.
+
+| Application to application
+| alice calls bob over mTLS, and bob's `@SpiffePeer` sees alice.
+
+| Authorization
+| carol is not on alice's `spiffe.mtls.server.allowed-ids`, and gets `403`.
+
+| JWT-SVIDs
+| alice calls bob's resource server with a JWT-SVID; a token for another audience gets `401`.
+
+| Health
+| The `spiffe` health indicator is `UP`.
+
+| Rotation
+| With 6-minute SVIDs, alice's certificate serial changes while the container (or pod) is not restarted.
 |===
 
-=== Latest results
-
-[cols="1,2,3",options="header"]
-|===
-| Date | SPIRE | Result
-| 2026-11-07 | Helm chart 0.30.4 (SPIRE 1.15.5) | `spire` 6/6, `rotation` 2/2 passed
-|===
+The sample's CI runs the tour, rotation included, on Docker Compose and on Kubernetes, on every push and every night.
 
 == Tested without infrastructure, too
 

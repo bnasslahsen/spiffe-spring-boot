@@ -158,7 +158,6 @@ ID patterns accept three forms everywhere:
 |---|---|---|
 | `spiffe-spring-boot-starter` | The dependency an application adds: all the auto-configuration. Every integration is optional and conditional on its classpath | `spiffe-spring-boot-core`, `spring-boot-starter`; optional: Spring MVC, WebFlux, Tomcat, Jetty, Reactor Netty, `RestClient`, `WebClient`, Spring Security (web, OAuth2 JOSE), health and actuator |
 | `spiffe-spring-boot-core` | Spring-free code:<br>- the identity source, on java-spiffe's Workload API client<br>- its transport on `grpc-netty-shaded` (epoll on Linux, NIO unix sockets elsewhere, no extra native jars)<br>- java-spiffe's key and trust managers, wired to the live identity<br>- the JWT-SVID cache and validator | `java-spiffe-core`, `java-spiffe-provider`, `grpc-netty-shaded`, `grpc-api` |
-
 | `spiffe-spring-boot-test` | Test support, for the `test` scope only: `spiffe.test.identity=spiffe://example.org/app` gives the application a self-signed identity, so tests and local runs need no agent. Also a test PKI and a JWT-SVID minter | `spiffe-spring-boot-core`, Bouncy Castle, `nimbus-jose-jwt` |
 
 The starter depends on the core, and the core never depends on Spring.
@@ -184,15 +183,13 @@ No test needs live infrastructure:
 ## Sample and end-to-end tests
 
 The demo workload and the end-to-end scripts are in
-[`spiffe-spring-boot-sample`](https://github.com/bnasslahsen/spiffe-spring-boot-sample). They start a SPIRE server, a SPIRE agent and the sample applications with Docker Compose on one machine, and check the following:
-- `/whoami` returns an identity from the expected trust domain
+[`spiffe-spring-boot-sample`](https://github.com/bnasslahsen/spiffe-spring-boot-sample). They start a SPIRE server, a SPIRE agent and three sample applications, on Docker Compose or on a local Kubernetes (kind) cluster with the SPIFFE CSI driver, and check the following:
+- each application gets its own SPIFFE ID from the agent
+- a call with no client SVID gets a 401
 - an mTLS call is accepted, and the callee sees the caller's SPIFFE ID
-- a JWT-SVID call is accepted, and the callee sees `sub` set to the caller's ID
 - a caller that is not allowed gets a 403
-- a cross-trust-domain call fails the handshake
+- a JWT-SVID call is accepted, and one for another audience gets a 401
 - the served certificate rotates with no restart
-
-No Kubernetes cluster is needed.
 
 ## Security
 
