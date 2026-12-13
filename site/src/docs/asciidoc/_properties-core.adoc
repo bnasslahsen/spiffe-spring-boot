@@ -43,6 +43,10 @@
 | —
 | Audiences this application accepts; setting any activates the SPIFFE JwtDecoder.
 
+| `spiffe.jwt.resource-server.coexist`
+| `true`
+| Keep the application's other JwtDecoder for tokens that are not JWT-SVIDs, and route between the two.
+
 | `spiffe.mtls.server.allowed-ids`
 | —
 | Client SPIFFE IDs allowed to call this application; empty disables enforcement.

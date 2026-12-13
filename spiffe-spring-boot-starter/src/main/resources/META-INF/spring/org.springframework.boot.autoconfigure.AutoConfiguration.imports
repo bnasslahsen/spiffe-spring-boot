@@ -4,5 +4,6 @@ io.spiffe.springboot.autoconfigure.ssl.SpiffeSslAutoConfiguration
 io.spiffe.springboot.autoconfigure.web.SpiffeWebAutoConfiguration
 io.spiffe.springboot.autoconfigure.security.SpiffeSecurityAutoConfiguration
 io.spiffe.springboot.autoconfigure.jwt.SpiffeResourceServerAutoConfiguration
+io.spiffe.springboot.autoconfigure.jwt.SpiffeJwtCoexistenceAutoConfiguration
 io.spiffe.springboot.autoconfigure.jwt.SpiffeJwtClientAutoConfiguration
 io.spiffe.springboot.autoconfigure.actuate.SpiffeActuatorAutoConfiguration
