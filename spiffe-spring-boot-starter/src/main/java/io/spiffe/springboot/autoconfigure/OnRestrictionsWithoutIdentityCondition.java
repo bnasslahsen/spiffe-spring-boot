@@ -29,7 +29,7 @@ class OnRestrictionsWithoutIdentityCondition extends SpringBootCondition {
                 : ConditionOutcome.match("callers are restricted by " + restrictions);
     }
 
-    /** The configured settings that only take effect with an identity source: allow-lists and JWT audiences. */
+    /** The configured settings that only take effect with an identity source: allow-lists, rules and JWT audiences. */
     static List<String> restrictions(Environment environment) {
         SpiffeProperties properties = Binder.get(environment).bind("spiffe", SpiffeProperties.class)
                 .orElseGet(SpiffeProperties::new);
@@ -37,9 +37,17 @@ class OnRestrictionsWithoutIdentityCondition extends SpringBootCondition {
         if (!properties.getMtls().getServer().getAllowedIds().isEmpty()) {
             restrictions.add("spiffe.mtls.server.allowed-ids");
         }
+        if (!properties.getMtls().getServer().getRules().isEmpty()) {
+            restrictions.add("spiffe.mtls.server.rules");
+        }
         if (!properties.getSsl().getAllowedIds().isEmpty()) {
             restrictions.add("spiffe.ssl.allowed-ids");
         }
+        properties.getSsl().getBundles().forEach((name, bundle) -> {
+            if (!bundle.getAllowedIds().isEmpty()) {
+                restrictions.add("spiffe.ssl.bundles." + name + ".allowed-ids");
+            }
+        });
         if (!properties.getJwt().getResourceServer().getAudiences().isEmpty()) {
             restrictions.add("spiffe.jwt.resource-server.audiences");
         }

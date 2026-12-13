@@ -74,6 +74,9 @@
   Spring-free `spiffe-spring-boot-core`.
 
 ### Fixed
+- `spiffe.mtls.server.rules` and `spiffe.ssl.bundles.<name>.allowed-ids` now also fail startup when no identity source
+  exists, as the other allow-lists do. Before, an application with only these settings and no agent socket started
+  with every SPIFFE integration off, so the rules and the bundle's list restricted nobody.
 - Documentation: the starter's snapshots are on the Maven Central snapshot repository, so Getting started, the FAQ and
   the README now show that repository in place of a build from source; the README no longer says the end-to-end scripts
   need a k3s VM (they run on Docker Compose).

@@ -179,6 +179,25 @@ class SpiffeWorkloadApiAutoConfigurationTest {
     }
 
     @Test
+    @DisplayName("rules per path and a named bundle's allow-list also fail startup when no identity enforces them")
+    void rulesAndNamedBundlesWithoutIdentity() {
+        this.runner.withPropertyValues("spiffe.mtls.server.rules[0].paths=/admin/**",
+                "spiffe.mtls.server.rules[0].allowed-ids=spiffe://example.org/ops").run(context -> {
+                    assertThat(context).hasFailed();
+                    assertThat(context.getStartupFailure()).rootCause().isInstanceOf(SpiffeIdentityRequiredException.class)
+                            .hasMessageContaining("spiffe.mtls.server.rules");
+                });
+        this.runner.withPropertyValues("spiffe.ssl.bundles.billing.allowed-ids=spiffe://example.org/billing").run(context -> {
+            assertThat(context).hasFailed();
+            assertThat(context.getStartupFailure()).rootCause().isInstanceOf(SpiffeIdentityRequiredException.class)
+                    .hasMessageContaining("spiffe.ssl.bundles.billing.allowed-ids");
+        });
+        this.runner.withPropertyValues("spiffe.mtls.server.rules[0].paths=/admin/**",
+                "spiffe.mtls.server.rules[0].allowed-ids=spiffe://example.org/ops",
+                "spiffe.workload-api.required=false").run(context -> assertThat(context).hasNotFailed());
+    }
+
+    @Test
     @DisplayName("a required Workload API shares one init-timeout between the socket wait and the SVID wait")
     void requiredSharesOneTimeout() throws Exception {
         FakeWorkloadApiServer silent = FakeWorkloadApiServer.unixSocket();
