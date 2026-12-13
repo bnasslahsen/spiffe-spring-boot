@@ -118,6 +118,10 @@
   Spring-free `spiffe-spring-boot-core`.
 
 ### Fixed
+- `spiffe.jwt.client.default-audience` together with `spiffe.jwt.client.auto-apply=true` now fails startup. Every
+  client Spring Boot builds then sent a JWT-SVID, a bearer token, to every host it called, third parties and plain HTTP
+  included. With `auto-apply`, name the hosts in `spiffe.jwt.client.audiences`. A default audience alone, for clients
+  that add the interceptor themselves, still works.
 - `spiffe.mtls.server.rules` and `spiffe.ssl.bundles.<name>.allowed-ids` now also fail startup when no identity source
   exists, as the other allow-lists do. Before, an application with only these settings and no agent socket started
   with every SPIFFE integration off, so the rules and the bundle's list restricted nobody.

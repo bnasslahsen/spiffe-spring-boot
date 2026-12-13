@@ -134,9 +134,9 @@ handshake, so nothing needs a restart. The integration tests rotate both servers
 | `spiffe.mtls.server.mode` | `enforce` | `audit` lets through what the allow-list would refuse and logs it, once a minute per caller, to try an allow-list before enforcing it |
 | `spiffe.mtls.server.rules[n].paths`, `.methods`, `.allowed-ids` | — | Caller allow-list per path and method, tried in order before `allowed-ids` |
 | `spiffe.mtls.server.exclude-paths` | `<Actuator base path>/**,<error path>` | Paths the filter never blocks. The default follows `management.endpoints.web.base-path` (`/actuator`) and `server.error.path` (`/error`) |
-| `spiffe.jwt.client.default-audience` | — | Audience used when nothing more specific applies |
+| `spiffe.jwt.client.default-audience` | — | Audience used when nothing more specific applies; startup fails if it is set with `auto-apply` |
 | `spiffe.jwt.client.audiences.<host>` | — | Audience per target host (or `host:port`) |
-| `spiffe.jwt.client.auto-apply` | `false` | Add JWT-SVIDs to every Boot-built RestClient, RestTemplate and WebClient |
+| `spiffe.jwt.client.auto-apply` | `false` | Add JWT-SVIDs to every Boot-built RestClient, RestTemplate and WebClient, for the hosts in `spiffe.jwt.client.audiences` |
 | `spiffe.jwt.client.refresh-margin` | `1m` | Renew a cached JWT-SVID this long before expiry (it is also renewed at half-life, in the background) |
 | `spiffe.jwt.client.cache-size` | `256` | How many audience sets keep a cached JWT-SVID; the least recently used is evicted |
 | `spiffe.jwt.resource-server.audiences` | — | Activates `SpiffeJwtDecoder` |
