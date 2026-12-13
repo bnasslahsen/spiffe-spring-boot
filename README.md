@@ -89,8 +89,8 @@ If no agent is found, nothing is configured and the app starts exactly as it wou
 | `@SpiffePeer` argument | web app | `String hello(@SpiffePeer SpiffeId caller)` |
 | `SpiffeIdX509PrincipalExtractor` | Spring Security on the classpath | `http.x509(x -> x.x509PrincipalExtractor(extractor))` |
 | `SpiffeAuthorizationManagers` | Spring Security | `.requestMatchers("/admin").access(hasSpiffeId("spiffe://td/ns/ops/*"))` |
-| `SpiffeJwtDecoder` (servlet) and `SpiffeReactiveJwtDecoder` (WebFlux) | `spiffe.jwt.resource-server.audiences` set | Boot's resource server then accepts bearer JWT-SVIDs, checked against the agent's JWT bundles |
-| `SpiffeRoutingJwtDecoder` (and its reactive counterpart) | as above, and the application has one other `JwtDecoder`: its own, or Spring Boot's from `spring.security.oauth2.resourceserver.jwt.*` | That decoder is kept for user tokens; tokens whose `sub` is a SPIFFE ID are validated as JWT-SVIDs. No fallback between the two |
+| `SpiffeJwtDecoder` (servlet) and a `ReactiveJwtDecoder` (WebFlux) | `spiffe.jwt.resource-server.audiences` set | Boot's resource server then accepts bearer JWT-SVIDs, checked against the agent's JWT bundles |
+| A `@Primary` routing `JwtDecoder` (or `ReactiveJwtDecoder`) | as above, and the application has one other `JwtDecoder`: its own, or Spring Boot's from `spring.security.oauth2.resourceserver.jwt.*` | That decoder is kept for user tokens; tokens whose `sub` is a SPIFFE ID are validated as JWT-SVIDs. No fallback between the two |
 | JWT-SVID client interceptors | always (beans); globally only with `spiffe.jwt.client.auto-apply=true` | `RestClient.builder().requestInterceptor(spiffeJwtClientHttpRequestInterceptor)`; set the audience per call with `.attribute(SpiffeJwtAudienceResolver.AUDIENCE_ATTRIBUTE, "aud")` or per host with `spiffe.jwt.client.audiences.<host>` |
 | Health `spiffe` and info `spiffe` | actuator on the classpath | DOWN when the SVID is missing, expired or has under a fifth of its lifetime left (`spiffe.health.min-remaining-ratio`), which means rotation has stalled |
 

@@ -6,21 +6,15 @@ import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
 
 /**
- * The reactive counterpart of {@link SpiffeJwtDecoder}: the same validation, run on the bounded-elastic scheduler
- * because it may block on the identity source.
+ * The reactive {@link SpiffeJwtDecoder}, run on the bounded-elastic scheduler because it may block on the source.
  *
  * @author bnasslahsen
  */
-public class SpiffeReactiveJwtDecoder implements ReactiveJwtDecoder {
+final class SpiffeReactiveJwtDecoder implements ReactiveJwtDecoder {
 
     private final SpiffeJwtDecoder decoder;
 
-    /**
-     * Creates a reactive decoder on top of a blocking one.
-     *
-     * @param decoder the JWT-SVID decoder to delegate to
-     */
-    public SpiffeReactiveJwtDecoder(SpiffeJwtDecoder decoder) {
+    SpiffeReactiveJwtDecoder(SpiffeJwtDecoder decoder) {
         this.decoder = decoder;
     }
 
