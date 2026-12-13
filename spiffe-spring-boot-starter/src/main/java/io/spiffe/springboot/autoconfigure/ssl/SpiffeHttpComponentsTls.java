@@ -44,6 +44,7 @@ final class SpiffeHttpComponentsTls {
                     options.getCiphers(), SSLBufferMode.STATIC, HostnameVerificationPolicy.CLIENT,
                     NoopHostnameVerifier.INSTANCE);
         }
+        // Mirrors Boot 4.2's own strategy (HttpComponentsSslBundleTlsStrategy, package-private); recheck on Boot upgrades.
         return new DefaultClientTlsStrategy(bundle.createSslContext(), options.getEnabledProtocols(),
                 options.getCiphers(), SSLBufferMode.STATIC, new DefaultHostnameVerifier());
     }
