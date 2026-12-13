@@ -1,7 +1,5 @@
 package io.spiffe.springboot.autoconfigure.it;
 
-import java.time.Duration;
-
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,12 +8,18 @@ import org.springframework.boot.http.client.HttpComponentsClientHttpRequestFacto
 import org.springframework.boot.http.client.reactive.ClientHttpConnectorBuilder;
 import org.springframework.boot.http.client.reactive.HttpComponentsClientHttpConnectorBuilder;
 import org.springframework.boot.restclient.autoconfigure.RestClientSsl;
+import org.springframework.boot.ssl.SslBundle;
+import org.springframework.boot.ssl.SslBundleRegistry;
+import org.springframework.boot.ssl.SslBundles;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.boot.webclient.autoconfigure.WebClientSsl;
 import org.springframework.web.client.ResourceAccessException;
-import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.reactive.function.client.WebClient;
+
+import java.security.cert.CertificateException;
+import java.time.Duration;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -53,6 +57,12 @@ class HttpComponentsClientIntegrationTest {
     @Autowired
     ClientHttpConnectorBuilder<?> connectorBuilder;
 
+    @Autowired
+    SslBundles bundles;
+
+    @Autowired
+    SslBundleRegistry registry;
+
     @Test
     @DisplayName("a RestClient on Apache HttpClient 5 calls a SPIFFE server, though its SVID carries no DNS name")
     void restClientOnHttpComponents() {
@@ -83,5 +93,18 @@ class HttpComponentsClientIntegrationTest {
 
         assertThatThrownBy(() -> client.get().uri("https://localhost:" + this.port + "/hello").retrieve().body(String.class))
                 .isInstanceOf(ResourceAccessException.class).rootCause().hasMessageContaining("is not one of");
+    }
+
+    @Test
+    @DisplayName("a bundle that is not a SPIFFE bundle keeps HttpClient's hostname verification")
+    void otherBundlesKeepHostnameVerification() {
+        SslBundle spiffe = this.bundles.getBundle("spiffe");
+        // Same key and CA as the spiffe bundle, so the handshake succeeds and only the hostname check can refuse.
+        this.registry.registerBundle("plain", SslBundle.of(spiffe.getStores(), spiffe.getKey()));
+        RestClient client = this.builder.apply(this.ssl.fromBundle("plain")).build();
+
+        assertThatThrownBy(() -> client.get().uri("https://localhost:" + this.port + "/hello").retrieve().body(String.class))
+                .isInstanceOf(ResourceAccessException.class).rootCause().isInstanceOf(CertificateException.class)
+                .hasMessageContaining("No name matching localhost");
     }
 }
