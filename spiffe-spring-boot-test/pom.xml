@@ -30,6 +30,15 @@
             <groupId>org.bouncycastle</groupId>
             <artifactId>bcpkix-jdk18on</artifactId>
         </dependency>
+        <!-- Declared so they match bcpkix: Netty's HTTP/3 codec brings an older bcprov, which would otherwise win. -->
+        <dependency>
+            <groupId>org.bouncycastle</groupId>
+            <artifactId>bcutil-jdk18on</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.bouncycastle</groupId>
+            <artifactId>bcprov-jdk18on</artifactId>
+        </dependency>
         <!-- Mints JWT-SVIDs and their JWKS. java-spiffe brings it at runtime only. -->
         <dependency>
             <groupId>com.nimbusds</groupId>
