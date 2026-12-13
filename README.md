@@ -128,8 +128,8 @@ handshake, so nothing needs a restart. The integration tests rotate both servers
 | `spiffe.workload-api.max-backoff` | `30s` | Reconnect backoff ceiling when the agent restarts |
 | `spiffe.ssl.enabled` | `true` | Register the SSL bundles |
 | `spiffe.ssl.bundle-name` | `spiffe` | Name of the default bundle |
-| `spiffe.ssl.allowed-ids` | any | Peer allow-list enforced by the default bundle's trust manager |
-| `spiffe.ssl.bundles.<name>.allowed-ids` | — | Extra bundles, one allow-list each |
+| `spiffe.ssl.allowed-ids` | the workload's trust domain | Peer allow-list enforced by the default bundle's trust manager; `*` accepts federated trust domains too |
+| `spiffe.ssl.bundles.<name>.allowed-ids` | the workload's trust domain | Extra bundles, one allow-list each |
 | `spiffe.mtls.server.allowed-ids` | — (off) | Caller allow-list enforced by the web filter |
 | `spiffe.mtls.server.mode` | `enforce` | `audit` lets through what the allow-list would refuse and logs it, once a minute per caller, to try an allow-list before enforcing it |
 | `spiffe.mtls.server.rules[n].paths`, `.methods`, `.allowed-ids` | — | Caller allow-list per path and method, tried in order before `allowed-ids` |
@@ -140,15 +140,16 @@ handshake, so nothing needs a restart. The integration tests rotate both servers
 | `spiffe.jwt.client.refresh-margin` | `1m` | Renew a cached JWT-SVID this long before expiry (it is also renewed at half-life, in the background) |
 | `spiffe.jwt.client.cache-size` | `256` | How many audience sets keep a cached JWT-SVID; the least recently used is evicted |
 | `spiffe.jwt.resource-server.audiences` | — | Activates `SpiffeJwtDecoder` |
-| `spiffe.jwt.resource-server.allowed-ids` | any | Accepted caller SPIFFE IDs (exact, `prefix/*`, or `spiffe://trust-domain`) |
+| `spiffe.jwt.resource-server.allowed-ids` | the workload's trust domain | Accepted caller SPIFFE IDs (exact, `prefix/*`, `spiffe://trust-domain`, or `*`) |
 | `spiffe.jwt.resource-server.coexist` | `true` | Keep the application's other `JwtDecoder` for tokens that are not JWT-SVIDs. `false` accepts JWT-SVIDs only |
 | `spiffe.health.min-remaining-ratio` | `0.2` | Health goes DOWN when less than this share of the SVID's lifetime is left |
 | `spiffe.health.min-remaining` | — | A fixed threshold instead of the ratio |
 
-ID patterns accept three forms everywhere:
+ID patterns accept four forms everywhere:
 - an exact ID: `spiffe://td/ns/a/sa/b`
 - a path prefix: `spiffe://td/ns/a/*`
 - a whole trust domain: `spiffe://td`
+- any ID from a trusted bundle, federated trust domains included: `*`
 
 ## Modules
 

@@ -19,6 +19,8 @@ import org.springframework.context.annotation.Configuration;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Supplier;
 
 /**
  * Exposes the SVID as the "spiffe" SSL bundle, so server.ssl.bundle=spiffe or spring.http.clients.ssl.bundle=spiffe is
@@ -47,8 +49,9 @@ public class SpiffeSslAutoConfiguration {
      * <p>
      * The default bundle is named {@code spiffe.ssl.bundle-name} and accepts the peers in
      * {@code spiffe.ssl.allowed-ids}; each entry of {@code spiffe.ssl.bundles} adds a bundle with its own allow-list.
-     * An empty allow-list accepts any SPIFFE ID whose chain verifies against a trusted bundle. A named bundle that
-     * reuses the default bundle's name replaces the default bundle's allow-list.
+     * An empty allow-list accepts the workload's own trust domain only, not the federated ones; {@code *} accepts any
+     * SPIFFE ID whose chain verifies against a trusted bundle. A named bundle that reuses the default bundle's name
+     * replaces the default bundle's allow-list.
      *
      * @param source     the identity source providing the X.509 SVID and bundles
      * @param properties the SPIFFE configuration properties
@@ -61,18 +64,32 @@ public class SpiffeSslAutoConfiguration {
     @ConditionalOnMissingBean
     public SpiffeSslBundleRegistrar spiffeSslBundleRegistrar(SpiffeIdentitySource source, SpiffeProperties properties) {
         SpiffeProperties.Ssl ssl = properties.getSsl();
+        List<String> ownTrustDomain = List.of(source.spiffeId().getTrustDomain().toIdString());
         Map<String, SpiffeIdMatcher> bundles = new LinkedHashMap<>();
         // The matchers read the properties on every handshake, so the lists follow them when they are bound again.
-        bundles.put(ssl.getBundleName(), SpiffeIdMatcher.refreshing(ssl::getAllowedIds));
+        bundles.put(ssl.getBundleName(), SpiffeIdMatcher.refreshing(orElse(ssl::getAllowedIds, ownTrustDomain)));
         ssl.getBundles().forEach((name, bundle) -> {
             List<String> registered = List.copyOf(bundle.getAllowedIds());
-            bundles.put(name, SpiffeIdMatcher.refreshing(() -> {
+            bundles.put(name, SpiffeIdMatcher.refreshing(orElse(() -> {
                 // A bundle that is no longer configured keeps the list it was registered with, rather than none.
                 SpiffeProperties.Ssl.Bundle current = ssl.getBundles().get(name);
                 return (current != null) ? current.getAllowedIds() : registered;
-            }));
+            }, ownTrustDomain)));
         });
         return new SpiffeSslBundleRegistrar(source, bundles);
+    }
+
+    // Empty means the own trust domain until a list is set; after that, empty reaches the matcher, which refuses it.
+    private static Supplier<List<String>> orElse(Supplier<List<String>> allowedIds, List<String> ownTrustDomain) {
+        AtomicBoolean set = new AtomicBoolean();
+        return () -> {
+            List<String> ids = allowedIds.get();
+            if (ids != null && !ids.isEmpty()) {
+                set.set(true);
+                return ids;
+            }
+            return set.get() ? List.of() : ownTrustDomain;
+        };
     }
 
     /** Boot configures Tomcat from a bundle's stores only; this makes Tomcat use the bundle's SSL context instead. */

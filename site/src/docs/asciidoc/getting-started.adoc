@@ -74,7 +74,7 @@ server.ssl.bundle=spiffe
 server.ssl.client-auth=need
 ----
 
-The server now presents the workload's X.509-SVID and accepts any caller whose SVID chains to a trusted bundle.
+The server now presents the workload's X.509-SVID and accepts any caller from its own trust domain whose SVID chains to a trusted bundle.
 When the agent rotates the SVID, the server picks up the new one without a restart.
 That is all you need to ship. To accept only some callers, add an xref:features.adoc#peer-authorization[allow-list] later.
 

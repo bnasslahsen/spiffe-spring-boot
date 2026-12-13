@@ -1,8 +1,11 @@
 package io.spiffe.springboot.autoconfigure.ssl;
 
+import io.spiffe.spiffeid.SpiffeId;
+import io.spiffe.springboot.autoconfigure.SpiffeProperties;
 import io.spiffe.springboot.autoconfigure.SpiffeWorkloadApiAutoConfiguration;
 import io.spiffe.springboot.core.SpiffeIdentitySource;
 import io.spiffe.springboot.core.X509Snapshot;
+import io.spiffe.springboot.core.tls.SpiffeIdMatcher;
 import io.spiffe.springboot.ssl.SpiffeSslBundle;
 import io.spiffe.springboot.test.TestIdentitySource;
 import io.spiffe.springboot.test.TestPki;
@@ -49,6 +52,37 @@ class SpiffeSslAutoConfigurationTest {
                     assertThat(bundles.getBundle("spiffe").getManagers().getKeyManagers()).hasSize(1);
                     assertThat(bundles.getBundle("spiffe").getStores().getTrustStore().size()).isEqualTo(1);
                 });
+    }
+
+    @Test
+    @DisplayName("an empty allow-list accepts the workload's own trust domain only; * accepts a federated one too")
+    void emptyAllowListIsOwnTrustDomain() {
+        SpiffeId own = SpiffeId.parse("spiffe://example.org/orders");
+        SpiffeId federated = SpiffeId.parse("spiffe://partner.org/orders");
+        this.runner.withPropertyValues("spiffe.ssl.bundles.orders.allowed-ids=").run(context -> {
+            SslBundles bundles = context.getBean(SslBundles.class);
+            for (String name : List.of("spiffe", "orders")) {
+                SpiffeIdMatcher allowed = ((SpiffeSslBundle) bundles.getBundle(name)).allowed();
+                assertThat(allowed.matches(own)).isTrue();
+                assertThat(allowed.matches(federated)).isFalse();
+            }
+        });
+        this.runner.withPropertyValues("spiffe.ssl.allowed-ids=*").run(context -> {
+            SpiffeIdMatcher allowed = ((SpiffeSslBundle) context.getBean(SslBundles.class).getBundle("spiffe")).allowed();
+            assertThat(allowed.matches(federated)).isTrue();
+        });
+    }
+
+    @Test
+    @DisplayName("a refresh that empties a list set before keeps that list, rather than falling back to the trust domain")
+    void refreshThatEmptiesKeepsTheList() {
+        this.runner.withPropertyValues("spiffe.ssl.allowed-ids=spiffe://example.org/orders").run(context -> {
+            SpiffeProperties.Ssl ssl = context.getBean(SpiffeProperties.class).getSsl();
+            SpiffeIdMatcher allowed = ((SpiffeSslBundle) context.getBean(SslBundles.class).getBundle("spiffe")).allowed();
+            ssl.setAllowedIds(List.of());
+            assertThat(allowed.matches(SpiffeId.parse("spiffe://example.org/orders"))).isTrue();
+            assertThat(allowed.matches(SpiffeId.parse("spiffe://example.org/billing"))).isFalse();
+        });
     }
 
     @Test

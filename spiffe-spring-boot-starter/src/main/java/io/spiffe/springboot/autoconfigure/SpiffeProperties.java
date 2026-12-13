@@ -266,7 +266,7 @@ public class SpiffeProperties {
         /** Name of the default bundle, as used in server.ssl.bundle or spring.http.clients.ssl.bundle. */
         private String bundleName = "spiffe";
 
-        /** Peer SPIFFE IDs the default bundle's trust manager accepts; empty accepts any ID from a trusted bundle. */
+        /** Peer SPIFFE IDs the default bundle's trust manager accepts; empty means the workload's trust domain, * any. */
         private List<String> allowedIds = new ArrayList<>();
 
         /** Extra named bundles with their own peer allow-list, typically one per upstream service. */
@@ -312,7 +312,8 @@ public class SpiffeProperties {
 
         /**
          * Returns the peer SPIFFE ID patterns the default bundle's trust manager accepts
-         * ({@code spiffe.ssl.allowed-ids}); empty by default, which accepts any ID from a trusted bundle.
+         * ({@code spiffe.ssl.allowed-ids}); empty by default, which accepts the workload's own trust domain only.
+         * {@code *} accepts any ID from a trusted bundle, federated trust domains included.
          * <p>
          * Each entry is an exact SPIFFE ID, a path prefix ending in {@code /*}, or a bare
          * {@code spiffe://<trust-domain>} accepting the whole trust domain.
@@ -326,7 +327,7 @@ public class SpiffeProperties {
         /**
          * Sets the peer SPIFFE ID patterns the default bundle's trust manager accepts ({@code spiffe.ssl.allowed-ids}).
          *
-         * @param allowedIds the allowed peer SPIFFE ID patterns; empty accepts any ID from a trusted bundle
+         * @param allowedIds the allowed peer SPIFFE ID patterns; empty accepts the workload's own trust domain
          */
         public void setAllowedIds(List<String> allowedIds) {
             this.allowedIds = allowedIds;
@@ -362,8 +363,8 @@ public class SpiffeProperties {
 
             /**
              * Returns the peer SPIFFE ID patterns this bundle's trust manager accepts
-             * ({@code spiffe.ssl.bundles.<name>.allowed-ids}); empty by default, which accepts any ID from a trusted
-             * bundle.
+             * ({@code spiffe.ssl.bundles.<name>.allowed-ids}); empty by default, which accepts the workload's own trust
+             * domain only; {@code *} accepts any ID from a trusted bundle.
              *
              * @return the mutable list of allowed peer SPIFFE ID patterns
              */
@@ -375,7 +376,7 @@ public class SpiffeProperties {
              * Sets the peer SPIFFE ID patterns this bundle's trust manager accepts
              * ({@code spiffe.ssl.bundles.<name>.allowed-ids}).
              *
-             * @param allowedIds the allowed peer SPIFFE ID patterns; empty accepts any ID from a trusted bundle
+             * @param allowedIds the allowed peer SPIFFE ID patterns; empty accepts the workload's own trust domain
              */
             public void setAllowedIds(List<String> allowedIds) {
                 this.allowedIds = allowedIds;
@@ -751,7 +752,7 @@ public class SpiffeProperties {
             /** Audiences this application accepts; setting any activates the SPIFFE JwtDecoder. */
             private List<String> audiences = new ArrayList<>();
 
-            /** Caller SPIFFE IDs accepted; empty accepts any ID from a trusted bundle. */
+            /** Caller SPIFFE IDs accepted; empty means the workload's own trust domain, * any trusted ID. */
             private List<String> allowedIds = new ArrayList<>();
 
             /** Keep the application's other JwtDecoder for tokens that are not JWT-SVIDs, and route between the two. */
@@ -802,7 +803,8 @@ public class SpiffeProperties {
 
             /**
              * Returns the caller SPIFFE ID patterns accepted ({@code spiffe.jwt.resource-server.allowed-ids}); empty by
-             * default, which accepts any ID from a trusted bundle.
+             * default, which accepts the workload's own trust domain only; {@code *} accepts any ID from a trusted
+             * bundle.
              *
              * @return the mutable list of accepted caller SPIFFE ID patterns
              */
@@ -813,7 +815,7 @@ public class SpiffeProperties {
             /**
              * Sets the caller SPIFFE ID patterns accepted ({@code spiffe.jwt.resource-server.allowed-ids}).
              *
-             * @param allowedIds the accepted caller SPIFFE ID patterns; empty accepts any ID from a trusted bundle
+             * @param allowedIds the accepted caller SPIFFE ID patterns; empty accepts the workload's own trust domain
              */
             public void setAllowedIds(List<String> allowedIds) {
                 this.allowedIds = allowedIds;

@@ -64,7 +64,7 @@ Anything in Spring Boot that accepts a bundle name accepts it:
 To restrict which peers the `spiffe` bundle accepts, set `spiffe.ssl.allowed-ids` (<<id-patterns,patterns>>).
 It applies during the TLS handshake on both sides: a server using the bundle refuses other clients, and a client using it refuses other servers.
 Tomcat, Jetty and Reactor Netty all enforce it.
-An empty list accepts any SVID that chains to a trusted bundle.
+An empty list accepts SVIDs from the workload's own trust domain only, not from the trust domains the agent federates with; `*` accepts any SVID that chains to a trusted bundle.
 The check also runs when a TLS session is resumed; see the xref:faq.adoc#resumed-sessions[FAQ].
 
 [[rotation]]
@@ -141,7 +141,7 @@ Exclude paths only apply to canonical request paths. A path with `.` or `..` seg
 [[id-patterns]]
 === ID patterns
 
-Every `allowed-ids` property in the starter accepts three forms:
+Every `allowed-ids` property in the starter accepts four forms:
 
 [cols="2,3",options="header"]
 |===
@@ -149,7 +149,10 @@ Every `allowed-ids` property in the starter accepts three forms:
 | `spiffe://example.org/ns/a/sa/b` | exactly that workload
 | `spiffe://example.org/ns/a/*` | any ID under that path
 | `spiffe://example.org` | any ID in the trust domain
+| `*` | any ID from a trusted bundle, federated trust domains included
 |===
+
+An empty `spiffe.ssl.allowed-ids`, `spiffe.ssl.bundles.<name>.allowed-ids` or `spiffe.jwt.resource-server.allowed-ids` accepts the workload's own trust domain only, as java-spiffe makes accepting any ID an explicit choice; write `*` to accept federated trust domains too.
 
 Patterns are checked at startup: an invalid one fails the application rather than silently matching nothing.
 
@@ -215,7 +218,7 @@ Spring Cloud's configuration refresh does that for every `@ConfigurationProperti
 If a new list is invalid, the last valid one stays in force and a warning is logged.
 A mistake in a refresh neither opens the application nor closes it.
 
-An empty list means "any SPIFFE ID", so a refresh that would empty a list that was not empty, or remove every rule and list, is ignored the same way, with a warning: only a restart opens an application.
+An empty list accepts more than a list with entries (any SPIFFE ID for the mTLS lists, the workload's trust domain for the SSL bundles), so a refresh that would empty a list that was not empty, or remove every rule and list, is ignored the same way, with a warning: only a restart opens an application.
 A list is bound from one property source, so a refresh must carry a whole rule, not one of its fields.
 
 Bundles are registered at startup: adding or removing an entry of `spiffe.ssl.bundles` needs a restart.
