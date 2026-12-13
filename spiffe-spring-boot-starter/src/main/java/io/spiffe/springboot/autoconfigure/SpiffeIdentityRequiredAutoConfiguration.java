@@ -1,7 +1,6 @@
 package io.spiffe.springboot.autoconfigure;
 
 import io.spiffe.springboot.core.SpiffeIdentitySource;
-import io.spiffe.springboot.core.exception.SpiffeIdentityException;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBooleanProperty;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
@@ -16,6 +15,9 @@ import org.springframework.core.env.Environment;
  * configured for an application whose agent socket is missing would silently restrict nobody. This configuration turns
  * that into a startup failure. It is active unless {@code spiffe.enabled=false} or
  * {@code spiffe.workload-api.required=false}.
+ * <p>
+ * This only happens on the known-socket fallback: when {@code spiffe.workload-api.socket} or
+ * {@code SPIFFE_ENDPOINT_SOCKET} is set, the identity source is always created and startup fails without an SVID.
  *
  * @author bnasslahsen
  */
@@ -32,12 +34,9 @@ public class SpiffeIdentityRequiredAutoConfiguration {
         }
     }
 
+    // SpiffeIdentityRequiredFailureAnalyzer turns this into Boot's startup failure report.
     @Bean
     MissingIdentity spiffeMissingIdentity(Environment environment) {
-        throw new SpiffeIdentityException(OnRestrictionsWithoutIdentityCondition.restrictions(environment)
-                + " would not be enforced: there is no SPIFFE identity, because no Workload API socket is configured"
-                + " (spiffe.workload-api.socket, SPIFFE_ENDPOINT_SOCKET) or found at a known path. Mount the agent"
-                + " socket, or set spiffe.workload-api.required=false to start without SPIFFE, for example on a"
-                + " developer machine");
+        throw new SpiffeIdentityRequiredException(OnRestrictionsWithoutIdentityCondition.restrictions(environment));
     }
 }
