@@ -57,7 +57,7 @@ class SpiffeTlsTest {
 
     @Test
     @DisplayName("accepts an SVID from a trusted bundle")
-    void accepts() throws Exception {
+    void accepts() {
         X509Snapshot own = this.pki.snapshot(BOB);
         X509Certificate[] alice = this.pki.issue(ALICE).chain();
         assertThatCode(() -> trusting(own.bundles(), SpiffeIdMatcher.any()).verify(alice)).doesNotThrowAnyException();

@@ -12,7 +12,6 @@ import org.springframework.boot.ssl.SslBundles;
 import org.springframework.boot.web.server.Http2;
 import org.springframework.boot.web.server.Ssl;
 import org.springframework.boot.web.server.WebServerFactoryCustomizer;
-import org.springframework.util.StringUtils;
 import reactor.netty.http.server.HttpServer;
 import reactor.netty.tcp.SslProvider;
 
@@ -47,8 +46,8 @@ final class SpiffeNettySslCustomizer implements WebServerFactoryCustomizer<Netty
     }
 
     private HttpServer customize(HttpServer server, Ssl ssl, Http2 http2) {
-        if (!Ssl.isEnabled(ssl) || !StringUtils.hasText(ssl.getBundle())
-                || !(this.bundles.getBundle(ssl.getBundle()) instanceof SpiffeSslBundle bundle)) {
+        String name = Ssl.isEnabled(ssl) ? ssl.getBundle() : null;
+        if (name == null || name.isBlank() || !(this.bundles.getBundle(name) instanceof SpiffeSslBundle bundle)) {
             return server;
         }
         ClientAuth clientAuth = Ssl.ClientAuth.map(ssl.getClientAuth(), ClientAuth.NONE, ClientAuth.OPTIONAL,

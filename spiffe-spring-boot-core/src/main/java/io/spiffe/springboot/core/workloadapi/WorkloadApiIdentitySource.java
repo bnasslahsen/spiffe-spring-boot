@@ -1,7 +1,6 @@
 package io.spiffe.springboot.core.workloadapi;
 
 import io.grpc.Context;
-import io.spiffe.bundle.jwtbundle.JwtBundleSet;
 import io.spiffe.exception.SocketEndpointAddressException;
 import io.spiffe.springboot.core.AbstractSpiffeIdentitySource;
 import io.spiffe.springboot.core.X509Snapshot;
@@ -135,7 +134,7 @@ public final class WorkloadApiIdentitySource extends AbstractSpiffeIdentitySourc
         this.options = options;
         this.description = description;
         client.watchX509Context(watcher("X.509 SVID", context -> publishX509(toSnapshot(context))));
-        client.watchJwtBundles(watcher("JWT bundles", (JwtBundleSet bundles) -> publishJwtBundles(bundles)));
+        client.watchJwtBundles(watcher("JWT bundles", this::publishJwtBundles));
         awaitFirstUpdate(options.initTimeout(), "the Workload API at " + description);
         log.info(() -> "SPIFFE identity " + spiffeId() + " obtained from the Workload API at " + description);
     }
