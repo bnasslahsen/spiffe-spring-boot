@@ -2,6 +2,8 @@ package io.spiffe.springboot.core;
 
 import io.spiffe.bundle.jwtbundle.JwtBundleSet;
 
+import java.time.Duration;
+
 /**
  * Notified when the identity rotates.
  * <p>
@@ -28,5 +30,27 @@ public interface SpiffeIdentityListener {
      * @param bundles the new JWT bundle set, which {@link SpiffeIdentitySource#jwtBundles()} already returns
      */
     default void onJwtBundlesUpdate(JwtBundleSet bundles) {
+    }
+
+    /**
+     * Called when the source reports an error it recovers from on its own, such as a Workload API watch that broke and
+     * is being retried. The identity already held stays current.
+     * <p>
+     * Does nothing by default.
+     *
+     * @param error what the source reported
+     */
+    default void onSourceError(Throwable error) {
+    }
+
+    /**
+     * Called after the source asked its backend for a JWT-SVID. A JWT-SVID served from the cache is not reported.
+     * <p>
+     * Does nothing by default.
+     *
+     * @param elapsed how long the backend took
+     * @param failure what the backend threw, or {@code null} when it issued the JWT-SVID
+     */
+    default void onJwtSvidFetch(Duration elapsed, Throwable failure) {
     }
 }

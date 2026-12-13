@@ -18,6 +18,9 @@ Every feature also requires `spiffe.enabled` (`true` by default), and all of the
 | <<jwt-svid-client,JWT-SVID client support>> | always as beans; on every client with `spiffe.jwt.client.auto-apply=true`
 | <<jwt-svid-resource-server,JWT-SVID resource server>> | Spring Security's `JwtDecoder` is on the classpath and `spiffe.jwt.resource-server.audiences` is set
 | <<actuator,Health and info>> | Actuator is on the classpath
+| <<metrics,Metrics>> | Micrometer is on the classpath
+| <<rotation-event,Rotation event>> | always
+| <<failure-analysis,Startup failure analysis>> | always
 |===
 
 [[identity-source]]
@@ -348,6 +351,62 @@ With Actuator present, the starter contributes:
 
 Disable either one the usual Spring Boot way: `management.health.spiffe.enabled=false` or `management.info.spiffe.enabled=false`.
 Spring Boot's own SSL health and info contributors list the `spiffe` bundle too; they only report a certificate once it has expired, while the `spiffe` indicator warns before.
+
+[[metrics]]
+== Metrics
+
+With Micrometer present, as it is with Actuator, the starter registers these meters in the application's `MeterRegistry`:
+
+[cols="2,2,4",options="header"]
+|===
+| Meter | Type | Meaning
+
+| `spiffe.x509.svid.remaining` | gauge, seconds | Time until the current X.509 SVID expires. A value that keeps falling towards zero means rotation has stalled
+| `spiffe.x509.svid.rotations` | counter | SVIDs replaced since startup
+| `spiffe.source.errors` | counter | Errors the identity source reported and recovered from, such as a broken Workload API watch
+| `spiffe.jwt.svid.fetch` | timer, tag `outcome` (`success` or `failure`) | JWT-SVID requests sent to the agent. A JWT-SVID served from the cache is not counted
+| `spiffe.peer.denied` | counter, tags `status` (`401` or `403`) and `mode` (`enforce`, or `audit` for a request <<audit-mode,audit mode>> let through) | Requests refused by the <<peer-authorization,peer authorization filter>>
+|===
+
+No meter has a SPIFFE ID or a request path as a tag, so the number of time series does not grow with the number of callers.
+A typical alert is `spiffe_x509_svid_remaining_seconds` below a fifth of your SVID lifetime.
+
+Turn them off the Spring Boot way, with `management.metrics.enable.spiffe=false`.
+
+To do something else with refused requests, such as writing an audit record, define a `SpiffePeerDenialListener` bean. It receives the status, the caller's SPIFFE ID when there is one, the method, the path, and whether the request was refused or <<audit-mode,audit mode>> let it through:
+
+[source,java]
+----
+@Bean
+SpiffePeerDenialListener auditDenials() {
+    return denial -> log.warn("refused {} {} from {} with {}", denial.method(), denial.path(), denial.peer(), denial.status());
+}
+----
+
+[[rotation-event]]
+== Rotation event
+
+Each time the X.509 SVID is replaced, the starter publishes a `SpiffeSvidRotatedEvent`:
+
+[source,java]
+----
+@EventListener
+void onRotation(SpiffeSvidRotatedEvent event) {
+    log.info("new SVID for {} expires {}", event.getSpiffeId(), event.getExpiresAt());
+}
+----
+
+The new SVID is already in use when the listener runs, so nothing has to be done for TLS. Use the event for what the starter cannot know about, such as a connection pool that should drop connections opened with the old certificate.
+An update that only changes trust bundles does not publish the event, and neither does the first SVID obtained at startup.
+Listeners run on the identity source's notification thread: a slow one delays later notifications.
+
+[[failure-analysis]]
+== Startup failure analysis
+
+Two startup failures are reported the Spring Boot way, as a description and an action in place of a stack trace:
+
+* no SVID arrived from the Workload API within `spiffe.workload-api.init-timeout`, or the configured socket address is invalid;
+* something uses the `spiffe` SSL bundle, for example `server.ssl.bundle=spiffe`, but the bundle was never registered, because no Workload API socket was found or `spiffe.enabled` or `spiffe.ssl.enabled` is `false`.
 
 [[replacing-beans]]
 == Replacing the starter's beans

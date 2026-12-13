@@ -14,9 +14,11 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Consumer;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -83,7 +85,7 @@ public abstract class AbstractSpiffeIdentitySource implements SpiffeIdentitySour
      * @throws IllegalArgumentException if {@code jwtCacheSize} is less than 1
      */
     protected AbstractSpiffeIdentitySource(Duration jwtRefreshMargin, int jwtCacheSize) {
-        this.jwtCache = new JwtSvidCache(this::doFetchJwtSvid, jwtRefreshMargin, Clock.systemUTC(), jwtCacheSize,
+        this.jwtCache = new JwtSvidCache(this::timedFetchJwtSvid, jwtRefreshMargin, Clock.systemUTC(), jwtCacheSize,
                 this.jwtRefresher);
     }
 
@@ -183,6 +185,43 @@ public abstract class AbstractSpiffeIdentitySource implements SpiffeIdentitySour
         } catch (InterruptedException ex) {
             Thread.currentThread().interrupt();
             throw new SpiffeIdentityException("interrupted waiting for the first X.509 SVID from " + where, ex);
+        }
+    }
+
+    /**
+     * Tells the listeners, asynchronously, about an error this source recovers from on its own.
+     *
+     * @param error what went wrong
+     */
+    protected void publishError(Throwable error) {
+        notifyListeners(l -> l.onSourceError(error));
+    }
+
+    private JwtSvid timedFetchJwtSvid(String audience, String... extraAudiences) {
+        long start = System.nanoTime();
+        try {
+            JwtSvid svid = doFetchJwtSvid(audience, extraAudiences);
+            notifyJwtSvidFetch(start, null);
+            return svid;
+        } catch (RuntimeException ex) {
+            notifyJwtSvidFetch(start, ex);
+            throw ex;
+        }
+    }
+
+    private void notifyJwtSvidFetch(long start, Throwable failure) {
+        Duration elapsed = Duration.ofNanos(System.nanoTime() - start);
+        notifyListeners(l -> l.onJwtSvidFetch(elapsed, failure));
+    }
+
+    private void notifyListeners(Consumer<SpiffeIdentityListener> notification) {
+        if (this.listeners.isEmpty()) {
+            return;
+        }
+        try {
+            this.notifier.execute(() -> this.listeners.forEach(l -> safely(() -> notification.accept(l))));
+        } catch (RejectedExecutionException ex) {
+            // The source is closed; nobody is left to tell.
         }
     }
 

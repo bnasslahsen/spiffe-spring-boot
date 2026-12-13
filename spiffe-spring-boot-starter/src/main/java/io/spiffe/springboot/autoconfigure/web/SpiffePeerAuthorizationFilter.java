@@ -11,6 +11,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * Records the mTLS caller's SPIFFE ID on the request and, when an allow-list is set, refuses everyone else with 403.
@@ -45,6 +46,8 @@ public class SpiffePeerAuthorizationFilter extends OncePerRequestFilter {
 
     private final SpiffeAuditLog audit;
 
+    private final AtomicReference<List<SpiffePeerDenialListener>> denialListeners = new AtomicReference<>(List.of());
+
     /**
      * Creates a filter that enforces the given allow-list outside the given exclude paths.
      *
@@ -73,6 +76,16 @@ public class SpiffePeerAuthorizationFilter extends OncePerRequestFilter {
         this.audit = auditOnly ? new SpiffeAuditLog() : null;
     }
 
+    /**
+     * Sets who is told about each refused request. The auto-configuration passes every
+     * {@link SpiffePeerDenialListener} bean.
+     *
+     * @param denialListeners the listeners, called in order
+     */
+    public void setDenialListeners(List<SpiffePeerDenialListener> denialListeners) {
+        this.denialListeners.set(List.copyOf(denialListeners));
+    }
+
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
@@ -86,6 +99,9 @@ public class SpiffePeerAuthorizationFilter extends OncePerRequestFilter {
             chain.doFilter(request, response);
             return;
         }
+        int status = peer.isEmpty() ? HttpServletResponse.SC_UNAUTHORIZED : HttpServletResponse.SC_FORBIDDEN;
+        SpiffePeers.denied(this.denialListeners.get(), status, peer.orElse(null), request.getMethod(),
+                request.getRequestURI(), this.audit == null);
         if (this.audit != null) {
             this.audit.refused(request.getMethod(), request.getRequestURI(), peer);
             chain.doFilter(request, response);

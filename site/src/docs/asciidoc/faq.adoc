@@ -29,7 +29,7 @@ No. It works wherever a SPIFFE agent serves the Workload API: VMs, bare metal or
 
 If no socket is configured or found, no SPIFFE feature switches on and the app starts exactly as it would without the starter.
 If the configuration restricts callers (an allow-list or a JWT audience), startup fails instead, because nothing would enforce it: set `spiffe.workload-api.required=false` in your local profile to start anyway.
-If you set `server.ssl.bundle=spiffe` anyway, startup fails because the bundle does not exist, so keep that property in a profile that only production uses.
+If you set `server.ssl.bundle=spiffe` anyway, startup fails because the bundle does not exist, and the failure report says so; keep that property in a profile that only production uses.
 
 To test or run the SPIFFE features themselves without an agent, add `spiffe-spring-boot-test` in the `test` scope and set `spiffe.test.identity`: see xref:getting-started.adoc#testing[Testing without an agent].
 
