@@ -153,6 +153,73 @@ Every `allowed-ids` property in the starter accepts three forms:
 
 Patterns are checked at startup: an invalid one fails the application rather than silently matching nothing.
 
+[[authorization-rules]]
+=== Rules per path
+
+One list for the whole application is rarely enough.
+Rules give some paths their own list, for applications that do not use Spring Security; with Spring Security, write these rules in its `authorizeHttpRequests` with <<spring-security,`SpiffeAuthorizationManagers`>> instead, and leave `rules` empty.
+The rules are the starter's default `SpiffeAuthorizationPolicy`, so <<authorization-policy,your own policy>> replaces them:
+
+[source,yaml,indent=0]
+----
+spiffe:
+  mtls:
+    server:
+      rules:
+        - paths: /admin/**
+          allowed-ids: spiffe://example.org/ns/ops/*
+        - paths: /orders/**
+          methods: POST,DELETE
+          allowed-ids: spiffe://example.org/ns/shop/sa/batch
+      allowed-ids: spiffe://example.org/ns/shop/*    # everything else
+----
+
+* Rules are tried in order, and the first whose paths match decides. `allowed-ids` covers what no rule matches; when it is empty, those requests are not checked.
+* `methods` is optional. Above, only the batch job may write orders, and the whole `shop` namespace may read them.
+* A rule needs at least one path and at least one ID. Startup fails otherwise.
+* `exclude-paths` comes first: an excluded path is never checked.
+
+Paths are relative to the context path and use the syntax of Spring MVC and WebFlux mappings.
+They are matched the way those frameworks match a request to a handler: each segment is decoded and its `;parameters` dropped, so `/%61dmin/x` and `/admin;v=1/x` are under the `/admin/**` rule.
+A path that could still be read in two ways is refused for every caller while rules are in place: one with a `.` or `..` segment, `//`, a backslash, or an encoded `/`, `\`, `.` or `%`.
+
+[[authorization-policy]]
+=== Your own policy
+
+The filter takes its decisions from a `SpiffeAuthorizationPolicy`.
+Define a bean of that type and it replaces the lists and rules above, for example to ask a policy engine:
+
+[source,java,indent=0]
+----
+@Bean
+SpiffeAuthorizationPolicy policy(Entitlements entitlements) {
+	return request -> request.hasPeer()
+			&& entitlements.allows(request.peer(), request.method(), request.path())
+			? Decision.allow() : Decision.deny("not entitled");
+}
+----
+
+`request.peer()` is `null` when the caller presented no SVID.
+A refusal becomes a 401 for such a caller and a 403 for the others.
+`exclude-paths` still applies before the policy is asked.
+The policy runs on the request thread, so one that calls a remote service should cache its answers.
+`request.path()` is the path as the caller sent it, not decoded: a policy that matches on it needs the same care as the rules above.
+
+[[refreshing-lists]]
+=== Changing the lists while the application runs
+
+`spiffe.mtls.server.allowed-ids`, `spiffe.mtls.server.rules`, `spiffe.ssl.allowed-ids` and `spiffe.ssl.bundles.<name>.allowed-ids` are read from the bound configuration properties on every request and every handshake.
+When something binds those properties again, the new lists apply at once, with no restart.
+Spring Cloud's configuration refresh does that for every `@ConfigurationProperties` bean; the starter does not depend on it.
+
+If a new list is invalid, the last valid one stays in force and a warning is logged.
+A mistake in a refresh neither opens the application nor closes it.
+
+An empty list means "any SPIFFE ID", so a refresh that would empty a list that was not empty, or remove every rule and list, is ignored the same way, with a warning: only a restart opens an application.
+A list is bound from one property source, so a refresh must carry a whole rule, not one of its fields.
+
+Bundles are registered at startup: adding or removing an entry of `spiffe.ssl.bundles` needs a restart.
+
 [[spiffe-peer]]
 == Knowing who called: `@SpiffePeer`
 

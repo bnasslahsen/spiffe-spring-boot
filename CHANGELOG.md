@@ -29,6 +29,14 @@
   `SpiffeServerHttpSecurity.spiffeX509()` is the WebFlux counterpart.
 - The `spiffeAuthz` bean (`SpiffeAuthorization`) for method security:
   `@PreAuthorize("@spiffeAuthz.hasId(authentication, 'spiffe://example.org/ns/ops/*')")`.
+- Rules per path for inbound mTLS: `spiffe.mtls.server.rules[n]` with `paths`, optional `methods` and `allowed-ids`,
+  tried in order before `spiffe.mtls.server.allowed-ids`. Paths are matched as Spring MVC and WebFlux match them, and
+  a path that could be read in two ways is refused while rules are in place.
+- `SpiffeAuthorizationPolicy`: the decision the peer filters ask for. An application bean of that type replaces the
+  lists and rules, for example to ask a policy engine.
+- The allow-lists follow their configuration properties when these are bound again (for example by Spring Cloud's
+  refresh), with no restart: the mTLS list and rules, and the SSL bundles' `allowed-ids`. An invalid new list is
+  ignored with a warning. New in the core: `SpiffeIdMatcher.refreshing(...)`.
 - SonarCloud analysis in CI, with JaCoCo coverage aggregated across modules (`./mvnw verify -Pcoverage`).
 
 ### Changed

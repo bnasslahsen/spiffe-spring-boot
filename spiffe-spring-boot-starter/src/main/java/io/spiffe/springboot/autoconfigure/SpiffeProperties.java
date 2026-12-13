@@ -428,6 +428,101 @@ public class SpiffeProperties {
             private List<String> excludePaths;
 
             /**
+             * Rules per path, tried in order before allowed-ids: the first rule that matches a request decides who
+             * may make it.
+             */
+            private List<Rule> rules = new ArrayList<>();
+
+            /**
+             * Returns the rules per path ({@code spiffe.mtls.server.rules}); empty by default.
+             *
+             * @return the mutable list of rules, in the order they are tried
+             */
+            public List<Rule> getRules() {
+                return this.rules;
+            }
+
+            /**
+             * Sets the rules per path ({@code spiffe.mtls.server.rules}).
+             *
+             * @param rules the rules, in the order they are tried
+             */
+            public void setRules(List<Rule> rules) {
+                this.rules = rules;
+            }
+
+            /**
+             * Who may call some paths.
+             * <p>
+             * Bound from {@code spiffe.mtls.server.rules[n]}.
+             */
+            public static class Rule {
+
+                /** Path patterns the rule covers, relative to the context path, such as /admin/**. */
+                private List<String> paths = new ArrayList<>();
+
+                /** HTTP methods the rule covers. Empty covers all methods. */
+                private List<String> methods = new ArrayList<>();
+
+                /** Client SPIFFE IDs allowed to make the requests the rule covers. At least one. */
+                private List<String> allowedIds = new ArrayList<>();
+
+                /**
+                 * Returns the path patterns the rule covers ({@code paths}).
+                 *
+                 * @return the mutable list of path patterns
+                 */
+                public List<String> getPaths() {
+                    return this.paths;
+                }
+
+                /**
+                 * Sets the path patterns the rule covers ({@code paths}).
+                 *
+                 * @param paths the path patterns, relative to the context path
+                 */
+                public void setPaths(List<String> paths) {
+                    this.paths = paths;
+                }
+
+                /**
+                 * Returns the HTTP methods the rule covers ({@code methods}); empty covers all.
+                 *
+                 * @return the mutable list of HTTP methods
+                 */
+                public List<String> getMethods() {
+                    return this.methods;
+                }
+
+                /**
+                 * Sets the HTTP methods the rule covers ({@code methods}).
+                 *
+                 * @param methods the HTTP methods; empty covers all
+                 */
+                public void setMethods(List<String> methods) {
+                    this.methods = methods;
+                }
+
+                /**
+                 * Returns the client SPIFFE ID patterns allowed by the rule ({@code allowed-ids}).
+                 *
+                 * @return the mutable list of allowed client SPIFFE ID patterns
+                 */
+                public List<String> getAllowedIds() {
+                    return this.allowedIds;
+                }
+
+                /**
+                 * Sets the client SPIFFE ID patterns allowed by the rule ({@code allowed-ids}).
+                 *
+                 * @param allowedIds the allowed client SPIFFE ID patterns; at least one
+                 */
+                public void setAllowedIds(List<String> allowedIds) {
+                    this.allowedIds = allowedIds;
+                }
+            }
+
+            /**
              * Returns the client SPIFFE ID patterns allowed to call this application
              * ({@code spiffe.mtls.server.allowed-ids}); empty by default, which disables enforcement.
              *

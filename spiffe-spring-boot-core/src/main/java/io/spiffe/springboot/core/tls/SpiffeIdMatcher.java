@@ -6,9 +6,15 @@ import io.spiffe.spiffeid.SpiffeId;
 import io.spiffe.spiffeid.TrustDomain;
 
 import java.security.cert.X509Certificate;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Objects;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  * Decides which peer SPIFFE IDs are acceptable: exact IDs, whole trust domains, or path prefixes ending in /*.
@@ -26,7 +32,8 @@ import java.util.function.Predicate;
  * An empty pattern list matches any ID. A null ID never matches. The matcher only authorizes an ID: it must be applied
  * to an ID whose certificate chain or token signature has already been verified.
  * <p>
- * Instances are immutable and thread-safe.
+ * Instances are thread-safe. One made by {@link #of} is immutable; one made by {@link #refreshing} follows its
+ * source of patterns.
  *
  * @author bnasslahsen
  */
@@ -36,13 +43,86 @@ public final class SpiffeIdMatcher implements Predicate<SpiffeId>, SpiffeIdVerif
 
     private static final SpiffeIdMatcher ANY = new SpiffeIdMatcher(List.of());
 
+    private static final Logger log = Logger.getLogger(SpiffeIdMatcher.class.getName());
+
     private final List<String> patterns;
 
     private final List<Predicate<SpiffeId>> rules;
 
+    /** Where a refreshing matcher reads its patterns; {@code null} for a fixed one. */
+    private final Supplier<? extends Collection<String>> source;
+
+    /** The fixed matcher a refreshing one currently stands for. */
+    private final AtomicReference<SpiffeIdMatcher> current = new AtomicReference<>();
+
+    /** The last patterns a refreshing matcher refused, so that each mistake is logged once. */
+    private final AtomicReference<List<String>> refused = new AtomicReference<>();
+
     private SpiffeIdMatcher(List<String> patterns) {
         this.patterns = List.copyOf(patterns);
         this.rules = this.patterns.stream().map(SpiffeIdMatcher::rule).toList();
+        this.source = null;
+    }
+
+    private SpiffeIdMatcher(Supplier<? extends Collection<String>> source) {
+        this.patterns = List.of();
+        this.rules = List.of();
+        this.source = source;
+        // Invalid patterns fail here, as they do for a fixed matcher.
+        this.current.set(of(source.get()));
+    }
+
+    /**
+     * Returns a matcher that follows a source of patterns, for an allow-list that can change while the application
+     * runs, such as a configuration property that is bound again.
+     * <p>
+     * The source is read on every match, and the patterns are parsed again only when they differ from the last ones.
+     * The first patterns are validated here. If later ones are invalid, the matcher keeps the last valid ones and logs
+     * a warning: a typing mistake in a refresh neither opens the list nor closes it. Since an empty list accepts any
+     * SPIFFE ID, a refresh that empties a non-empty list is refused the same way; only a restart opens a list.
+     *
+     * @param source supplies the current patterns; {@code null} or empty means any SPIFFE ID
+     * @return a matcher for the source's current patterns
+     * @throws IllegalArgumentException                     if a first pattern is null or does not start with spiffe://
+     * @throws io.spiffe.exception.InvalidSpiffeIdException if a first pattern is not a valid SPIFFE ID or trust domain
+     */
+    public static SpiffeIdMatcher refreshing(Supplier<? extends Collection<String>> source) {
+        return new SpiffeIdMatcher(Objects.requireNonNull(source, "source"));
+    }
+
+    /** The fixed matcher to apply now: this one, or for a refreshing matcher the one for the source's patterns. */
+    private SpiffeIdMatcher resolve() {
+        if (this.source == null) {
+            return this;
+        }
+        SpiffeIdMatcher last = this.current.get();
+        Collection<String> read = this.source.get();
+        // Compared as they are, without a copy: this runs on every match.
+        List<?> seen = (read == null) ? List.of() : (read instanceof List<?> list) ? list : new ArrayList<>(read);
+        if (last.patterns.equals(seen)) {
+            return last;
+        }
+        // A copy that may hold a null, which List.copyOf would refuse before the patterns are validated.
+        List<String> now = (read == null) ? List.of() : new ArrayList<>(read);
+        if (now.isEmpty() && !last.patterns.isEmpty()) {
+            if (!now.equals(this.refused.getAndSet(now))) {
+                log.warning(() -> "ignoring the new empty list of allowed SPIFFE IDs, which would accept any SPIFFE ID; "
+                        + "still accepting " + last + ". Restart the application to accept any SPIFFE ID");
+            }
+            return last;
+        }
+        try {
+            SpiffeIdMatcher next = of(now);
+            this.current.set(next);
+            log.info(() -> "allowed SPIFFE IDs changed from " + last + " to " + next);
+            return next;
+        } catch (RuntimeException ex) {
+            if (!now.equals(this.refused.getAndSet(now))) {
+                log.log(Level.WARNING, "ignoring the new allowed SPIFFE IDs " + now + ", which are not valid; still "
+                        + "accepting " + last, ex);
+            }
+            return last;
+        }
     }
 
     /**
@@ -95,7 +175,7 @@ public final class SpiffeIdMatcher implements Predicate<SpiffeId>, SpiffeIdVerif
      * @return {@code true} if the matcher has no patterns and so accepts any non-null ID
      */
     public boolean isAny() {
-        return this.patterns.isEmpty();
+        return resolve().patterns.isEmpty();
     }
 
     /**
@@ -113,10 +193,11 @@ public final class SpiffeIdMatcher implements Predicate<SpiffeId>, SpiffeIdVerif
         if (id == null) {
             return false;
         }
-        if (isAny()) {
+        SpiffeIdMatcher matcher = resolve();
+        if (matcher.patterns.isEmpty()) {
             return true;
         }
-        return this.rules.stream().anyMatch(rule -> rule.test(id));
+        return matcher.rules.stream().anyMatch(rule -> rule.test(id));
     }
 
     /**
@@ -156,6 +237,7 @@ public final class SpiffeIdMatcher implements Predicate<SpiffeId>, SpiffeIdVerif
 
     @Override
     public String toString() {
-        return isAny() ? "any SPIFFE ID" : "one of " + this.patterns;
+        SpiffeIdMatcher matcher = resolve();
+        return matcher.patterns.isEmpty() ? "any SPIFFE ID" : "one of " + matcher.patterns;
     }
 }
