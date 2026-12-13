@@ -195,7 +195,7 @@ It is built to be added to an application that already has a login:
 * a request with no client certificate, or with one that is not an X.509-SVID, is left to the chain's other authentication mechanisms;
 * every workload gets the authority `ROLE_WORKLOAD`, which no user has unless you give it to them. Change it with `spiffe().authorities("ROLE_SERVICE")`, or derive it from the ID with `spiffe().authorities(id -> ...)`.
 
-Authorize with the same <<id-patterns,patterns>> as everywhere else: `SpiffeAuthorizationManagers.hasSpiffeId(...)` and `inTrustDomain(...)`. `hasSpiffeId()` needs at least one pattern, and both refuse a caller whose name is not a SPIFFE ID, such as a user.
+Authorize with the same <<id-patterns,patterns>> as everywhere else: `SpiffeAuthorizationManagers.hasSpiffeId(...)` and `inTrustDomain(...)`. `hasSpiffeId()` needs at least one pattern, and both grant only a SPIFFE ID that the caller's X.509-SVID or a validated JWT-SVID proves: a user, or a login merely named like a SPIFFE ID, is refused.
 
 === WebFlux
 

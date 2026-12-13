@@ -1,11 +1,11 @@
 package io.spiffe.springboot.autoconfigure.security;
 
+import io.spiffe.springboot.core.tls.SpiffeIdMatcher;
+import org.springframework.security.core.Authentication;
+
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-
-import io.spiffe.springboot.core.tls.SpiffeIdMatcher;
-import org.springframework.security.core.Authentication;
 
 /**
  * SPIFFE ID checks for method security, registered as the bean {@code spiffeAuthz}.
@@ -15,10 +15,10 @@ import org.springframework.security.core.Authentication;
  * void purge() { ... }
  * }</pre>
  *
- * The caller's SPIFFE ID is {@link Authentication#getName()}, which holds for X.509-SVID authentication configured
- * with {@link SpiffeHttpConfigurer} and for JWT-SVID authentication. The checks fail closed, like
- * {@link SpiffeAuthorizationManagers}: an unauthenticated caller, or one whose name is not a SPIFFE ID (a user, for
- * instance), is refused.
+ * The checks apply the same rule as {@link SpiffeAuthorizationManagers}: the caller's SPIFFE ID is
+ * {@link Authentication#getName()}, and it counts only when the credentials prove it, that is an X.509-SVID with that
+ * ID (as {@link SpiffeHttpConfigurer} sets up) or a JWT-SVID validated by the starter's decoder. They fail closed: an
+ * unauthenticated caller, a user, or a name that only looks like a SPIFFE ID is refused.
  *
  * @author bnasslahsen
  */
@@ -27,7 +27,9 @@ public class SpiffeAuthorization {
     /** The name under which the bean is registered. */
     public static final String BEAN_NAME = "spiffeAuthz";
 
-    // Patterns come from annotations, so the set of keys is small and fixed.
+    // Patterns normally come from annotations; the bound keeps an expression that passes request data from growing it.
+    private static final int MAX_CACHED_MATCHERS = 256;
+
     private final Map<List<String>, SpiffeIdMatcher> matchers = new ConcurrentHashMap<>();
 
     /**
@@ -42,7 +44,15 @@ public class SpiffeAuthorization {
         if (patterns.length == 0) {
             throw new IllegalArgumentException("hasId requires at least one SPIFFE ID pattern");
         }
-        SpiffeIdMatcher matcher = this.matchers.computeIfAbsent(List.of(patterns), SpiffeIdMatcher::of);
+        List<String> key = List.of(patterns);
+        SpiffeIdMatcher matcher = this.matchers.get(key);
+        if (matcher == null) {
+            matcher = SpiffeIdMatcher.of(key);
+            if (this.matchers.size() >= MAX_CACHED_MATCHERS) {
+                this.matchers.clear();
+            }
+            this.matchers.put(key, matcher);
+        }
         return SpiffeAuthorizationManagers.matches(authentication, matcher);
     }
 
@@ -61,7 +71,7 @@ public class SpiffeAuthorization {
      * Returns whether the caller is an authenticated workload, whatever its SPIFFE ID.
      *
      * @param authentication the current authentication
-     * @return {@code true} if the caller's name is a SPIFFE ID
+     * @return {@code true} if the caller's SPIFFE ID is proven by its credentials
      */
     public boolean isWorkload(Authentication authentication) {
         return SpiffeAuthorizationManagers.matches(authentication, SpiffeIdMatcher.any());

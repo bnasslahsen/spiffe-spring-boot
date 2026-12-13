@@ -1,13 +1,13 @@
 package io.spiffe.springboot.autoconfigure.security;
 
-import java.util.Collection;
-import java.util.function.Function;
-
 import io.spiffe.spiffeid.SpiffeId;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
+
+import java.util.Collection;
+import java.util.function.Function;
 
 /**
  * Builds the {@link UserDetails} of an authenticated workload: its SPIFFE ID as the user name, no password, and the

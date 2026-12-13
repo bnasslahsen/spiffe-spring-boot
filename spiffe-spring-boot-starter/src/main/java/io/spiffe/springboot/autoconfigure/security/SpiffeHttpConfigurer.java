@@ -1,13 +1,13 @@
 package io.spiffe.springboot.autoconfigure.security;
 
-import java.util.Collection;
-import java.util.Objects;
-import java.util.function.Function;
-
 import io.spiffe.spiffeid.SpiffeId;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.core.GrantedAuthority;
+
+import java.util.Collection;
+import java.util.Objects;
+import java.util.function.Function;
 
 /**
  * Authenticates mTLS callers by their SPIFFE ID in a Spring Security filter chain, in one line.
