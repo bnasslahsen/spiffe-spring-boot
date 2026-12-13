@@ -12,6 +12,7 @@ Every feature also requires `spiffe.enabled` (`true` by default), and all of the
 | <<identity-source,`SpiffeIdentitySource` bean>> | a Workload API socket is found and the application defines no `SpiffeIdentitySource` bean of its own
 | <<ssl-bundle,`spiffe` SSL bundle>> | an identity source exists, unless `spiffe.ssl.enabled=false`
 | <<per-service-bundles,Extra bundles with their own allow-list>> | `spiffe.ssl.bundles.<name>.allowed-ids` is set
+| <<composite-trust,Trust for peers that have no SVID yet>> | `fallback-trust`, `hosts` or `additional-trust-bundle` is set on a bundle
 | <<peer-authorization,Peer authorization filter>> | web app (servlet or WebFlux); it enforces once `spiffe.mtls.server.allowed-ids` is set, and otherwise only records the caller for `@SpiffePeer`
 | <<spiffe-peer,`@SpiffePeer` argument>> | web app (servlet or WebFlux)
 | <<spring-security,Spring Security integration>> | Spring Security is on the classpath
@@ -99,6 +100,84 @@ spiffe:
 ----
 RestClient orders = builder.apply(ssl.fromBundle("orders")).build();
 ----
+
+[[composite-trust]]
+== Migrating gradually: peers that have no SVID yet
+
+A fleet does not move to SPIFFE in one day.
+Until it has, an application calls servers that have no SVID, and is called by clients that have none.
+Three settings let a SPIFFE bundle accept them, on the trust they had before.
+They exist on the default bundle (`spiffe.ssl.*`) and on each named one (`spiffe.ssl.bundles.<name>.*`).
+
+The peer's certificate decides which rule applies, and the rules never mix.
+A certificate that carries a SPIFFE ID gets the SPIFFE check and nothing else: if that fails, the peer is refused.
+A certificate authority you trusted before therefore cannot issue a SPIFFE ID.
+
+=== One bundle for all outbound calls
+
+With `fallback-trust: system`, a server that presents no SVID is trusted like any HTTPS server: on the JVM's certificate authorities, with host name verification.
+The bundle can then be the bundle of every client, instead of one that only reaches SPIFFE services:
+
+[source,yaml,indent=0]
+----
+spring:
+  http:
+    clients:
+      ssl:
+        bundle: spiffe
+spiffe:
+  ssl:
+    fallback-trust: system
+    hosts:
+      "[payments.internal]": spiffe://example.org/ns/shop/sa/payments
+      "[*.mesh.internal]": spiffe://example.org/ns/mesh/*
+----
+
+`hosts` names the destinations that have moved.
+A listed host must present an SVID that matches its <<id-patterns,patterns>>; a certificate from a public authority for that name is refused.
+For that host the patterns replace the bundle's `allowed-ids`, so one bundle can also hold an allow-list per destination.
+A key is a host name, or `*.domain` for every name below a domain; write it in the bracket form shown here.
+
+The fallback needs the client to verify host names, which the clients Spring Boot builds do.
+If a client has switched that off, a server without an SVID is refused instead of being accepted on its authority alone.
+
+=== A server whose callers have not all moved
+
+`additional-trust-bundle` names an ordinary Spring Boot SSL bundle that holds the certificate authority your callers used before.
+A client certificate without a SPIFFE ID is then validated against it:
+
+[source,yaml,indent=0]
+----
+server:
+  ssl:
+    bundle: spiffe
+    client-auth: need
+spring:
+  ssl:
+    bundle:
+      pem:
+        legacy:
+          truststore:
+            certificate: classpath:legacy-ca.pem
+spiffe:
+  ssl:
+    allowed-ids: spiffe://example.org/ns/shop/*
+    additional-trust-bundle: legacy
+----
+
+Here a caller is accepted with an SVID from `ns/shop`, or with a certificate of the legacy authority.
+Such a caller has no SPIFFE ID: `@SpiffePeer` has nothing to inject for it, and `spiffe.mtls.server.allowed-ids` answers it with a 401.
+Leave that list unset, or <<peer-authorization,exclude>> the paths those callers use, until they have moved.
+Startup fails if the named bundle does not exist or holds no certificate.
+
+=== What it costs
+
+A bundle with any of these settings does not resume TLS sessions: every connection is a full handshake, so every peer goes through the trust check.
+Established connections are unaffected, and connection pools and keep-alive hide most of the difference.
+The reason is in the xref:faq.adoc#resumed-sessions[FAQ]: Java skips the trust check on a resumed session, and java-spiffe's remedy covers its own trust manager only.
+As for the plain bundle, the Reactor Netty client builds its own context and may still resume a session.
+
+Remove the settings when the migration is over; the bundle is then a plain SPIFFE bundle again.
 
 [[peer-authorization]]
 == Authorizing callers by SPIFFE ID

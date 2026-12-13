@@ -70,6 +70,7 @@ If no agent is found, nothing is configured and the app starts exactly as it wou
 | `SpiffeIdentitySource` bean | a Workload API socket is resolvable and the application defines no `SpiffeIdentitySource` bean of its own | inject it: `spiffeId()`, `x509Svid()`, `fetchJwtSvid(aud)`, `addListener(...)` |
 | **`spiffe` SSL bundle** | an identity source exists | `server.ssl.bundle=spiffe`, `spring.http.clients.ssl.bundle=spiffe`, `RestClientSsl.fromBundle("spiffe")`, `WebClientSsl.fromBundle("spiffe")` |
 | Extra bundles with their own peer allow-list | `spiffe.ssl.bundles.<name>.allowed-ids` | `ssl.fromBundle("<name>")` for a client that must only talk to one service |
+| Trust for peers that have no SVID yet | `fallback-trust`, `hosts` or `additional-trust-bundle` on a bundle | During a migration: one client bundle for SPIFFE services and ordinary HTTPS servers, with SPIFFE IDs pinned per host; a server that also accepts client certificates of the previous authority |
 | Peer authorization filter (servlet and WebFlux) | web app; enforces once `spiffe.mtls.server.allowed-ids` is set | 401 without an SVID, 403 for a SPIFFE ID that is not allowed; always records the caller for `@SpiffePeer` |
 | `@SpiffePeer` argument | web app | `String hello(@SpiffePeer SpiffeId caller)` |
 | `SpiffeIdX509PrincipalExtractor` | Spring Security on the classpath | `http.x509(x -> x.x509PrincipalExtractor(extractor))` |
@@ -106,6 +107,9 @@ handshake, so nothing needs a restart. The integration tests rotate both servers
 | `spiffe.ssl.bundle-name` | `spiffe` | Name of the default bundle |
 | `spiffe.ssl.allowed-ids` | any | Peer allow-list enforced by the default bundle's trust manager |
 | `spiffe.ssl.bundles.<name>.allowed-ids` | — | Extra bundles, one allow-list each |
+| `spiffe.ssl.fallback-trust` | `none` | `system`: servers without an SVID are trusted on the JVM's authorities, with host name verification. Also per named bundle |
+| `spiffe.ssl.hosts.<host>` | — | SPIFFE IDs a destination host must present; the fallback never applies to it. Also per named bundle |
+| `spiffe.ssl.additional-trust-bundle` | — | Spring Boot SSL bundle that also validates client certificates without a SPIFFE ID. Also per named bundle |
 | `spiffe.mtls.server.allowed-ids` | — (off) | Caller allow-list enforced by the web filter |
 | `spiffe.mtls.server.exclude-paths` | `/actuator/**,/error` | Paths the filter never blocks |
 | `spiffe.jwt.client.default-audience` | — | Audience used when nothing more specific applies |

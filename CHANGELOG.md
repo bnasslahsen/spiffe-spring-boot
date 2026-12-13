@@ -3,7 +3,17 @@
 ## [Unreleased]
 
 ### Added
+- Composite trust for gradual migrations, on the default bundle and on named ones:
+  `fallback-trust: system` also trusts servers without an SVID on the JVM's authorities with host name verification,
+  so one bundle can serve every outbound call; `hosts.<host>` pins the SPIFFE IDs a destination must present;
+  `additional-trust-bundle` names a Spring Boot SSL bundle that also validates client certificates without a SPIFFE
+  ID. A certificate that carries a SPIFFE ID is only ever validated as an SVID. Such a bundle does not resume TLS
+  sessions. New in the core: `CompositeSpiffeTrustManager` and `FullHandshakeSslContext`.
 - SonarCloud analysis in CI, with JaCoCo coverage aggregated across modules (`./mvnw verify -Pcoverage`).
+
+### Changed
+- `SpiffeProperties.Ssl.Bundle` is now `SpiffeProperties.Bundle`, and `SpiffeProperties.Ssl` extends it: the default
+  bundle and the named ones have the same settings. Property names are unchanged.
 
 ### Removed
 - The `spiffe-spring-boot-bom` module: applications add only the starter, which already brings every module at one version.

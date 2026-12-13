@@ -107,11 +107,24 @@ public final class TestPki {
         return issue(null, now.minus(Duration.ofHours(1)), now.plus(Duration.ofHours(1)), false);
     }
 
+    /**
+     * A leaf for a host name, with a DNS SAN only: what a certificate authority that knows nothing of SPIFFE issues,
+     * to a server or to a client.
+     */
+    public Issued issueForHost(String dnsName) {
+        Instant now = Instant.now();
+        return issue(new GeneralName(GeneralName.dNSName, dnsName), now.minus(Duration.ofHours(1)),
+                now.plus(Duration.ofHours(1)));
+    }
+
     private Issued issue(String spiffeId, Instant notBefore, Instant notAfter, boolean uriSan) {
+        return issue(uriSan ? new GeneralName(GeneralName.uniformResourceIdentifier, spiffeId)
+                : new GeneralName(GeneralName.dNSName, "not-an-svid.example"), notBefore, notAfter);
+    }
+
+    private Issued issue(GeneralName san, Instant notBefore, Instant notAfter) {
         try {
             KeyPair keys = keyPair();
-            GeneralName san = uriSan ? new GeneralName(GeneralName.uniformResourceIdentifier, spiffeId)
-                    : new GeneralName(GeneralName.dNSName, "not-an-svid.example");
             X509Certificate leaf = sign(new JcaX509v3CertificateBuilder(new X500Name("CN=" + this.trustDomain + " test CA"),
                     serial(), Date.from(notBefore), Date.from(notAfter), new X500Name("O=SPIFFE"), keys.getPublic())
                     .addExtension(Extension.basicConstraints, true, new BasicConstraints(false))

@@ -228,7 +228,7 @@ public class SpiffeProperties {
      * <p>
      * Bound from {@code spiffe.ssl}.
      */
-    public static class Ssl {
+    public static class Ssl extends Bundle {
 
         /** Register the SPIFFE SSL bundle(s). */
         private boolean enabled = true;
@@ -236,34 +236,29 @@ public class SpiffeProperties {
         /** Name of the default bundle, as used in server.ssl.bundle or spring.http.clients.ssl.bundle. */
         private String bundleName = "spiffe";
 
-        /** Peer SPIFFE IDs the default bundle's trust manager accepts; empty accepts any ID from a trusted bundle. */
-        private List<String> allowedIds = new ArrayList<>();
-
-        /** Extra named bundles with their own peer allow-list, typically one per upstream service. */
+        /** Additional named bundles, each with its own trust settings (e.g. one per downstream service). */
         private Map<String, Bundle> bundles = new LinkedHashMap<>();
 
         /**
-         * Returns whether the SPIFFE SSL bundle(s) are registered ({@code spiffe.ssl.enabled}); defaults to
-         * {@code true}.
+         * Returns whether the SPIFFE SSL bundles are registered ({@code spiffe.ssl.enabled}); {@code true} by default.
          *
-         * @return {@code true} if the SPIFFE SSL bundles are registered
+         * @return {@code true} if the SSL bundles are registered
          */
         public boolean isEnabled() {
             return this.enabled;
         }
 
         /**
-         * Sets whether the SPIFFE SSL bundle(s) are registered ({@code spiffe.ssl.enabled}).
+         * Sets whether the SPIFFE SSL bundles are registered ({@code spiffe.ssl.enabled}).
          *
-         * @param enabled {@code true} to register the SPIFFE SSL bundles
+         * @param enabled {@code true} to register the SSL bundles
          */
         public void setEnabled(boolean enabled) {
             this.enabled = enabled;
         }
 
         /**
-         * Returns the name of the default bundle, as used in {@code server.ssl.bundle} or
-         * {@code spring.http.clients.ssl.bundle} ({@code spiffe.ssl.bundle-name}); defaults to {@code spiffe}.
+         * Returns the name of the default bundle ({@code spiffe.ssl.bundle-name}); {@code spiffe} by default.
          *
          * @return the default bundle name
          */
@@ -281,11 +276,71 @@ public class SpiffeProperties {
         }
 
         /**
-         * Returns the peer SPIFFE ID patterns the default bundle's trust manager accepts
-         * ({@code spiffe.ssl.allowed-ids}); empty by default, which accepts any ID from a trusted bundle.
-         * <p>
-         * Each entry is an exact SPIFFE ID, a path prefix ending in {@code /*}, or a bare
-         * {@code spiffe://<trust-domain>} accepting the whole trust domain.
+         * Returns the additional named bundles ({@code spiffe.ssl.bundles}), keyed by bundle name; empty by default.
+         *
+         * @return the mutable map of named bundles
+         */
+        public Map<String, Bundle> getBundles() {
+            return this.bundles;
+        }
+
+        /**
+         * Sets the additional named bundles ({@code spiffe.ssl.bundles}).
+         *
+         * @param bundles the named bundles, keyed by bundle name
+         */
+        public void setBundles(Map<String, Bundle> bundles) {
+            this.bundles = bundles;
+        }
+    }
+
+    /**
+     * Whom a bundle trusts besides peers that present an X.509-SVID.
+     */
+    public enum FallbackTrust {
+
+        /** Nobody: every peer must present an X.509-SVID. */
+        NONE,
+
+        /**
+         * Servers without an X.509-SVID are trusted like any HTTPS server: on the JVM's default certificate
+         * authorities, with host name verification.
+         */
+        SYSTEM
+    }
+
+    /**
+     * The trust settings of an SSL bundle.
+     * <p>
+     * Bound from {@code spiffe.ssl} for the default bundle and from {@code spiffe.ssl.bundles.<name>} for a named
+     * one.
+     */
+    public static class Bundle {
+
+        /** Peer SPIFFE ID patterns the bundle accepts. Empty means any ID from a trusted bundle. */
+        private List<String> allowedIds = new ArrayList<>();
+
+        /**
+         * Trust for servers that present no X.509-SVID: none, or system for the JVM's certificate authorities with
+         * host name verification, so one bundle can serve SPIFFE and ordinary HTTPS destinations.
+         */
+        private FallbackTrust fallbackTrust = FallbackTrust.NONE;
+
+        /**
+         * SPIFFE ID patterns per destination host. A listed host must present an X.509-SVID that matches; the
+         * fallback trust never applies to it. A key is a host name, or *.domain for every name below a domain.
+         */
+        private Map<String, List<String>> hosts = new LinkedHashMap<>();
+
+        /**
+         * Name of a Spring Boot SSL bundle whose trust material also validates client certificates that carry no
+         * SPIFFE ID, for a server whose callers have not all moved to SPIFFE.
+         */
+        private String additionalTrustBundle;
+
+        /**
+         * Returns the peer SPIFFE ID patterns this bundle accepts ({@code allowed-ids}); empty by default, which
+         * accepts any ID from a trusted bundle.
          *
          * @return the mutable list of allowed peer SPIFFE ID patterns
          */
@@ -294,7 +349,7 @@ public class SpiffeProperties {
         }
 
         /**
-         * Sets the peer SPIFFE ID patterns the default bundle's trust manager accepts ({@code spiffe.ssl.allowed-ids}).
+         * Sets the peer SPIFFE ID patterns this bundle accepts ({@code allowed-ids}).
          *
          * @param allowedIds the allowed peer SPIFFE ID patterns; empty accepts any ID from a trusted bundle
          */
@@ -303,53 +358,59 @@ public class SpiffeProperties {
         }
 
         /**
-         * Returns the extra named bundles, each with its own peer allow-list, typically one per upstream service
-         * ({@code spiffe.ssl.bundles}); empty by default.
+         * Returns the trust for servers that present no X.509-SVID ({@code fallback-trust}); {@code none} by default.
          *
-         * @return the mutable map of bundle name to bundle settings, in declaration order
+         * @return the fallback trust
          */
-        public Map<String, Bundle> getBundles() {
-            return this.bundles;
+        public FallbackTrust getFallbackTrust() {
+            return this.fallbackTrust;
         }
 
         /**
-         * Sets the extra named bundles ({@code spiffe.ssl.bundles}).
+         * Sets the trust for servers that present no X.509-SVID ({@code fallback-trust}).
          *
-         * @param bundles the map of bundle name to bundle settings
+         * @param fallbackTrust the fallback trust
          */
-        public void setBundles(Map<String, Bundle> bundles) {
-            this.bundles = bundles;
+        public void setFallbackTrust(FallbackTrust fallbackTrust) {
+            this.fallbackTrust = fallbackTrust;
         }
 
         /**
-         * A named bundle's peer allow-list.
-         * <p>
-         * Bound from {@code spiffe.ssl.bundles.<name>}.
+         * Returns the SPIFFE ID patterns required of each destination host ({@code hosts}); empty by default.
+         *
+         * @return the mutable map from host name to SPIFFE ID patterns
          */
-        public static class Bundle {
+        public Map<String, List<String>> getHosts() {
+            return this.hosts;
+        }
 
-            private List<String> allowedIds = new ArrayList<>();
+        /**
+         * Sets the SPIFFE ID patterns required of each destination host ({@code hosts}).
+         *
+         * @param hosts the map from host name, or {@code *.domain}, to SPIFFE ID patterns
+         */
+        public void setHosts(Map<String, List<String>> hosts) {
+            this.hosts = hosts;
+        }
 
-            /**
-             * Returns the peer SPIFFE ID patterns this bundle's trust manager accepts
-             * ({@code spiffe.ssl.bundles.<name>.allowed-ids}); empty by default, which accepts any ID from a trusted
-             * bundle.
-             *
-             * @return the mutable list of allowed peer SPIFFE ID patterns
-             */
-            public List<String> getAllowedIds() {
-                return this.allowedIds;
-            }
+        /**
+         * Returns the name of the Spring Boot SSL bundle that also validates client certificates without a SPIFFE ID
+         * ({@code additional-trust-bundle}); unset by default.
+         *
+         * @return the bundle name, or {@code null}
+         */
+        public String getAdditionalTrustBundle() {
+            return this.additionalTrustBundle;
+        }
 
-            /**
-             * Sets the peer SPIFFE ID patterns this bundle's trust manager accepts
-             * ({@code spiffe.ssl.bundles.<name>.allowed-ids}).
-             *
-             * @param allowedIds the allowed peer SPIFFE ID patterns; empty accepts any ID from a trusted bundle
-             */
-            public void setAllowedIds(List<String> allowedIds) {
-                this.allowedIds = allowedIds;
-            }
+        /**
+         * Sets the name of the Spring Boot SSL bundle that also validates client certificates without a SPIFFE ID
+         * ({@code additional-trust-bundle}).
+         *
+         * @param additionalTrustBundle the bundle name
+         */
+        public void setAdditionalTrustBundle(String additionalTrustBundle) {
+            this.additionalTrustBundle = additionalTrustBundle;
         }
     }
 

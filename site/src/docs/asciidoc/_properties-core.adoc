@@ -43,9 +43,13 @@
 | `/actuator/**`, `/error`
 | Path patterns that skip enforcement, such as probes served on the main port.
 
+| `spiffe.ssl.additional-trust-bundle`
+| —
+| Name of a Spring Boot SSL bundle whose trust material also validates client certificates that carry no SPIFFE ID, for a server whose callers have not all moved to SPIFFE.
+
 | `spiffe.ssl.allowed-ids`
 | —
-| Peer SPIFFE IDs the default bundle's trust manager accepts; empty accepts any ID from a trusted bundle.
+| Peer SPIFFE ID patterns the bundle accepts. Empty means any ID from a trusted bundle.
 
 | `spiffe.ssl.bundle-name`
 | `spiffe`
@@ -53,11 +57,19 @@
 
 | `spiffe.ssl.bundles.<name>.allowed-ids`
 | —
-| Extra named bundles with their own peer allow-list, typically one per upstream service.
+| Additional named bundles, each with its own trust settings (e.g. one per downstream service).
 
 | `spiffe.ssl.enabled`
 | `true`
 | Register the SPIFFE SSL bundle(s).
+
+| `spiffe.ssl.fallback-trust`
+| `none`
+| Trust for servers that present no X.509-SVID: none, or system for the JVM's certificate authorities with host name verification, so one bundle can serve SPIFFE and ordinary HTTPS destinations.
+
+| `spiffe.ssl.hosts`
+| —
+| SPIFFE ID patterns per destination host. A listed host must present an X.509-SVID that matches; the fallback trust never applies to it. A key is a host name, or *.domain for every name below a domain.
 
 | `spiffe.workload-api.init-timeout`
 | `30s`

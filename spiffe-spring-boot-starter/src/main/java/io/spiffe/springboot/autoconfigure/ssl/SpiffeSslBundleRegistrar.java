@@ -3,6 +3,7 @@ package io.spiffe.springboot.autoconfigure.ssl;
 import io.spiffe.springboot.core.SpiffeIdentityListener;
 import io.spiffe.springboot.core.SpiffeIdentitySource;
 import io.spiffe.springboot.core.X509Snapshot;
+import io.spiffe.springboot.core.tls.CompositeSpiffeTrustManager;
 import io.spiffe.springboot.core.tls.SpiffeIdMatcher;
 import org.springframework.boot.autoconfigure.ssl.SslBundleRegistrar;
 import org.springframework.boot.ssl.SslBundleRegistry;
@@ -32,6 +33,8 @@ public class SpiffeSslBundleRegistrar implements SslBundleRegistrar, SpiffeIdent
 
     private final Map<String, SpiffeIdMatcher> bundles;
 
+    private final Map<String, CompositeSpiffeTrustManager> compositeTrust;
+
     private final AtomicReference<SslBundleRegistry> registry = new AtomicReference<>();
 
     /**
@@ -41,8 +44,26 @@ public class SpiffeSslBundleRegistrar implements SslBundleRegistrar, SpiffeIdent
      * @param bundles the peer allow-list per bundle name, in registration order; copied
      */
     public SpiffeSslBundleRegistrar(SpiffeIdentitySource source, Map<String, SpiffeIdMatcher> bundles) {
+        this(source, bundles, Map.of());
+    }
+
+    /**
+     * Creates a registrar in which some bundles also trust peers without an X.509-SVID.
+     *
+     * @param source         the identity source backing the bundles
+     * @param bundles        the bundles to register, as a map from bundle name to the peer SPIFFE IDs it accepts
+     * @param compositeTrust the composite trust manager of each bundle that has one, by bundle name. A trust manager
+     *                       reads the identity source on every handshake, so it is kept across SVID rotations
+     */
+    public SpiffeSslBundleRegistrar(SpiffeIdentitySource source, Map<String, SpiffeIdMatcher> bundles,
+            Map<String, CompositeSpiffeTrustManager> compositeTrust) {
         this.source = source;
         this.bundles = new LinkedHashMap<>(bundles);
+        this.compositeTrust = Map.copyOf(compositeTrust);
+    }
+
+    private SpiffeSslBundle bundle(String name, SpiffeIdMatcher matcher, X509Snapshot snapshot) {
+        return new SpiffeSslBundle(this.source, matcher, snapshot, this.compositeTrust.get(name));
     }
 
     /**
@@ -57,7 +78,7 @@ public class SpiffeSslBundleRegistrar implements SslBundleRegistrar, SpiffeIdent
     @Override
     public void registerBundles(SslBundleRegistry registry) {
         X509Snapshot snapshot = this.source.snapshot();
-        this.bundles.forEach((name, matcher) -> registry.registerBundle(name, new SpiffeSslBundle(this.source, matcher, snapshot)));
+        this.bundles.forEach((name, matcher) -> registry.registerBundle(name, bundle(name, matcher, snapshot)));
         this.registry.set(registry);
         this.source.addListener(this);
     }
@@ -70,7 +91,7 @@ public class SpiffeSslBundleRegistrar implements SslBundleRegistrar, SpiffeIdent
         }
         this.bundles.forEach((name, matcher) -> {
             try {
-                current.updateBundle(name, new SpiffeSslBundle(this.source, matcher, snapshot));
+                current.updateBundle(name, bundle(name, matcher, snapshot));
             } catch (RuntimeException ex) {
                 log.log(Level.WARNING, "could not refresh SSL bundle '" + name + "' after SVID rotation", ex);
             }

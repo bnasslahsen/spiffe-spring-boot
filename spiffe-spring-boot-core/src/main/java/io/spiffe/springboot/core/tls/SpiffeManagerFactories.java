@@ -51,6 +51,16 @@ public final class SpiffeManagerFactories {
         return new FixedTrustManagerFactory(trustManager);
     }
 
+    /**
+     * Wraps a composite trust manager in a {@link TrustManagerFactory} that always returns it.
+     *
+     * @param trustManager the trust manager to return
+     * @return a trust manager factory whose only trust manager is {@code trustManager}
+     */
+    public static TrustManagerFactory trustManagerFactory(CompositeSpiffeTrustManager trustManager) {
+        return new FixedTrustManagerFactory(trustManager);
+    }
+
     private static final class FixedKeyManagerFactory extends KeyManagerFactory {
 
         FixedKeyManagerFactory(KeyManager keyManager) {
