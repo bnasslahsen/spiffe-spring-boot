@@ -4,6 +4,7 @@ import io.spiffe.springboot.core.SpiffeIdentityListener;
 import io.spiffe.springboot.core.SpiffeIdentitySource;
 import io.spiffe.springboot.core.X509Snapshot;
 import io.spiffe.springboot.core.exception.SpiffeIdentityException;
+import io.spiffe.springboot.observe.SpiffeSvidRotatedEvent;
 import org.springframework.context.ApplicationEventPublisher;
 
 import java.security.cert.X509Certificate;

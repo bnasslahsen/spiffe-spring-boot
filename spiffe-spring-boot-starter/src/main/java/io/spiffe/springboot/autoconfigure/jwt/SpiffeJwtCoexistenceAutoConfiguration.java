@@ -1,8 +1,7 @@
 package io.spiffe.springboot.autoconfigure.jwt;
 
-import java.util.Arrays;
-
 import io.spiffe.springboot.core.jwt.SpiffeJwtValidator;
+import io.spiffe.springboot.jwt.SpiffeJwtDecoder;
 import org.springframework.beans.factory.ListableBeanFactory;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
@@ -15,6 +14,8 @@ import org.springframework.context.annotation.Primary;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.ReactiveJwtDecoder;
 import reactor.core.publisher.Mono;
+
+import java.util.Arrays;
 
 /**
  * Lets JWT-SVIDs and an identity provider's tokens be accepted side by side.

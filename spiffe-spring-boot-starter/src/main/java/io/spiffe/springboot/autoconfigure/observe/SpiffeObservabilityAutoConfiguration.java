@@ -3,6 +3,7 @@ package io.spiffe.springboot.autoconfigure.observe;
 import io.micrometer.core.instrument.binder.MeterBinder;
 import io.spiffe.springboot.autoconfigure.SpiffeWorkloadApiAutoConfiguration;
 import io.spiffe.springboot.core.SpiffeIdentitySource;
+import io.spiffe.springboot.observe.SpiffeSvidRotatedEvent;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBooleanProperty;

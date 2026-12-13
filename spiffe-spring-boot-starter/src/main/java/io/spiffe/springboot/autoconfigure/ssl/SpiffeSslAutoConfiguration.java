@@ -4,6 +4,7 @@ import io.spiffe.springboot.autoconfigure.SpiffeProperties;
 import io.spiffe.springboot.autoconfigure.SpiffeWorkloadApiAutoConfiguration;
 import io.spiffe.springboot.core.SpiffeIdentitySource;
 import io.spiffe.springboot.core.tls.SpiffeIdMatcher;
+import io.spiffe.springboot.ssl.SpiffeSslBundleRegistrar;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBooleanProperty;

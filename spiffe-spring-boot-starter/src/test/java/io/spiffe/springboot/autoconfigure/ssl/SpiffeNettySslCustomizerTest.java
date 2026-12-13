@@ -2,6 +2,7 @@ package io.spiffe.springboot.autoconfigure.ssl;
 
 import io.netty.handler.ssl.JdkSslContext;
 import io.spiffe.springboot.core.tls.SpiffeIdMatcher;
+import io.spiffe.springboot.ssl.SpiffeSslBundle;
 import io.spiffe.springboot.test.TestIdentitySource;
 import io.spiffe.springboot.test.TestPki;
 import org.junit.jupiter.api.DisplayName;

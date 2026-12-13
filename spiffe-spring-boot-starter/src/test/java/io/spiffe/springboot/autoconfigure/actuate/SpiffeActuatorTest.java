@@ -1,6 +1,8 @@
 package io.spiffe.springboot.autoconfigure.actuate;
 
 import io.spiffe.bundle.x509bundle.X509BundleSet;
+import io.spiffe.springboot.actuate.SpiffeHealthIndicator;
+import io.spiffe.springboot.actuate.SpiffeInfoContributor;
 import io.spiffe.springboot.core.AbstractSpiffeIdentitySource;
 import io.spiffe.springboot.core.SpiffeIdentitySource;
 import io.spiffe.springboot.core.X509Snapshot;

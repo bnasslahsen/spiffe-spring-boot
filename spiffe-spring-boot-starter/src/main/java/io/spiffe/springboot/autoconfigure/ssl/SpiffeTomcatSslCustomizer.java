@@ -1,5 +1,6 @@
 package io.spiffe.springboot.autoconfigure.ssl;
 
+import io.spiffe.springboot.ssl.SpiffeSslBundle;
 import org.apache.catalina.connector.Connector;
 import org.apache.coyote.http11.AbstractHttp11Protocol;
 import org.apache.tomcat.util.net.SSLHostConfig;

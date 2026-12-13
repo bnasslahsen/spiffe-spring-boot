@@ -3,6 +3,7 @@ package io.spiffe.springboot.autoconfigure.it;
 import io.spiffe.provider.SpiffeKeyManager;
 import io.spiffe.provider.SpiffeTrustManager;
 import io.spiffe.spiffeid.SpiffeId;
+import io.spiffe.springboot.web.SpiffePeer;
 import io.spiffe.svid.x509svid.X509Svid;
 import io.spiffe.springboot.core.X509Snapshot;
 import io.spiffe.springboot.core.tls.SpiffeCertificates;

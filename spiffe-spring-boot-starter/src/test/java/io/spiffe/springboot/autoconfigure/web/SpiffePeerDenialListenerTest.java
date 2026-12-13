@@ -2,6 +2,10 @@ package io.spiffe.springboot.autoconfigure.web;
 
 import io.spiffe.springboot.test.TestIdentitySource;
 import io.spiffe.springboot.test.TestPki;
+import io.spiffe.springboot.web.SpiffePeerAuthorizationFilter;
+import io.spiffe.springboot.web.SpiffePeerDenial;
+import io.spiffe.springboot.web.SpiffePeerDenialListener;
+import io.spiffe.springboot.web.SpiffePeerWebFilter;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.AutoConfigurations;

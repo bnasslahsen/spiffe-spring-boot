@@ -1,5 +1,6 @@
 package io.spiffe.springboot.autoconfigure.jwt;
 
+import io.spiffe.springboot.jwt.SpiffeJwtDecoder;
 import org.springframework.beans.factory.config.ConfigurableListableBeanFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionOutcome;
 import org.springframework.boot.autoconfigure.condition.SpringBootCondition;
@@ -47,8 +48,9 @@ class OnSingleOtherDecoderCondition extends SpringBootCondition implements Confi
     private static boolean isSpiffeDecoder(Class<?> beanType) {
         for (Class<?> current = beanType; current != null; current = current.getSuperclass()) {
             String name = current.getName();
-            if (name.equals(SpiffeJwtDecoder.class.getName()) || name.equals(SpiffeJwtDecoder.class.getPackageName() + ".SpiffeReactiveJwtDecoder")
-                    || name.startsWith(SpiffeJwtDecoder.class.getPackageName() + ".SpiffeRouting")) {
+            String here = OnSingleOtherDecoderCondition.class.getPackageName();
+            if (name.equals(SpiffeJwtDecoder.class.getName()) || name.equals(here + ".SpiffeReactiveJwtDecoder")
+                    || name.startsWith(here + ".SpiffeRouting")) {
                 return true;
             }
         }

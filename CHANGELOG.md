@@ -40,6 +40,21 @@
 - SonarCloud analysis in CI, with JaCoCo coverage aggregated across modules (`./mvnw verify -Pcoverage`).
 
 ### Changed
+- **The types an application uses moved out of the `autoconfigure` packages**, which now hold only the
+  auto-configurations, their conditions and `SpiffeProperties`. Only imports change: replace
+  `io.spiffe.springboot.autoconfigure.` by `io.spiffe.springboot.` for these types. Bean names and properties are the same.
+  The values of `SpiffePeers.ATTRIBUTE` and `SpiffeJwtAudienceResolver.AUDIENCE_ATTRIBUTE` follow the class names, so
+  code that wrote those attribute names as literal strings must use the constants.
+  - `io.spiffe.springboot.web`: `SpiffePeer`, `SpiffePeers`, `SpiffeAuthorizationPolicy`,
+    `SpiffeRuleAuthorizationPolicy`, `SpiffePeerDenialListener`, `SpiffePeerDenial`, `SpiffePeerAuthorizationFilter`,
+    `SpiffePeerWebFilter`, `SpiffePeerArgumentResolver`, `SpiffePeerReactiveArgumentResolver`.
+  - `io.spiffe.springboot.security`: `SpiffeHttpConfigurer`, `SpiffeServerHttpSecurity`, `SpiffeAuthorizationManagers`,
+    `SpiffeAuthorization`, `SpiffeIdX509PrincipalExtractor`.
+  - `io.spiffe.springboot.jwt`: `SpiffeJwtDecoder`, `SpiffeJwtAudienceResolver`,
+    `SpiffeJwtClientHttpRequestInterceptor`, `SpiffeJwtExchangeFilterFunction`.
+  - `io.spiffe.springboot.ssl`: `SpiffeSslBundle`, `SpiffeSslBundleRegistrar`.
+  - `io.spiffe.springboot.actuate`: `SpiffeHealthIndicator`, `SpiffeInfoContributor`.
+  - `io.spiffe.springboot.observe`: `SpiffeSvidRotatedEvent`.
 - **JWT-SVIDs no longer displace an identity provider.** With `spiffe.jwt.resource-server.audiences` set, the starter
   used to register its decoder ahead of Spring Boot's, so a decoder built from
   `spring.security.oauth2.resourceserver.jwt.*` silently disappeared and user tokens stopped working; and when the

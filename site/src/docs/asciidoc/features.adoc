@@ -242,8 +242,8 @@ With Spring Security on the classpath, one line adds SPIFFE authentication to a 
 
 [source,java,indent=0]
 ----
-import static io.spiffe.springboot.autoconfigure.security.SpiffeAuthorizationManagers.hasSpiffeId;
-import static io.spiffe.springboot.autoconfigure.security.SpiffeHttpConfigurer.spiffe;
+import static io.spiffe.springboot.security.SpiffeAuthorizationManagers.hasSpiffeId;
+import static io.spiffe.springboot.security.SpiffeHttpConfigurer.spiffe;
 
 @Bean
 SecurityFilterChain security(HttpSecurity http) throws Exception {

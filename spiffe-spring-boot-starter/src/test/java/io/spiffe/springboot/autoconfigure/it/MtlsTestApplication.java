@@ -1,9 +1,9 @@
 package io.spiffe.springboot.autoconfigure.it;
 
 import io.spiffe.spiffeid.SpiffeId;
-import io.spiffe.springboot.autoconfigure.web.SpiffePeer;
 import io.spiffe.springboot.test.TestIdentitySource;
 import io.spiffe.springboot.test.TestPki;
+import io.spiffe.springboot.web.SpiffePeer;
 import org.springframework.boot.SpringBootConfiguration;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.context.annotation.Bean;

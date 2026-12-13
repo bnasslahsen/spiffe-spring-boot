@@ -1,5 +1,6 @@
 package io.spiffe.springboot.autoconfigure.jwt;
 
+import io.spiffe.springboot.jwt.SpiffeJwtDecoder;
 import io.spiffe.springboot.test.JwtMinter;
 import io.spiffe.springboot.test.TestIdentitySource;
 import io.spiffe.springboot.test.TestPki;

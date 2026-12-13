@@ -1,5 +1,6 @@
 package io.spiffe.springboot.autoconfigure.jwt;
 
+import io.spiffe.springboot.jwt.SpiffeJwtDecoder;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.ReactiveJwtDecoder;
 import reactor.core.publisher.Mono;

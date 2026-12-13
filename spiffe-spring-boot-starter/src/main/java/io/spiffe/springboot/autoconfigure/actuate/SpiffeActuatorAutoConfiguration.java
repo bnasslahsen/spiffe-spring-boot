@@ -1,5 +1,7 @@
 package io.spiffe.springboot.autoconfigure.actuate;
 
+import io.spiffe.springboot.actuate.SpiffeHealthIndicator;
+import io.spiffe.springboot.actuate.SpiffeInfoContributor;
 import io.spiffe.springboot.autoconfigure.SpiffeProperties;
 import io.spiffe.springboot.autoconfigure.SpiffeWorkloadApiAutoConfiguration;
 import io.spiffe.springboot.core.SpiffeIdentitySource;

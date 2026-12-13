@@ -56,3 +56,20 @@ Every jar declares an `Automatic-Module-Name`, so it can be used from a modular 
 | `spiffe-spring-boot-starter` | `io.spiffe.springboot.autoconfigure`
 | `spiffe-spring-boot-test` | `io.spiffe.springboot.test`
 |===
+
+== Packages of the starter
+
+The types an application uses are outside the `autoconfigure` packages, which hold only the auto-configurations, their conditions and `SpiffeProperties`:
+
+[cols="2,3",options="header"]
+|===
+| Package | Types
+| `io.spiffe.springboot.web` | `@SpiffePeer`, `SpiffePeers`, `SpiffeAuthorizationPolicy`, `SpiffeRuleAuthorizationPolicy`, `SpiffePeerDenialListener`, `SpiffePeerDenial`, the peer filters and argument resolvers
+| `io.spiffe.springboot.security` | `SpiffeHttpConfigurer`, `SpiffeServerHttpSecurity`, `SpiffeAuthorizationManagers`, `SpiffeAuthorization`, `SpiffeIdX509PrincipalExtractor`
+| `io.spiffe.springboot.jwt` | `SpiffeJwtDecoder`, `SpiffeJwtAudienceResolver`, `SpiffeJwtClientHttpRequestInterceptor`, `SpiffeJwtExchangeFilterFunction`
+| `io.spiffe.springboot.ssl` | `SpiffeSslBundle`, `SpiffeSslBundleRegistrar`
+| `io.spiffe.springboot.actuate` | `SpiffeHealthIndicator`, `SpiffeInfoContributor`
+| `io.spiffe.springboot.observe` | `SpiffeSvidRotatedEvent`
+|===
+
+Packages named `internal` are not API.

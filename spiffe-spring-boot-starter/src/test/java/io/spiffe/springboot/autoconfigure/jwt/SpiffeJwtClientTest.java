@@ -1,5 +1,8 @@
 package io.spiffe.springboot.autoconfigure.jwt;
 
+import io.spiffe.springboot.jwt.SpiffeJwtAudienceResolver;
+import io.spiffe.springboot.jwt.SpiffeJwtClientHttpRequestInterceptor;
+import io.spiffe.springboot.jwt.SpiffeJwtExchangeFilterFunction;
 import io.spiffe.springboot.test.TestIdentitySource;
 import io.spiffe.springboot.test.TestPki;
 import org.junit.jupiter.api.DisplayName;

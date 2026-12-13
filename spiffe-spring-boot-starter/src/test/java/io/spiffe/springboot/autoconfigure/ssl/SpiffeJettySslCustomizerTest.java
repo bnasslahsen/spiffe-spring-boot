@@ -1,6 +1,7 @@
 package io.spiffe.springboot.autoconfigure.ssl;
 
 import io.spiffe.springboot.core.tls.SpiffeIdMatcher;
+import io.spiffe.springboot.ssl.SpiffeSslBundle;
 import io.spiffe.springboot.test.TestIdentitySource;
 import io.spiffe.springboot.test.TestPki;
 import org.eclipse.jetty.server.Server;

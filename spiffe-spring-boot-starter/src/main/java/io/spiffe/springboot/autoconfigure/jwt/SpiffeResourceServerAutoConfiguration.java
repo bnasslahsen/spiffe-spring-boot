@@ -6,6 +6,7 @@ import io.spiffe.springboot.core.SpiffeIdentitySource;
 import io.spiffe.springboot.core.exception.SpiffeIdentityException;
 import io.spiffe.springboot.core.jwt.SpiffeJwtValidator;
 import io.spiffe.springboot.core.tls.SpiffeIdMatcher;
+import io.spiffe.springboot.jwt.SpiffeJwtDecoder;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBooleanProperty;
