@@ -657,6 +657,33 @@ public class SpiffeProperties {
             /** Caller SPIFFE IDs accepted; empty accepts any ID from a trusted bundle. */
             private List<String> allowedIds = new ArrayList<>();
 
+            /** Keep the application's other JwtDecoder for tokens that are not JWT-SVIDs, and route between the two. */
+            private boolean coexist = true;
+
+            /**
+             * Returns whether JWT-SVID validation is combined with the application's other {@code JwtDecoder}
+             * ({@code spiffe.jwt.resource-server.coexist}); defaults to {@code true}. When {@code true} and the
+             * application has one other decoder, its own bean or the one Spring Boot builds from
+             * {@code spring.security.oauth2.resourceserver.jwt.*}, tokens whose subject is a SPIFFE ID are validated as
+             * JWT-SVIDs and every other token by that decoder. When {@code false}, the SPIFFE decoder is registered
+             * alone and Spring Boot's own decoder backs off.
+             *
+             * @return {@code true} if the two decoders are combined
+             */
+            public boolean isCoexist() {
+                return this.coexist;
+            }
+
+            /**
+             * Sets whether JWT-SVID validation is combined with the application's other {@code JwtDecoder}
+             * ({@code spiffe.jwt.resource-server.coexist}).
+             *
+             * @param coexist {@code false} to accept JWT-SVIDs only
+             */
+            public void setCoexist(boolean coexist) {
+                this.coexist = coexist;
+            }
+
             /**
              * Returns the audiences this application accepts ({@code spiffe.jwt.resource-server.audiences}); empty by
              * default. Setting any activates the SPIFFE {@code JwtDecoder}.

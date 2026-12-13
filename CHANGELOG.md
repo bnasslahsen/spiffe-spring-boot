@@ -26,6 +26,18 @@
   lets a running fleet try an allow-list before enforcing it. The default, `enforce`, is unchanged.
 - SonarCloud analysis in CI, with JaCoCo coverage aggregated across modules (`./mvnw verify -Pcoverage`).
 
+### Changed
+- **JWT-SVIDs no longer displace an identity provider.** With `spiffe.jwt.resource-server.audiences` set, the starter
+  used to register its decoder ahead of Spring Boot's, so a decoder built from
+  `spring.security.oauth2.resourceserver.jwt.*` silently disappeared and user tokens stopped working; and when the
+  application defined its own `JwtDecoder`, JWT-SVIDs were silently not validated at all. In both cases the existing
+  decoder is now kept and a `@Primary` `SpiffeRoutingJwtDecoder` (or `SpiffeRoutingReactiveJwtDecoder`) sends tokens
+  whose `sub` is a SPIFFE ID to the SPIFFE decoder and every other token to the existing one, with no fallback between
+  them. `spiffe.jwt.resource-server.coexist=false` restores the previous behaviour. Applications whose only decoder
+  is the SPIFFE one are not affected.
+- The reactive JWT-SVID decoder bean is now a `SpiffeReactiveJwtDecoder` rather than an anonymous `ReactiveJwtDecoder`;
+  its bean name, `spiffeReactiveJwtDecoder`, is unchanged.
+
 ### Removed
 - The `test-jar` of `spiffe-spring-boot-core`: its classes are now in `spiffe-spring-boot-test`, under the same package
   (`io.spiffe.springboot.test`). Replace the `test-jar` dependency, and the Bouncy Castle one that went with it, by

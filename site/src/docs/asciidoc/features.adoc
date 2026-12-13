@@ -260,8 +260,42 @@ String payments(@AuthenticationPrincipal Jwt jwt) {
 }
 ----
 
-Servlet applications get a `SpiffeJwtDecoder`; reactive ones a `ReactiveJwtDecoder` named `spiffeReactiveJwtDecoder` that runs the same validation off the event loop.
-The starter is configured before Spring Boot's own resource server, so its decoder wins over one built from `issuer-uri` or `jwk-set-uri`.
+Servlet applications get a `SpiffeJwtDecoder`; reactive ones a `SpiffeReactiveJwtDecoder` that runs the same validation off the event loop.
+
+[[jwt-coexistence]]
+=== Alongside an identity provider
+
+An application that already validates user tokens keeps doing so.
+If it has one other decoder, its own `JwtDecoder` bean or the one Spring Boot builds from `spring.security.oauth2.resourceserver.jwt.issuer-uri`, `jwk-set-uri` or `public-key-location`, the starter leaves that decoder in place and puts a `@Primary` `SpiffeRoutingJwtDecoder` in front of it:
+
+[cols="2,3",options="header"]
+|===
+| Bearer token | Validated by
+
+| its `sub` claim is a SPIFFE ID (`spiffe://...`)
+| the SPIFFE decoder: signature against the agent's JWT bundles, expiry, `spiffe.jwt.resource-server.audiences` and `allowed-ids`
+
+| anything else
+| the existing decoder, unchanged
+|===
+
+The `sub` claim is read before validation only to choose a decoder. Each token is then validated in full by that one decoder, and there is no fallback: a token the SPIFFE decoder refuses is not offered to the other decoder, nor the reverse.
+So a token signed by your identity provider that claims a SPIFFE ID is refused, and so is a JWT-SVID with the wrong audience.
+
+[IMPORTANT]
+====
+Once both kinds are accepted, `authenticated()` is true for users and for workloads.
+A rule meant for one kind has to say so. The subject tells them apart:
+
+[source,java,indent=0]
+----
+.requestMatchers("/internal/**").access((authentication, context) -> new AuthorizationDecision(
+        authentication.get().getPrincipal() instanceof Jwt jwt && jwt.getSubject().startsWith("spiffe://")))
+----
+====
+
+The starter stays out when the application has several `JwtDecoder` beans, or passes a decoder explicitly with `oauth2.jwt(jwt -> jwt.decoder(...))`, or uses an `AuthenticationManagerResolver`: it is then already choosing between decoders, and can use `SpiffeJwtDecoder` as one of them.
+Set `spiffe.jwt.resource-server.coexist=false` to accept JWT-SVIDs only; Spring Boot's own decoder then backs off.
 
 [[actuator]]
 == Health and info
@@ -289,7 +323,7 @@ Define one of these beans and the starter backs off from its own:
 | Peer authorization (WebFlux) | a `SpiffePeerWebFilter`
 | Spring Security principal | a `SpiffeIdX509PrincipalExtractor`
 | JWT-SVID client | a `SpiffeJwtAudienceResolver`, `SpiffeJwtClientHttpRequestInterceptor` or `SpiffeJwtExchangeFilterFunction`
-| JWT-SVID resource server | a `SpiffeJwtValidator`, `JwtDecoder` or `ReactiveJwtDecoder`
+| JWT-SVID resource server | a `SpiffeJwtValidator`, `SpiffeJwtDecoder` or `SpiffeReactiveJwtDecoder`. Any other single `JwtDecoder` or `ReactiveJwtDecoder` is <<jwt-coexistence,combined with the SPIFFE one>>
 | Health and info | beans named `spiffeHealthIndicator` or `spiffeInfoContributor`
 |===
 
