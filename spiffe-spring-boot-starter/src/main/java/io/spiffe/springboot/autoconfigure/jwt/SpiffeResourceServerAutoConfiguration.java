@@ -42,6 +42,8 @@ import java.util.Set;
  */
 @AutoConfiguration(after = SpiffeWorkloadApiAutoConfiguration.class,
         beforeName = { "org.springframework.boot.security.oauth2.server.resource.autoconfigure.OAuth2ResourceServerAutoConfiguration",
+                // Spring Boot 4.0's name for the servlet one.
+                "org.springframework.boot.security.oauth2.server.resource.autoconfigure.servlet.OAuth2ResourceServerAutoConfiguration",
                 "org.springframework.boot.security.oauth2.server.resource.autoconfigure.reactive.ReactiveOAuth2ResourceServerAutoConfiguration" })
 @ConditionalOnClass(JwtDecoder.class)
 @ConditionalOnBean(SpiffeIdentitySource.class)
