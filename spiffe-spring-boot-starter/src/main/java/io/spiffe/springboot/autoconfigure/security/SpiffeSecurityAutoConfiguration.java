@@ -8,11 +8,12 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.security.web.authentication.preauth.x509.X509PrincipalExtractor;
 
 /**
- * Contributes the SPIFFE X.509 principal extractor when Spring Security is present.
+ * Contributes the SPIFFE X.509 principal extractor and the {@code spiffeAuthz} bean when Spring Security is present.
  * <p>
  * Active when Spring Security's web {@link X509PrincipalExtractor} is on the classpath and {@code spiffe.enabled} is
- * not {@code false}. The extractor is only registered as a bean; it is up to the application to plug it into its
- * security filter chain.
+ * not {@code false}. Nothing here changes a security filter chain: the application opts in with
+ * {@link SpiffeHttpConfigurer} ({@code http.with(spiffe(), withDefaults())}), or
+ * {@link SpiffeServerHttpSecurity} in a WebFlux application, or plugs the extractor in itself.
  *
  * @author bnasslahsen
  */
@@ -32,5 +33,19 @@ public class SpiffeSecurityAutoConfiguration {
     @ConditionalOnMissingBean
     public SpiffeIdX509PrincipalExtractor spiffeIdX509PrincipalExtractor() {
         return new SpiffeIdX509PrincipalExtractor();
+    }
+
+    /**
+     * Creates the {@link SpiffeAuthorization} bean, named {@value SpiffeAuthorization#BEAN_NAME}, for method security
+     * expressions such as {@code @spiffeAuthz.hasId(authentication, 'spiffe://example.org/ns/ops/*')}.
+     * <p>
+     * Backs off when the application already defines a bean with that name.
+     *
+     * @return the SPIFFE ID checks for expressions
+     */
+    @Bean(SpiffeAuthorization.BEAN_NAME)
+    @ConditionalOnMissingBean(name = SpiffeAuthorization.BEAN_NAME)
+    public SpiffeAuthorization spiffeAuthz() {
+        return new SpiffeAuthorization();
     }
 }
