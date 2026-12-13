@@ -17,6 +17,8 @@ Java 17 or later, and Spring Boot 4.0, 4.1 or 4.2. The jars target Java 17 and a
 
 Spring Boot 4.0 does not manage gRPC versions, so on 4.0 the gRPC modules that java-spiffe brings can resolve to different versions. Import `io.grpc:grpc-bom` in your `dependencyManagement` to align them. Spring Boot 4.1 and later do this for you.
 
+Prefer Spring Boot 4.0.9, 4.1.2 or later. On earlier 4.0 and 4.1 releases, Spring Boot replaces an embedded Tomcat's TLS configuration on every bundle update, which drops the SPIFFE SSL context. The starter puts it back after each update, but between the two the allow-list is not applied at the handshake.
+
 [[kubernetes-only]]
 === Does it only work on Kubernetes?
 
