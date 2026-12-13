@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>io.github.bnasslahsen</groupId>
+        <artifactId>spiffe-spring-boot-parent</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>spiffe-spring-boot-test</artifactId>
+    <name>Spring Boot SPIFFE :: Test support</name>
+    <description>Test support for SPIFFE applications: a self-signed identity source, a test PKI, a JWT-SVID minter and a fake Workload API, so tests and local runs need no SPIRE agent. Never a production dependency.</description>
+
+    <properties>
+        <automatic-module-name>io.spiffe.springboot.test</automatic-module-name>
+        <!-- Fixtures: they are exercised by the other modules' tests, whose coverage report does not count them. -->
+        <sonar.coverage.exclusions>**/*</sonar.coverage.exclusions>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>io.github.bnasslahsen</groupId>
+            <artifactId>spiffe-spring-boot-core</artifactId>
+        </dependency>
+        <!-- Issues the test certificates. -->
+        <dependency>
+            <groupId>org.bouncycastle</groupId>
+            <artifactId>bcpkix-jdk18on</artifactId>
+        </dependency>
+        <!-- Mints JWT-SVIDs and their JWKS. java-spiffe brings it at runtime only. -->
+        <dependency>
+            <groupId>com.nimbusds</groupId>
+            <artifactId>nimbus-jose-jwt</artifactId>
+        </dependency>
+        <!-- The fake Workload API server. java-spiffe brings both at runtime only. -->
+        <dependency>
+            <groupId>io.grpc</groupId>
+            <artifactId>grpc-stub</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.google.protobuf</groupId>
+            <artifactId>protobuf-java</artifactId>
+        </dependency>
+        <!-- Only for SpiffeTestIdentityAutoConfiguration; the fixtures themselves are Spring-free. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-autoconfigure</artifactId>
+            <optional>true</optional>
+        </dependency>
+    </dependencies>
+</project>

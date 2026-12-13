@@ -69,17 +69,38 @@
 
     <build>
         <plugins>
-            <!-- The fakes (TestPki, FakeWorkloadApiServer, JwtMinter) are shared with the other modules' tests as a test-jar. -->
+            <!--
+              The core's tests use the fixtures of spiffe-spring-boot-test (TestPki, FakeWorkloadApiServer, JwtMinter),
+              but that module depends on this one, so it cannot be a test dependency here. Its sources are compiled
+              with this module's tests instead.
+            -->
             <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-jar-plugin</artifactId>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>build-helper-maven-plugin</artifactId>
                 <executions>
                     <execution>
+                        <id>add-test-fixtures</id>
+                        <phase>generate-test-sources</phase>
                         <goals>
-                            <goal>test-jar</goal>
+                            <goal>add-test-source</goal>
                         </goals>
+                        <configuration>
+                            <sources>
+                                <source>${project.basedir}/../spiffe-spring-boot-test/src/main/java</source>
+                            </sources>
+                        </configuration>
                     </execution>
                 </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <!-- The fixtures' Spring auto-configuration is not needed here, and Spring is not on this classpath. -->
+                    <testExcludes>
+                        <testExclude>io/spiffe/springboot/test/autoconfigure/**</testExclude>
+                    </testExcludes>
+                </configuration>
             </plugin>
         </plugins>
     </build>

@@ -184,6 +184,53 @@ class WhoAmIController {
 }
 ----
 
+[[testing]]
+== Testing without an agent
+
+Your tests, and a run on your laptop, have no SPIRE agent. Add the test module, in the `test` scope:
+
+[source,xml,indent=0,subs="verbatim,attributes"]
+----
+<dependency>
+    <groupId>{group-id}</groupId>
+    <artifactId>spiffe-spring-boot-test</artifactId>
+    <version>{project-version}</version>
+    <scope>test</scope>
+</dependency>
+----
+
+Then give the application an identity with one property:
+
+[source,java,indent=0]
+----
+@SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT,
+        properties = "spiffe.test.identity=spiffe://example.org/orders")
+class OrdersMtlsTest {
+
+    @Autowired
+    TestPki pki;                 // the authority that issued the application's test SVID
+
+    @Autowired
+    TestIdentitySource identity; // rotate() it, or mint JWT-SVIDs with identity.minter()
+
+    @Test
+    void billingIsAllowed() {
+        // an SVID for a caller, trusted by the application because the same PKI issued it
+        X509Svid billing = pki.issue("spiffe://example.org/billing").toX509Svid();
+        // ... call the application over mTLS with it
+    }
+}
+----
+
+`spiffe.test.identity` registers a self-signed identity as the application's `SpiffeIdentitySource`.
+Everything built on it then works as in production: `server.ssl.bundle=spiffe`, the allow-lists, `@SpiffePeer`, JWT-SVIDs and the health indicator.
+The module does nothing until that property is set, and an identity source bean of your own still wins.
+
+The identity is trusted by nobody but the application under test.
+Because the property is only read by a class of `spiffe-spring-boot-test`, an artifact that does not package that module cannot be switched to a self-signed identity by configuration. Keep the dependency in the `test` scope.
+
+To run the application locally with the same identity, start it from the test classpath: write a `main` method under `src/test/java` that sets `spiffe.test.identity` and delegates to your application, and run it with `./mvnw spring-boot:test-run` (`bootTestRun` with Gradle) or from your IDE.
+
 [.next-steps]
 == Next steps
 

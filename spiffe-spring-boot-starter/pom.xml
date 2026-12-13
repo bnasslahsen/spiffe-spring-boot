@@ -102,13 +102,7 @@
 
         <dependency>
             <groupId>io.github.bnasslahsen</groupId>
-            <artifactId>spiffe-spring-boot-core</artifactId>
-            <type>test-jar</type>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.bouncycastle</groupId>
-            <artifactId>bcpkix-jdk18on</artifactId>
+            <artifactId>spiffe-spring-boot-test</artifactId>
             <scope>test</scope>
         </dependency>
         <dependency>
