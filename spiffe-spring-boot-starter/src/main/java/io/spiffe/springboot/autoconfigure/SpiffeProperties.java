@@ -381,7 +381,7 @@ public class SpiffeProperties {
             /** Client SPIFFE IDs allowed to call this application; empty disables enforcement. */
             private List<String> allowedIds = new ArrayList<>();
 
-            /** Path patterns that skip enforcement, such as probes served on the main port; defaults to the Actuator base path and /error. */
+            /** Path patterns that skip enforcement, such as probes served on the main port; defaults to the Actuator base path and the error page (server.error.path). */
             private List<String> excludePaths;
 
             /**
@@ -409,8 +409,9 @@ public class SpiffeProperties {
              * ({@code spiffe.mtls.server.exclude-paths}).
              * <p>
              * When unset, the web auto-configuration excludes everything under the Actuator base path
-             * ({@code management.endpoints.web.base-path}, {@code /actuator} by default) and {@code /error}. An
-             * Actuator base path of {@code /} excludes nothing, since it would cover the whole application.
+             * ({@code management.endpoints.web.base-path}, {@code /actuator} by default) and the error page
+             * ({@code server.error.path}, {@code /error} by default). An Actuator base path of {@code /} excludes
+             * nothing, since it would cover the whole application.
              *
              * @return the excluded path patterns, or {@code null} to use that default
              */
