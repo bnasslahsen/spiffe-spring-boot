@@ -23,6 +23,7 @@ import io.spiffe.workloadapi.grpc.Workload;
 
 import java.io.IOException;
 import java.net.UnixDomainSocketAddress;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
@@ -54,11 +55,15 @@ public final class FakeWorkloadApiServer implements AutoCloseable {
 
     private final AtomicInteger missingHeaderRejections = new AtomicInteger();
 
-    private volatile JwtMinter minter;
+    private final AtomicReference<JwtMinter> minter = new AtomicReference<>();
 
     private volatile String jwtSubject;
 
-    private volatile Server server;
+    /** Guarded by this: read and written by start() and stop() only. */
+    private Server server;
+
+    /** The smallest sun_path among the supported platforms, macOS's. */
+    private static final int MAX_SOCKET_PATH = 104;
 
     private final Path socket;
 
@@ -68,11 +73,22 @@ public final class FakeWorkloadApiServer implements AutoCloseable {
         this.socket = socket;
     }
 
-    /** Listens on a short /tmp path, since macOS caps sun_path at 104 bytes. */
+    /**
+     * Listens on a socket in a new directory, private to the current user, under the JVM's temporary directory.
+     *
+     * @throws IllegalStateException if the socket path would exceed what a Unix domain socket allows (104 bytes on
+     *                               macOS); point {@code java.io.tmpdir} at a shorter path in that case
+     */
     public static FakeWorkloadApiServer unixSocket() {
         try {
-            Path dir = Files.createTempDirectory(Path.of("/tmp"), "sbs");
-            FakeWorkloadApiServer fake = new FakeWorkloadApiServer(dir.resolve("api.sock"));
+            Path dir = Files.createTempDirectory("sbs");
+            Path socket = dir.resolve("api.sock");
+            if (socket.toString().getBytes(StandardCharsets.UTF_8).length >= MAX_SOCKET_PATH) {
+                Files.delete(dir);
+                throw new IllegalStateException("the socket path " + socket + " is too long for a Unix domain socket; "
+                        + "set java.io.tmpdir to a shorter path");
+            }
+            FakeWorkloadApiServer fake = new FakeWorkloadApiServer(socket);
             fake.start();
             return fake;
         } catch (IOException ex) {
@@ -159,7 +175,7 @@ public final class FakeWorkloadApiServer implements AutoCloseable {
 
     /** Configures JWT-SVID issuance and publishes the minter's JWKS as the JWT bundle. */
     public void jwt(JwtMinter minter, String trustDomain, String subject) {
-        this.minter = minter;
+        this.minter.set(minter);
         this.jwtSubject = subject;
         Workload.JWTBundlesResponse response = Workload.JWTBundlesResponse.newBuilder()
                 .putBundles(trustDomain, ByteString.copyFromUtf8(minter.jwksJson())).build();
@@ -221,7 +237,7 @@ public final class FakeWorkloadApiServer implements AutoCloseable {
         @Override
         public void fetchJWTSVID(Workload.JWTSVIDRequest request, StreamObserver<Workload.JWTSVIDResponse> observer) {
             jwtSvidRequests.incrementAndGet();
-            JwtMinter current = minter;
+            JwtMinter current = minter.get();
             if (current == null) {
                 observer.onError(Status.PERMISSION_DENIED.withDescription("no identity issued").asRuntimeException());
                 return;
