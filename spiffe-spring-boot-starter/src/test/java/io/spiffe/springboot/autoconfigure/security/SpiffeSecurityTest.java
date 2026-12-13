@@ -98,4 +98,38 @@ class SpiffeSecurityTest {
         runner.withClassLoader(new FilteredClassLoader(X509PrincipalExtractor.class))
                 .run(context -> assertThat(context).doesNotHaveBean(SpiffeIdX509PrincipalExtractor.class));
     }
+
+    @Test
+    @DisplayName("spiffeAuthz checks the authenticated name and refuses users, anonymous callers and empty patterns")
+    void spiffeAuthz() {
+        SpiffeAuthorization authz = new SpiffeAuthorization();
+        var bob = new TestingAuthenticationToken("spiffe://example.org/ns/demo/sa/bob", null, List.of());
+        bob.setAuthenticated(true);
+        var user = new TestingAuthenticationToken("alice", null, List.of());
+        user.setAuthenticated(true);
+        var unauthenticated = new TestingAuthenticationToken("spiffe://example.org/ns/demo/sa/bob", null);
+
+        assertThat(authz.hasId(bob, "spiffe://example.org/ns/demo/*")).isTrue();
+        assertThat(authz.hasId(bob, "spiffe://example.org/ns/ops/*", "spiffe://example.org/ns/demo/sa/bob")).isTrue();
+        assertThat(authz.hasId(bob, "spiffe://example.org/ns/ops/*")).isFalse();
+        assertThat(authz.inTrustDomain(bob, "example.org")).isTrue();
+        assertThat(authz.inTrustDomain(bob, "other.org")).isFalse();
+        assertThat(authz.isWorkload(bob)).isTrue();
+        assertThat(authz.isWorkload(user)).isFalse();
+        assertThat(authz.hasId(user, "spiffe://example.org")).isFalse();
+        assertThat(authz.hasId(unauthenticated, "spiffe://example.org")).isFalse();
+        assertThat(authz.hasId(null, "spiffe://example.org")).isFalse();
+        assertThatThrownBy(() -> authz.hasId(bob)).isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("at least one");
+    }
+
+    @Test
+    @DisplayName("the spiffeAuthz bean is registered under that name and backs off to the application's")
+    void spiffeAuthzBean() {
+        ApplicationContextRunner runner = new ApplicationContextRunner()
+                .withConfiguration(AutoConfigurations.of(SpiffeSecurityAutoConfiguration.class));
+        runner.run(context -> assertThat(context.getBean("spiffeAuthz")).isExactlyInstanceOf(SpiffeAuthorization.class));
+        runner.withBean("spiffeAuthz", String.class, () -> "mine")
+                .run(context -> assertThat(context).doesNotHaveBean(SpiffeAuthorization.class));
+    }
 }
