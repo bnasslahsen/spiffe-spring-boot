@@ -29,7 +29,9 @@
   never reloads them, so Jetty did not enforce `spiffe.ssl.allowed-ids`, kept serving its first certificate after a
   rotation, did not validate the peer on a resumed TLS session, and answered `400` to every request because an SVID
   has no DNS name for Jetty's host check. The starter now gives Jetty the bundle's SSL context and switches that host
-  check off for SPIFFE connectors.
+  check off for SPIFFE connectors. Jetty serves the `spiffe` bundle over HTTP/1.1 only: startup fails with a clear
+  message when `server.http2.enabled` or `server.ssl.server-name-bundles` is set, since ALPN fails on java-spiffe's
+  context and the server-name bundles would be replaced.
 - Tomcat and Reactor Netty servers, and the clients that take the bundle's SSL context (the JDK `HttpClient`, Apache
   HttpClient 5, Jetty), now validate the peer again when a TLS session is resumed, through java-spiffe 0.10.0's
   `SpiffeSslContextFactory` ([GHSA-w53v-q5q4-h4hc](https://github.com/spiffe/java-spiffe/security/advisories/GHSA-w53v-q5q4-h4hc)).
