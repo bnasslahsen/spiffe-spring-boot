@@ -16,6 +16,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -233,5 +234,93 @@ class JwtSvidCacheTest {
         public Instant instant() {
             return this.now;
         }
+    }
+
+    /** A fetcher that blocks until released, then fails. */
+    private JwtSvidCache.Fetcher blockingFailure(CountDownLatch started, CountDownLatch release) {
+        return (audience, extra) -> {
+            this.fetches.incrementAndGet();
+            started.countDown();
+            try {
+                release.await(10, TimeUnit.SECONDS);
+            } catch (InterruptedException ex) {
+                Thread.currentThread().interrupt();
+            }
+            throw new IllegalStateException("agent down");
+        };
+    }
+
+    @Test
+    @DisplayName("a caller waiting on another caller's fetch gets that fetch's failure")
+    void waiterSharesTheFailure() throws Exception {
+        CountDownLatch started = new CountDownLatch(1);
+        CountDownLatch release = new CountDownLatch(1);
+        JwtSvidCache cache = new JwtSvidCache(blockingFailure(started, release), Duration.ofMinutes(1), this.clock);
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        try {
+            Future<JwtSvid> first = pool.submit(() -> cache.get("bob"));
+            assertThat(started.await(5, TimeUnit.SECONDS)).isTrue();
+            Future<JwtSvid> second = pool.submit(() -> cache.get("bob"));
+            Thread.sleep(200);
+            release.countDown();
+            assertThatThrownBy(first::get).hasCauseInstanceOf(IllegalStateException.class)
+                    .hasMessageContaining("agent down");
+            assertThatThrownBy(second::get).hasCauseInstanceOf(IllegalStateException.class)
+                    .hasMessageContaining("agent down");
+            assertThat(this.fetches).hasValue(1);
+        } finally {
+            pool.shutdownNow();
+        }
+    }
+
+    @Test
+    @DisplayName("a caller interrupted while waiting on another caller's fetch gives up and keeps its interrupt flag")
+    void waiterInterrupted() throws Exception {
+        CountDownLatch started = new CountDownLatch(1);
+        CountDownLatch release = new CountDownLatch(1);
+        JwtSvidCache cache = new JwtSvidCache(blockingFailure(started, release), Duration.ofMinutes(1), this.clock);
+        ExecutorService pool = Executors.newSingleThreadExecutor();
+        try {
+            pool.submit(() -> cache.get("bob"));
+            assertThat(started.await(5, TimeUnit.SECONDS)).isTrue();
+            AtomicBoolean interruptedAfter = new AtomicBoolean();
+            List<Throwable> failures = new ArrayList<>();
+            Thread waiter = new Thread(() -> {
+                try {
+                    cache.get("bob");
+                } catch (RuntimeException ex) {
+                    failures.add(ex);
+                    interruptedAfter.set(Thread.currentThread().isInterrupted());
+                }
+            });
+            waiter.start();
+            Thread.sleep(200);
+            waiter.interrupt();
+            waiter.join(5000);
+            assertThat(failures).hasSize(1);
+            assertThat(failures.get(0)).isInstanceOf(IllegalStateException.class)
+                    .hasMessageContaining("interrupted waiting");
+            assertThat(interruptedAfter).isTrue();
+        } finally {
+            release.countDown();
+            pool.shutdownNow();
+        }
+    }
+
+    @Test
+    @DisplayName("a renewal the background executor refuses keeps the valid entry in service and is tried again")
+    void rejectedRenewal() {
+        AtomicInteger submissions = new AtomicInteger();
+        JwtSvidCache cache = new JwtSvidCache(this::fetch, Duration.ofMinutes(1), this.clock,
+                JwtSvidCache.DEFAULT_MAX_ENTRIES, task -> {
+                    submissions.incrementAndGet();
+                    throw new RejectedExecutionException("full");
+                });
+        JwtSvid first = cache.get("bob");
+        this.clock.advance(Duration.ofMinutes(6));
+        assertThat(cache.get("bob")).isSameAs(first);
+        assertThat(cache.get("bob")).isSameAs(first);
+        assertThat(submissions).hasValue(2);
+        assertThat(this.fetches).hasValue(1);
     }
 }
