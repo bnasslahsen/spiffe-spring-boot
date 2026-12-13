@@ -44,8 +44,8 @@
 | Client SPIFFE IDs allowed to call this application; empty disables enforcement.
 
 | `spiffe.mtls.server.exclude-paths`
-| `<Actuator base path>/**`, `/error`
-| Path patterns that skip enforcement, such as probes served on the main port; defaults to the Actuator base path and /error.
+| `<Actuator base path>/**`, `<error path>`
+| Path patterns that skip enforcement, such as probes served on the main port; defaults to the Actuator base path and the error page (server.error.path).
 
 | `spiffe.ssl.allowed-ids`
 | —

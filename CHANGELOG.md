@@ -43,7 +43,8 @@
   is left (`spiffe.health.min-remaining-ratio`, `0.2`). The fixed 5-minute default reported short-lived SVIDs as DOWN
   for most of their life. `spiffe.health.min-remaining` still sets a fixed threshold, and is unset by default.
 - The default `spiffe.mtls.server.exclude-paths` follows `management.endpoints.web.base-path` instead of always being
-  `/actuator/**`. An Actuator base path of `/` excludes only `/error`.
+  `/actuator/**`, and the error page follows `server.error.path` instead of always being `/error`. An Actuator
+  base path of `/` excludes only the error page.
 - Java 17 is now the minimum, the same baseline as Spring Boot 4.2 (was Java 21). The project itself is built with Java 25,
   and CI runs every test on Java 17 too.
 - The default `spiffe.workload-api.known-sockets` now lists SPIRE's socket paths only; for any other agent set

@@ -48,4 +48,12 @@ class SpiffeExcludePathsTest {
         this.server.setExcludePaths(List.of());
         assertThat(SpiffeWebAutoConfiguration.excludePaths(this.server, new MockEnvironment())).isEmpty();
     }
+
+    @Test
+    @DisplayName("the error page follows server.error.path")
+    void errorPath() {
+        MockEnvironment environment = new MockEnvironment().withProperty("server.error.path", "/oops");
+        assertThat(SpiffeWebAutoConfiguration.excludePaths(this.server, environment))
+                .containsExactly("/actuator/**", "/oops");
+    }
 }
