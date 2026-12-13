@@ -1,5 +1,6 @@
 package io.spiffe.springboot.autoconfigure.security;
 
+import io.spiffe.springboot.autoconfigure.jwt.internal.SpiffeJwtSvid;
 import io.spiffe.springboot.test.TestPki;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -9,9 +10,14 @@ import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.TestingAuthenticationToken;
 import org.springframework.security.authorization.AuthorizationManager;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
+import org.springframework.security.web.authentication.preauth.PreAuthenticatedAuthenticationToken;
 import org.springframework.security.web.authentication.preauth.x509.X509PrincipalExtractor;
 
 import java.security.cert.X509Certificate;
+import java.time.Instant;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -38,20 +44,42 @@ class SpiffeSecurityTest {
     }
 
     @Test
-    @DisplayName("hasSpiffeId and inTrustDomain authorize on the authenticated name")
+    @DisplayName("hasSpiffeId and inTrustDomain authorize on the SPIFFE ID the client certificate proves")
     void authorizationManagers() {
         AuthorizationManager<Object> exact = SpiffeAuthorizationManagers.hasSpiffeId("spiffe://example.org/a");
         AuthorizationManager<Object> domain = SpiffeAuthorizationManagers.inTrustDomain("example.org");
-        var alice = new TestingAuthenticationToken("spiffe://example.org/a", null, List.of());
-        alice.setAuthenticated(true);
-        var other = new TestingAuthenticationToken("spiffe://other.org/a", null, List.of());
-        other.setAuthenticated(true);
-        var notSpiffe = new TestingAuthenticationToken("bob", null, List.of());
-        notSpiffe.setAuthenticated(true);
+        Authentication alice = x509("spiffe://example.org/a", "spiffe://example.org/a");
+        Authentication other = x509("spiffe://other.org/a", "spiffe://other.org/a");
         assertThat(exact.authorize(() -> alice, new Object()).isGranted()).isTrue();
         assertThat(domain.authorize(() -> alice, new Object()).isGranted()).isTrue();
         assertThat(domain.authorize(() -> other, new Object()).isGranted()).isFalse();
-        assertThat(exact.authorize(() -> notSpiffe, new Object()).isGranted()).isFalse();
+    }
+
+    @Test
+    @DisplayName("a login named like a SPIFFE ID is denied unless a certificate or a JWT-SVID proves that ID")
+    void nameAloneIsNotEnough() {
+        AuthorizationManager<Object> exact = SpiffeAuthorizationManagers.hasSpiffeId("spiffe://example.org/a");
+        var username = new TestingAuthenticationToken("spiffe://example.org/a", "password", List.of());
+        username.setAuthenticated(true);
+        Authentication otherCertificate = x509("spiffe://example.org/a", "spiffe://example.org/b");
+        Jwt idpToken = jwt("spiffe://example.org/a");
+        Authentication foreignJwt = new JwtAuthenticationToken(idpToken, List.of(), "spiffe://example.org/a");
+        Authentication jwtSvid = new JwtAuthenticationToken(new SpiffeJwtSvid(idpToken), List.of(),
+                "spiffe://example.org/a");
+        assertThat(exact.authorize(() -> username, new Object()).isGranted()).isFalse();
+        assertThat(exact.authorize(() -> otherCertificate, new Object()).isGranted()).isFalse();
+        assertThat(exact.authorize(() -> foreignJwt, new Object()).isGranted()).isFalse();
+        assertThat(exact.authorize(() -> jwtSvid, new Object()).isGranted()).isTrue();
+    }
+
+    private Authentication x509(String name, String certificateId) {
+        return new PreAuthenticatedAuthenticationToken(name, this.pki.issue(certificateId).leaf(), List.of());
+    }
+
+    private static Jwt jwt(String subject) {
+        Instant now = Instant.now();
+        return Jwt.withTokenValue("token").header("alg", "ES256").subject(subject).issuedAt(now)
+                .expiresAt(now.plusSeconds(300)).build();
     }
 
     @Test

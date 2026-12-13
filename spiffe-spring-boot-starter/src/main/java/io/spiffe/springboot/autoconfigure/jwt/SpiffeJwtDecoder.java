@@ -2,6 +2,7 @@ package io.spiffe.springboot.autoconfigure.jwt;
 
 import com.nimbusds.jwt.SignedJWT;
 import io.spiffe.exception.JwtSvidException;
+import io.spiffe.springboot.autoconfigure.jwt.internal.SpiffeJwtSvid;
 import io.spiffe.springboot.core.exception.SpiffeIdentityException;
 import io.spiffe.springboot.core.jwt.SpiffeJwtValidator;
 import io.spiffe.svid.jwtsvid.JwtSvid;
@@ -58,6 +59,7 @@ public class SpiffeJwtDecoder implements JwtDecoder {
             throw new BadJwtException("cannot parse JWT-SVID header", ex);
         }
         Map<String, Object> claims = CLAIMS.convert(svid.getClaims());
-        return Jwt.withTokenValue(token).headers(h -> h.putAll(headers)).claims(c -> c.putAll(claims)).build();
+        return new SpiffeJwtSvid(Jwt.withTokenValue(token).headers(h -> h.putAll(headers)).claims(c -> c.putAll(claims))
+                .build());
     }
 }
