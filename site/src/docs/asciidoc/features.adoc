@@ -34,7 +34,6 @@ Every feature also requires `spiffe.enabled` (`true` by default), and all of the
 | `snapshot()` | SVID, bundles and validity, read atomically
 | `fetchJwtSvid(audience, ...)` | a JWT-SVID for the audiences, cached until it nears expiry
 | `jwtBundles()` | the JWT signing keys used to validate inbound JWT-SVIDs
-| `asJwtSource()` | this source as a java-spiffe `JwtSource`, for code written against java-spiffe
 | `addListener(listener)` | a callback on every rotation
 | `sourceType()` | where the identity comes from, such as `workload-api`
 |===

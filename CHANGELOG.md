@@ -73,6 +73,8 @@
 - Less code that repeats java-spiffe: `SpiffeCertificates` now reads the SPIFFE ID with java-spiffe's own
   `CertificateUtils.getSpiffeId`, the method its trust manager uses, and the manager factories use java-spiffe's
   provider name and algorithm (`Spiffe`) instead of their own (`spiffe`).
+- The manager factories use java-spiffe's provider name and algorithm (`Spiffe`, from `SpiffeProviderConstants`)
+  instead of their own (`spiffe`).
 - Java 17 is now the minimum, the same baseline as Spring Boot 4.2 (was Java 21). The project itself is built with Java 25,
   and CI runs every test on Java 17 too.
 - The default `spiffe.workload-api.known-sockets` now lists SPIRE's socket paths only; for any other agent set
