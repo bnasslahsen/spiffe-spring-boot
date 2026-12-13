@@ -15,9 +15,15 @@
   at build time.
 - `SpiffeIdentitySource.asJwtSource()`: the identity source as a java-spiffe `JwtSource`, for code written against
   java-spiffe. It shares the source's JWT-SVID cache.
+- `spiffe-spring-boot-test`, a published test-support module. With it on the test classpath,
+  `spiffe.test.identity=spiffe://example.org/app` gives the application a self-signed identity, so its tests and local
+  runs need no SPIRE agent. It also holds `TestPki`, `TestIdentitySource`, `JwtMinter` and `FakeWorkloadApiServer`.
 - SonarCloud analysis in CI, with JaCoCo coverage aggregated across modules (`./mvnw verify -Pcoverage`).
 
 ### Removed
+- The `test-jar` of `spiffe-spring-boot-core`: its classes are now in `spiffe-spring-boot-test`, under the same package
+  (`io.spiffe.springboot.test`). Replace the `test-jar` dependency, and the Bouncy Castle one that went with it, by
+  `spiffe-spring-boot-test`.
 - The `spiffe-spring-boot-bom` module: applications add only the starter, which already brings every module at one version.
 - The `spiffe-spring-boot-autoconfigure` module: its code now lives in `spiffe-spring-boot-starter`, which depends on the
   Spring-free `spiffe-spring-boot-core`.

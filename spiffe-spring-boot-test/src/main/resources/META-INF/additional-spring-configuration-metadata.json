@@ -1,0 +1,9 @@
+{
+  "properties": [
+    {
+      "name": "spiffe.test.identity",
+      "type": "java.lang.String",
+      "description": "SPIFFE ID of a self-signed identity to use instead of the Workload API, for tests and local runs. Only read when spiffe-spring-boot-test is on the classpath."
+    }
+  ]
+}
