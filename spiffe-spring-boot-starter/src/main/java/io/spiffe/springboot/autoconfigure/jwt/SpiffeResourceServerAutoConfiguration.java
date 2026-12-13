@@ -19,7 +19,6 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.ReactiveJwtDecoder;
 import reactor.core.publisher.Mono;
-import reactor.core.scheduler.Schedulers;
 
 import java.util.Set;
 
@@ -28,10 +27,16 @@ import java.util.Set;
  * <p>
  * Active when Spring Security's {@link JwtDecoder} is on the classpath, a {@link SpiffeIdentitySource} bean exists,
  * {@code spiffe.enabled} is not {@code false}, and {@code spiffe.jwt.resource-server.audiences} has at least one
- * entry. Runs before Spring Boot's OAuth2 resource
- * server auto-configurations, so its decoder wins over an issuer-based one. In a servlet application it registers a
- * {@link SpiffeJwtDecoder}; in a reactive one, a {@link ReactiveJwtDecoder} that runs the same validation on the
- * bounded-elastic scheduler. Each backs off if the application defines its own decoder of that kind.
+ * entry. Runs before Spring Boot's OAuth2 resource server auto-configurations. In a servlet application it registers a
+ * {@link SpiffeJwtDecoder}; in a reactive one, a {@link SpiffeReactiveJwtDecoder} that runs the same validation on
+ * the bounded-elastic scheduler.
+ * <p>
+ * That plain decoder is for applications whose only bearer tokens are JWT-SVIDs. It is not registered when the
+ * application defines its own decoder of that kind, or when Spring Boot is configured to build one for an identity
+ * provider ({@code spring.security.oauth2.resourceserver.jwt.jwk-set-uri}, {@code issuer-uri} or
+ * {@code public-key-location}): {@link SpiffeJwtCoexistenceAutoConfiguration} then puts a routing decoder in front of
+ * that one, so both kinds of token are accepted. With {@code spiffe.jwt.resource-server.coexist=false} the plain
+ * decoder is registered ahead of Spring Boot's instead, which backs off.
  *
  * @author bnasslahsen
  */
@@ -76,6 +81,7 @@ public class SpiffeResourceServerAutoConfiguration {
 
         @Bean
         @ConditionalOnMissingBean(JwtDecoder.class)
+        @Conditional(OnIdentityProviderJwtDecoderCondition.None.class)
         SpiffeJwtDecoder spiffeJwtDecoder(SpiffeJwtValidator validator) {
             return new SpiffeJwtDecoder(validator);
         }
@@ -88,9 +94,9 @@ public class SpiffeResourceServerAutoConfiguration {
 
         @Bean
         @ConditionalOnMissingBean(ReactiveJwtDecoder.class)
-        ReactiveJwtDecoder spiffeReactiveJwtDecoder(SpiffeJwtValidator validator) {
-            SpiffeJwtDecoder decoder = new SpiffeJwtDecoder(validator);
-            return token -> Mono.fromCallable(() -> decoder.decode(token)).subscribeOn(Schedulers.boundedElastic());
+        @Conditional(OnIdentityProviderJwtDecoderCondition.None.class)
+        SpiffeReactiveJwtDecoder spiffeReactiveJwtDecoder(SpiffeJwtValidator validator) {
+            return new SpiffeReactiveJwtDecoder(new SpiffeJwtDecoder(validator));
         }
     }
 }
