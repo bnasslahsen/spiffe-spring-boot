@@ -14,16 +14,10 @@ You will add the starter, enable mTLS with one property, restrict who may call y
 
 [IMPORTANT]
 ====
-The starter is not on Maven Central yet. Until the first release, install it into your local Maven repository from source:
-
-[source,shell,subs="attributes"]
-----
-git clone {repo}.git
-cd spiffe-spring-boot && ./mvnw install -DskipTests
-----
+There is no release yet. Snapshots of `main` are published to the Maven Central snapshot repository, so add that repository to your build as shown below.
 ====
 
-Then add the dependency:
+Add the dependency and the snapshot repository:
 
 [source,xml,indent=0,subs="verbatim,attributes",role="primary"]
 .Maven
@@ -33,14 +27,26 @@ Then add the dependency:
     <artifactId>spiffe-spring-boot-starter</artifactId>
     <version>{project-version}</version>
 </dependency>
+
+<repositories>
+    <repository>
+        <id>central-snapshots</id>
+        <url>https://central.sonatype.com/repository/maven-snapshots/</url>
+        <releases><enabled>false</enabled></releases>
+        <snapshots><enabled>true</enabled></snapshots>
+    </repository>
+</repositories>
 ----
 
 [source,kotlin,indent=0,subs="verbatim,attributes",role="secondary"]
 .Gradle
 ----
 repositories {
-    mavenLocal() // until the first release on Maven Central
     mavenCentral()
+    maven {
+        url = uri("https://central.sonatype.com/repository/maven-snapshots/") // until the first release
+        mavenContent { snapshotsOnly() }
+    }
 }
 
 dependencies {

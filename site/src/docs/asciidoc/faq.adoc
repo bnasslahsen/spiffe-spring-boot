@@ -29,7 +29,7 @@ If you set `server.ssl.bundle=spiffe` anyway, startup fails because the bundle d
 [[published]]
 === Is it on Maven Central?
 
-Not yet. Until the first release, install it from source with `./mvnw install` as shown in xref:getting-started.adoc#step-1-add-the-starter[Getting started].
+Not as a release yet. Snapshots of `main` are published to the Maven Central snapshot repository (`https://central.sonatype.com/repository/maven-snapshots/`); xref:getting-started.adoc#step-1-add-the-starter[Getting started] shows the repository to add. A snapshot changes with every push to `main`, so pin nothing important to it.
 
 == TLS and rotation
 
