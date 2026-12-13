@@ -76,7 +76,7 @@ That is the whole integration. To accept only some callers, add an allow-list la
 
 If no agent is found, nothing is configured and the app starts exactly as it would without the starter, with two exceptions:
 - `spiffe.workload-api.required=true` makes the agent mandatory: startup waits for the socket and fails without it. Use it in production, and always with Spring AOT or a native image, where the decision would otherwise be taken at build time.
-- If an allow-list or a JWT audience is configured (`spiffe.mtls.server.allowed-ids`, `spiffe.ssl.allowed-ids`, `spiffe.ssl.bundles.*`, `spiffe.jwt.resource-server.audiences`), startup fails rather than leave it unenforced. Set `spiffe.workload-api.required=false` to start without SPIFFE anyway, for example on a developer machine.
+- If an allow-list or a JWT audience is configured (`spiffe.mtls.server.allowed-ids`, `spiffe.ssl.allowed-ids`, `spiffe.jwt.resource-server.audiences`) and no socket is configured or found, startup fails rather than leave it unenforced. Set `spiffe.workload-api.required=false` to start without SPIFFE anyway, for example on a developer machine.
 
 ## What gets configured
 
@@ -115,7 +115,7 @@ handshake, so nothing needs a restart. The integration tests rotate both servers
 | `spiffe.workload-api.socket` | — | `unix:///path` or `tcp://ip:port`; otherwise `SPIFFE_ENDPOINT_SOCKET`, then the known paths |
 | `spiffe.workload-api.known-sockets` | the paths listed above | Paths probed in order |
 | `spiffe.workload-api.required` | — | `true`: fail startup without an agent. `false`: always start. Unset: fail only when an allow-list or JWT audience is configured |
-| `spiffe.workload-api.init-timeout` | `30s` | How long startup waits for the first SVID (and, when required, for the socket) before failing with an actionable message |
+| `spiffe.workload-api.init-timeout` | `30s` | How long startup waits for the first SVID (when required, socket wait included) before failing with an actionable message |
 | `spiffe.workload-api.svid-hint` | — | Pick an SVID by hint when the agent issues several |
 | `spiffe.workload-api.max-backoff` | `30s` | Reconnect backoff ceiling when the agent restarts |
 | `spiffe.ssl.enabled` | `true` | Register the SSL bundles |

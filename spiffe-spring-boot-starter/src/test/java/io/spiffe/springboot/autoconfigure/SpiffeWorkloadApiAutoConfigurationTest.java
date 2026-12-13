@@ -17,11 +17,13 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.autoconfigure.ssl.SslAutoConfiguration;
+import org.springframework.boot.diagnostics.FailureAnalysis;
 import org.springframework.boot.ssl.SslBundles;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -167,10 +169,40 @@ class SpiffeWorkloadApiAutoConfigurationTest {
     void restrictionWithoutIdentity() {
         this.runner.withPropertyValues("spiffe.mtls.server.allowed-ids=spiffe://example.org/bob").run(context -> {
             assertThat(context).hasFailed();
-            assertThat(context.getStartupFailure()).rootCause()
-                    .hasMessageContaining("spiffe.mtls.server.allowed-ids")
-                    .hasMessageContaining("spiffe.workload-api.required=false");
+            Throwable cause = context.getStartupFailure();
+            assertThat(cause).rootCause().isInstanceOf(SpiffeIdentityRequiredException.class)
+                    .hasMessageContaining("spiffe.mtls.server.allowed-ids");
+            FailureAnalysis analysis = new SpiffeIdentityRequiredFailureAnalyzer().analyze(cause);
+            assertThat(analysis.getDescription()).contains("spiffe.mtls.server.allowed-ids");
+            assertThat(analysis.getAction()).contains("spiffe.workload-api.required=false");
         });
+    }
+
+    @Test
+    @DisplayName("a required Workload API shares one init-timeout between the socket wait and the SVID wait")
+    void requiredSharesOneTimeout() throws Exception {
+        FakeWorkloadApiServer silent = FakeWorkloadApiServer.unixSocket();
+        Path link = Files.createTempDirectory("spiffe-late").resolve("agent.sock");
+        Thread mount = new Thread(() -> {
+            try {
+                Thread.sleep(1500);
+                Files.createSymbolicLink(link, silent.socketPath());
+            } catch (Exception ex) {
+                throw new IllegalStateException(ex);
+            }
+        });
+        mount.start();
+        long start = System.nanoTime();
+        try {
+            this.runner.withPropertyValues("spiffe.workload-api.required=true", "spiffe.workload-api.init-timeout=2s",
+                    "spiffe.workload-api.known-sockets=" + link).run(context -> assertThat(context).hasFailed());
+            // Two separate budgets would take 1.5 s plus a full 2 s.
+            assertThat(Duration.ofNanos(System.nanoTime() - start)).isLessThan(Duration.ofSeconds(3));
+        } finally {
+            mount.join();
+            Files.deleteIfExists(link);
+            silent.close();
+        }
     }
 
     @Test
