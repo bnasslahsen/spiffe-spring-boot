@@ -59,6 +59,10 @@
 | `enforce`
 | What the filter does with a caller the allow-list rejects: enforce refuses it, audit logs it and lets it through.
 
+| `spiffe.mtls.server.rules`
+| —
+| Rules per path, tried in order before allowed-ids: the first rule that matches a request decides who may make it.
+
 | `spiffe.ssl.allowed-ids`
 | —
 | Peer SPIFFE IDs the default bundle's trust manager accepts; empty accepts any ID from a trusted bundle.

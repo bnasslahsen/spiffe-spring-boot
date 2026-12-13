@@ -3,7 +3,6 @@ package io.spiffe.springboot.autoconfigure.web;
 import io.spiffe.springboot.autoconfigure.SpiffeProperties;
 import io.spiffe.springboot.autoconfigure.SpiffeWorkloadApiAutoConfiguration;
 import io.spiffe.springboot.core.SpiffeIdentitySource;
-import io.spiffe.springboot.core.tls.SpiffeIdMatcher;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
@@ -34,9 +33,10 @@ import java.util.List;
  * {@link SpiffePeerArgumentResolver}. In a reactive web application it registers a {@link SpiffePeerWebFilter}
  * (backing off when a bean of that type exists) and a {@link WebFluxConfigurer} adding
  * {@link SpiffePeerReactiveArgumentResolver}.
- * Both filters use {@code spiffe.mtls.server.allowed-ids}, {@code spiffe.mtls.server.mode} and
- * {@code spiffe.mtls.server.exclude-paths}, which defaults to everything under the Actuator base path
- * ({@code management.endpoints.web.base-path}) and the error page ({@code server.error.path}).
+ * Both filters ask the {@link SpiffeAuthorizationPolicy} bean, by default a {@link SpiffeRuleAuthorizationPolicy} built
+ * from {@code spiffe.mtls.server.allowed-ids} and {@code spiffe.mtls.server.rules}. They use
+ * {@code spiffe.mtls.server.mode} and {@code spiffe.mtls.server.exclude-paths}, which defaults to everything under the
+ * Actuator base path ({@code management.endpoints.web.base-path}) and the error page ({@code server.error.path}).
  *
  * @author bnasslahsen
  */
@@ -46,6 +46,26 @@ import java.util.List;
 @EnableConfigurationProperties(SpiffeProperties.class)
 public class SpiffeWebAutoConfiguration {
 
+    /**
+     * The policy the peer filters ask, built from {@code spiffe.mtls.server.allowed-ids} and
+     * {@code spiffe.mtls.server.rules} unless the application defines a {@link SpiffeAuthorizationPolicy} of its own.
+     * It reads the properties on every request, so it follows them when they are bound again.
+     */
+    @Configuration(proxyBeanMethods = false)
+    @ConditionalOnWebApplication
+    static class Policy {
+
+        @Bean
+        @ConditionalOnMissingBean(SpiffeAuthorizationPolicy.class)
+        SpiffeRuleAuthorizationPolicy spiffeAuthorizationPolicy(SpiffeProperties properties) {
+            SpiffeProperties.Mtls.Server server = properties.getMtls().getServer();
+            return new SpiffeRuleAuthorizationPolicy(() -> new SpiffeRuleAuthorizationPolicy.Settings(
+                    server.getRules().stream().map(rule -> new SpiffeRuleAuthorizationPolicy.Rule(rule.getPaths(),
+                            rule.getMethods(), rule.getAllowedIds())).toList(),
+                    server.getAllowedIds()));
+        }
+    }
+
     @Configuration(proxyBeanMethods = false)
     @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
     @ConditionalOnClass({ jakarta.servlet.Filter.class, WebMvcConfigurer.class, FilterRegistrationBean.class })
@@ -54,11 +74,11 @@ public class SpiffeWebAutoConfiguration {
         @Bean
         @ConditionalOnMissingBean(name = "spiffePeerAuthorizationFilter")
         FilterRegistrationBean<SpiffePeerAuthorizationFilter> spiffePeerAuthorizationFilter(SpiffeProperties properties,
-                Environment environment, ObjectProvider<SpiffePeerDenialListener> denialListeners) {
+                Environment environment, SpiffeAuthorizationPolicy policy,
+                ObjectProvider<SpiffePeerDenialListener> denialListeners) {
             SpiffeProperties.Mtls.Server server = properties.getMtls().getServer();
-            SpiffePeerAuthorizationFilter filter = new SpiffePeerAuthorizationFilter(
-                    SpiffeIdMatcher.of(server.getAllowedIds()), excludePaths(server, environment),
-                    server.getMode() == SpiffeProperties.Mtls.Server.Mode.AUDIT);
+            SpiffePeerAuthorizationFilter filter = new SpiffePeerAuthorizationFilter(policy,
+                    excludePaths(server, environment), server.getMode() == SpiffeProperties.Mtls.Server.Mode.AUDIT);
             filter.setDenialListeners(denialListeners.orderedStream().toList());
             FilterRegistrationBean<SpiffePeerAuthorizationFilter> registration = new FilterRegistrationBean<>(filter);
             // Ahead of Spring Security, so its filters can already see the peer ID.
@@ -85,10 +105,10 @@ public class SpiffeWebAutoConfiguration {
         @Bean
         @ConditionalOnMissingBean
         SpiffePeerWebFilter spiffePeerWebFilter(SpiffeProperties properties, Environment environment,
-                ObjectProvider<SpiffePeerDenialListener> denialListeners) {
+                SpiffeAuthorizationPolicy policy, ObjectProvider<SpiffePeerDenialListener> denialListeners) {
             SpiffeProperties.Mtls.Server server = properties.getMtls().getServer();
-            SpiffePeerWebFilter filter = new SpiffePeerWebFilter(SpiffeIdMatcher.of(server.getAllowedIds()),
-                    excludePaths(server, environment), server.getMode() == SpiffeProperties.Mtls.Server.Mode.AUDIT);
+            SpiffePeerWebFilter filter = new SpiffePeerWebFilter(policy, excludePaths(server, environment),
+                    server.getMode() == SpiffeProperties.Mtls.Server.Mode.AUDIT);
             filter.setDenialListeners(denialListeners.orderedStream().toList());
             return filter;
         }

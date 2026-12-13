@@ -114,4 +114,49 @@ class SpiffePeerAuthorizationFilterTest {
         assertThat(SpiffePeers.isExcluded("/actuator/..;/admin", List.of("/actuator/**"))).isFalse();
         assertThat(SpiffePeers.isExcluded("/actuator/health", List.of("/actuator/**"))).isTrue();
     }
+
+    private MockHttpServletResponse run(SpiffeAuthorizationPolicy policy, String method, String path,
+            X509Certificate[] chain) throws Exception {
+        MockHttpServletRequest request = new MockHttpServletRequest(method, path);
+        request.setRequestURI(path);
+        if (chain != null) {
+            request.setAttribute("jakarta.servlet.request.X509Certificate", chain);
+        }
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        new SpiffePeerAuthorizationFilter(policy, List.of("/actuator/**")).doFilter(request, response,
+                new MockFilterChain());
+        return response;
+    }
+
+    @Test
+    @DisplayName("a custom policy sees the peer, the method and the path; a refusal is 403 with its reason, or 401 without a peer")
+    void customPolicy() throws Exception {
+        List<SpiffeAuthorizationPolicy.Request> asked = new java.util.ArrayList<>();
+        SpiffeAuthorizationPolicy readOnly = request -> {
+            asked.add(request);
+            return "GET".equals(request.method()) ? SpiffeAuthorizationPolicy.Decision.allow()
+                    : SpiffeAuthorizationPolicy.Decision.deny("read only");
+        };
+        X509Certificate[] alice = this.pki.issue("spiffe://example.org/a").chain();
+
+        assertThat(run(readOnly, "GET", "/orders/1", alice).getStatus()).isEqualTo(200);
+        MockHttpServletResponse refused = run(readOnly, "DELETE", "/orders/1", alice);
+        assertThat(refused.getStatus()).isEqualTo(403);
+        assertThat(refused.getErrorMessage()).isEqualTo("read only");
+        assertThat(run(readOnly, "DELETE", "/orders/1", null).getStatus()).isEqualTo(401);
+        assertThat(asked).containsExactly(
+                new SpiffeAuthorizationPolicy.Request(SpiffeId.parse("spiffe://example.org/a"), "GET", "/orders/1"),
+                new SpiffeAuthorizationPolicy.Request(SpiffeId.parse("spiffe://example.org/a"), "DELETE", "/orders/1"),
+                new SpiffeAuthorizationPolicy.Request(null, "DELETE", "/orders/1"));
+    }
+
+    @Test
+    @DisplayName("an excluded path is not put to the policy, and a policy that answers nothing has not allowed the request")
+    void excludedPathsAndMissingDecisions() throws Exception {
+        SpiffeAuthorizationPolicy silent = request -> null;
+
+        assertThat(run(silent, "GET", "/actuator/health", null).getStatus()).isEqualTo(200);
+        assertThat(run(silent, "GET", "/orders/1", this.pki.issue("spiffe://example.org/a").chain()).getStatus())
+                .isEqualTo(403);
+    }
 }
