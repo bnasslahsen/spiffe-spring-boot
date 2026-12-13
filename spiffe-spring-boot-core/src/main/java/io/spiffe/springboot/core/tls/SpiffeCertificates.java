@@ -1,10 +1,12 @@
 package io.spiffe.springboot.core.tls;
 
-import io.spiffe.internal.CertificateUtils;
 import io.spiffe.spiffeid.SpiffeId;
 
 import java.security.cert.CertificateException;
+import java.security.cert.CertificateParsingException;
 import java.security.cert.X509Certificate;
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -12,13 +14,12 @@ import java.util.Optional;
  * <p>
  * Only URI SANs with the {@code spiffe://} scheme are considered; other URI SANs are ignored. These helpers extract the
  * ID only: they do not verify the certificate chain or any other part of the X.509-SVID profile.
- * <p>
- * The ID is read by java-spiffe's own {@link CertificateUtils#getSpiffeId}, the method its
- * {@link io.spiffe.provider.SpiffeTrustManager} uses, so the ID seen here is always the one the TLS layer verified.
  *
  * @author bnasslahsen
  */
 public final class SpiffeCertificates {
+
+    private static final int URI_SAN = 6;
 
     private SpiffeCertificates() {
     }
@@ -48,6 +49,27 @@ public final class SpiffeCertificates {
      *                              ID
      */
     public static SpiffeId requireSpiffeId(X509Certificate certificate) throws CertificateException {
-        return CertificateUtils.getSpiffeId(certificate);
+        Collection<List<?>> sans;
+        try {
+            sans = certificate.getSubjectAlternativeNames();
+        } catch (CertificateParsingException ex) {
+            throw new CertificateException("cannot read subject alternative names", ex);
+        }
+        if (sans == null) {
+            throw new CertificateException("certificate has no URI SAN, so it is not an X.509-SVID");
+        }
+        List<String> uris = sans.stream()
+                .filter(san -> san.size() == 2 && Integer.valueOf(URI_SAN).equals(san.get(0)))
+                .map(san -> String.valueOf(san.get(1)))
+                .filter(uri -> uri.startsWith("spiffe://"))
+                .toList();
+        if (uris.size() != 1) {
+            throw new CertificateException("an X.509-SVID carries exactly one spiffe:// URI SAN, found " + uris.size());
+        }
+        try {
+            return SpiffeId.parse(uris.get(0));
+        } catch (RuntimeException ex) {
+            throw new CertificateException("invalid SPIFFE ID in URI SAN: " + uris.get(0), ex);
+        }
     }
 }
