@@ -34,7 +34,7 @@ import java.util.List;
  * (backing off when a bean of that type exists) and a {@link WebFluxConfigurer} adding
  * {@link SpiffePeerReactiveArgumentResolver}.
  * Both filters use {@code spiffe.mtls.server.allowed-ids} and {@code spiffe.mtls.server.exclude-paths}, which defaults
- * to everything under the Actuator base path ({@code management.endpoints.web.base-path}) and {@code /error}.
+ * to everything under the Actuator base path ({@code management.endpoints.web.base-path}) and the error page ({@code server.error.path}).
  *
  * @author bnasslahsen
  */
@@ -97,7 +97,8 @@ public class SpiffeWebAutoConfiguration {
     }
 
     /**
-     * The configured exclude paths, or by default everything under the Actuator base path, and {@code /error}.
+     * The configured exclude paths, or by default everything under the Actuator base path, and the error page
+     * ({@code server.error.path}, {@code /error} by default).
      * <p>
      * An Actuator base path of {@code /} adds no pattern: it would exclude the whole application.
      */
@@ -113,7 +114,8 @@ public class SpiffeWebAutoConfiguration {
         if (!base.isEmpty()) {
             paths.add((base.startsWith("/") ? base : "/" + base) + "/**");
         }
-        paths.add("/error");
+        String error = environment.getProperty("server.error.path", "/error").strip();
+        paths.add(error.startsWith("/") ? error : "/" + error);
         return paths;
     }
 }
