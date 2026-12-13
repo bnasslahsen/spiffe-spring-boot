@@ -623,13 +623,13 @@ public class SpiffeProperties {
          */
         public static class Client {
 
-            /** Audience used when neither the request nor the host map names one. */
+            /** Audience used when neither the request nor the host map names one; refused with auto-apply. */
             private String defaultAudience;
 
             /** Audience per target host, e.g. orders.internal: spiffe://example.org/orders. */
             private Map<String, String> audiences = new LinkedHashMap<>();
 
-            /** Add the bearer token to every RestClient, RestTemplate and WebClient built by Spring Boot. */
+            /** Add the bearer token to every RestClient, RestTemplate and WebClient built by Spring Boot, for the hosts in audiences. */
             private boolean autoApply = false;
 
             /** Renew a cached JWT-SVID when it has less than this left. */

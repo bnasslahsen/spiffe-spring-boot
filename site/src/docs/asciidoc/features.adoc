@@ -329,9 +329,12 @@ spiffe:
     client:
       audiences:
         payments.internal: spiffe://example.org/payments
-      default-audience: internal-apis
       auto-apply: true    # add the token to every RestClient, RestTemplate and WebClient Boot builds
 ----
+
+A JWT-SVID is a bearer token: whoever receives it can present it to any service that accepts its audience until it expires.
+So with `auto-apply`, name the hosts in `spiffe.jwt.client.audiences`; startup fails if `spiffe.jwt.client.default-audience` is set too, since every client Spring Boot builds would then send a token to every host it calls, third parties included.
+Keep the default audience for clients you wire the interceptor into yourself, such as one with a `baseUrl` on your own services.
 
 Tokens are cached per audience and renewed at half-life, or `spiffe.jwt.client.refresh-margin` before expiry, whichever comes first.
 At half-life the renewal runs in the background while the current token keeps being served, so calls only wait for the agent when there is no usable token.

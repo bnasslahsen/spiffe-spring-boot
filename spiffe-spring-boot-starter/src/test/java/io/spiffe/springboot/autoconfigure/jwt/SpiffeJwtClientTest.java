@@ -1,5 +1,6 @@
 package io.spiffe.springboot.autoconfigure.jwt;
 
+import io.spiffe.springboot.core.SpiffeIdentitySource;
 import io.spiffe.springboot.jwt.SpiffeJwtAudienceResolver;
 import io.spiffe.springboot.jwt.SpiffeJwtClientHttpRequestInterceptor;
 import io.spiffe.springboot.jwt.SpiffeJwtExchangeFilterFunction;
@@ -7,6 +8,9 @@ import io.spiffe.springboot.test.TestIdentitySource;
 import io.spiffe.springboot.test.TestPki;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.boot.autoconfigure.AutoConfigurations;
+import org.springframework.boot.context.properties.source.InvalidConfigurationPropertyValueException;
+import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.test.web.client.MockRestServiceServer;
@@ -38,6 +42,26 @@ class SpiffeJwtClientTest {
 
     private final SpiffeJwtAudienceResolver resolver = new SpiffeJwtAudienceResolver(null,
             Map.of("orders.internal", "orders"));
+
+    @Test
+    @DisplayName("a default audience with auto-apply fails startup; host audiences with auto-apply and a default alone start")
+    void defaultAudienceWithAutoApply() {
+        ApplicationContextRunner runner = new ApplicationContextRunner()
+                .withConfiguration(AutoConfigurations.of(SpiffeJwtClientAutoConfiguration.class))
+                .withBean(SpiffeIdentitySource.class, () -> this.identity);
+        runner.withPropertyValues("spiffe.jwt.client.auto-apply=true", "spiffe.jwt.client.default-audience=internal-apis")
+                .run(context -> {
+                    assertThat(context).hasFailed();
+                    assertThat(context.getStartupFailure()).rootCause()
+                            .isInstanceOf(InvalidConfigurationPropertyValueException.class)
+                            .hasMessageContaining("spiffe.jwt.client.default-audience");
+                });
+        runner.withPropertyValues("spiffe.jwt.client.auto-apply=true",
+                "spiffe.jwt.client.audiences.payments.internal=payments")
+                .run(context -> assertThat(context).hasNotFailed().hasSingleBean(SpiffeJwtAudienceResolver.class));
+        runner.withPropertyValues("spiffe.jwt.client.default-audience=internal-apis")
+                .run(context -> assertThat(context).hasNotFailed().hasSingleBean(SpiffeJwtAudienceResolver.class));
+    }
 
     @Test
     @DisplayName("audience precedence: request attribute, then host map, then default, else no token")

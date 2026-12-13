@@ -21,7 +21,7 @@
 
 | `spiffe.jwt.client.auto-apply`
 | `false`
-| Add the bearer token to every RestClient, RestTemplate and WebClient built by Spring Boot.
+| Add the bearer token to every RestClient, RestTemplate and WebClient built by Spring Boot, for the hosts in audiences.
 
 | `spiffe.jwt.client.cache-size`
 | `256`
@@ -29,7 +29,7 @@
 
 | `spiffe.jwt.client.default-audience`
 | —
-| Audience used when neither the request nor the host map names one.
+| Audience used when neither the request nor the host map names one; refused with auto-apply.
 
 | `spiffe.jwt.client.refresh-margin`
 | `1m`

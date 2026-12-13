@@ -12,6 +12,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnBooleanProp
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.boot.context.properties.source.InvalidConfigurationPropertyValueException;
 import org.springframework.boot.restclient.RestClientCustomizer;
 import org.springframework.boot.restclient.RestTemplateCustomizer;
 import org.springframework.boot.webclient.WebClientCustomizer;
@@ -42,15 +43,25 @@ public class SpiffeJwtClientAutoConfiguration {
     /**
      * Creates the {@link SpiffeJwtAudienceResolver} from {@code spiffe.jwt.client.default-audience} and
      * {@code spiffe.jwt.client.audiences}, unless the application defines its own.
+     * <p>
+     * A default audience is refused together with {@code spiffe.jwt.client.auto-apply}: every client Spring Boot builds
+     * would then send a JWT-SVID to every host it calls, third parties included, and a JWT-SVID is a bearer token.
      *
      * @param properties the SPIFFE configuration properties
      * @return the audience resolver
+     * @throws InvalidConfigurationPropertyValueException if a default audience is set with {@code auto-apply}
      */
     @Bean
     @ConditionalOnMissingBean
     public SpiffeJwtAudienceResolver spiffeJwtAudienceResolver(SpiffeProperties properties) {
         SpiffeProperties.Jwt.Client client = properties.getJwt().getClient();
-        return new SpiffeJwtAudienceResolver(client.getDefaultAudience(), client.getAudiences());
+        String defaultAudience = client.getDefaultAudience();
+        if (client.isAutoApply() && defaultAudience != null && !defaultAudience.isBlank()) {
+            throw new InvalidConfigurationPropertyValueException("spiffe.jwt.client.default-audience", defaultAudience,
+                    "With spiffe.jwt.client.auto-apply=true, a default audience would send a JWT-SVID to every host "
+                            + "the application calls. Name the hosts in spiffe.jwt.client.audiences.<host> instead.");
+        }
+        return new SpiffeJwtAudienceResolver(defaultAudience, client.getAudiences());
     }
 
     @Configuration(proxyBeanMethods = false)
