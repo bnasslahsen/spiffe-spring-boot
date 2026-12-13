@@ -19,7 +19,7 @@ gets:
 The identity always comes from a SPIFFE Workload API, such as a **[SPIRE](https://github.com/spiffe/spire)** agent's, over a unix socket (or TCP).
 Any SPIFFE Workload API implementation works.
 
-Requirements: Spring Boot 4.0, 4.1 or 4.2 and Java 17 or later (the project itself is built with Java 25 against Spring Boot 4.2; CI runs every test on the first and latest release of 4.0 and 4.1 as well). On Spring Boot 4.0, which does not manage gRPC versions, import `io.grpc:grpc-bom` in your `dependencyManagement` so that all gRPC modules share one version.
+Requirements: Spring Boot 4.0, 4.1 or 4.2 and Java 17 or later (the project itself is built with Java 25 against Spring Boot 4.2; CI runs every test on the first and latest release of 4.0 and 4.1 as well). On Spring Boot 4.0, which does not manage gRPC versions, import `io.grpc:grpc-bom` in your `dependencyManagement` so that all gRPC modules share one version. Prefer Spring Boot 4.0.9, 4.1.2 or later: on earlier 4.0 and 4.1 releases, an embedded Tomcat loses the SPIFFE SSL context on every rotation until the starter puts it back, a short window in which the allow-list is not applied at the handshake.
 
 ## How it works
 
