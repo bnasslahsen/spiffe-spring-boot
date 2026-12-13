@@ -70,6 +70,7 @@ Not covered:
 * The Reactor Netty client, `WebClient`'s default, builds its own context from the bundle's managers, so it does not check the server again on a resumed session.
 * A Reactor Netty server whose `server.ssl.server-name-bundles` mix the `spiffe` bundle with other bundles keeps Spring Boot's configuration, without this check, and logs a warning.
 * The Jetty client cannot negotiate HTTP/2 on this context; keep it on HTTP/1.1, its default.
+* A Jetty server on the `spiffe` bundle runs HTTP/1.1 only, for the same reason: with `server.http2.enabled=true` the starter stops startup with a clear message instead of letting every handshake fail. It also refuses `server.ssl.server-name-bundles` on Jetty, whose bundles the `spiffe` context would replace. Use Tomcat or Reactor Netty for either.
 
 [[restart-on-rotation]]
 === Do I need to restart the app when the certificate rotates?
