@@ -85,7 +85,7 @@ See xref:backends.adoc[Backends] for the details.
 == Requirements
 
 * Java 17 or later
-* Spring Boot {spring-boot-version} (the 4.2 line)
+* Spring Boot 4.0, 4.1 or 4.2 (built against {spring-boot-version})
 * A SPIFFE Workload API agent next to the app, such as a SPIRE agent
 
 == What it is not

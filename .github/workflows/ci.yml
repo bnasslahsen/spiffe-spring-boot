@@ -1,4 +1,5 @@
-# Builds and tests every module on Linux (epoll unix sockets) with Java 25, analyses it on SonarCloud, and reruns the tests on the Java 17 baseline.
+# Builds and tests every module on Linux (epoll unix sockets) with Java 25, analyses it on SonarCloud, reruns the tests on the Java 17 baseline,
+# and reruns them against the older Spring Boot 4 lines.
 name: CI
 on:
   push:
@@ -72,3 +73,58 @@ jobs:
           key: maven-wrapper-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
       - name: Test on Java 17
         run: ./mvnw $MAVEN_ARGS verify -Dmaven.javadoc.skip
+  # The jars are built against the newest Spring Boot line. This reruns every test with the parent set to the first
+  # and to the latest release of each older 4.x line, so the range the README states is the range that is tested.
+  spring-boot:
+    name: spring-boot (${{ matrix.boot }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # A two-part version means the latest patch of that line, looked up at run time.
+          - boot: '4.0.0'
+            args: -Pboot-4.0
+          - boot: '4.0'
+            args: -Pboot-4.0
+          - boot: '4.1.0'
+          - boot: '4.1'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - name: Cache the Maven wrapper distribution
+        uses: actions/cache@v6
+        with:
+          path: ~/.m2/wrapper
+          key: maven-wrapper-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
+      - name: Resolve the Spring Boot version
+        id: boot
+        env:
+          BOOT: ${{ matrix.boot }}
+        run: |
+          version="$BOOT"
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            version=$(curl -fsS https://repo1.maven.org/maven2/org/springframework/boot/spring-boot-starter-parent/maven-metadata.xml \
+              | grep -oE "<version>${version//./\\.}\.[0-9]+</version>" | sed 's/<[^>]*>//g' | sort -t. -k3,3n | tail -1)
+          fi
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "no release found for Spring Boot $BOOT"; exit 1; }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Set the parent to Spring Boot ${{ steps.boot.outputs.version }}
+        env:
+          VERSION: ${{ steps.boot.outputs.version }}
+        run: |
+          ./mvnw $MAVEN_ARGS -N versions:update-parent "-DparentVersion=[$VERSION]" -DallowDowngrade=true -DgenerateBackupPoms=false
+          grep -q "<version>$VERSION</version>" pom.xml || { echo "the parent was not set to $VERSION"; exit 1; }
+      - name: Test on Spring Boot ${{ steps.boot.outputs.version }}
+        run: ./mvnw $MAVEN_ARGS verify -Dmaven.javadoc.skip ${{ matrix.args }}
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: surefire-reports-boot-${{ matrix.boot }}
+          path: '**/target/surefire-reports/'

@@ -157,6 +157,27 @@
     </build>
 
     <profiles>
+        <!--
+          Spring Boot 4.0 does not manage gRPC versions (4.1 and later do), so a build against a 4.0 parent takes
+          them from the gRPC BOM. CI's compatibility job activates this profile for its 4.0 leg.
+        -->
+        <profile>
+            <id>boot-4.0</id>
+            <properties>
+                <grpc-java.version>1.84.1</grpc-java.version>
+            </properties>
+            <dependencyManagement>
+                <dependencies>
+                    <dependency>
+                        <groupId>io.grpc</groupId>
+                        <artifactId>grpc-bom</artifactId>
+                        <version>${grpc-java.version}</version>
+                        <type>pom</type>
+                        <scope>import</scope>
+                    </dependency>
+                </dependencies>
+            </dependencyManagement>
+        </profile>
         <!-- Test coverage for SonarCloud: every module records it, the starter aggregates it. -->
         <profile>
             <id>coverage</id>
