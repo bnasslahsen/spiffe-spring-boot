@@ -168,25 +168,67 @@ Without a client certificate the request gets `401`; use `@SpiffePeer(required =
 [[spring-security]]
 == Spring Security
 
-With Spring Security on the classpath, the starter provides:
+With Spring Security on the classpath, one line adds SPIFFE authentication to a filter chain:
 
-* `SpiffeIdX509PrincipalExtractor`, which makes the SPIFFE ID the authenticated principal of an X.509 login;
-* `SpiffeAuthorizationManagers.hasSpiffeId(...)` and `inTrustDomain(...)`, which authorize requests on that ID with the same <<id-patterns,patterns>>. `hasSpiffeId()` needs at least one pattern.
+[source,java,indent=0]
+----
+import static io.spiffe.springboot.autoconfigure.security.SpiffeAuthorizationManagers.hasSpiffeId;
+import static io.spiffe.springboot.autoconfigure.security.SpiffeHttpConfigurer.spiffe;
+
+@Bean
+SecurityFilterChain security(HttpSecurity http) throws Exception {
+	return http
+		.with(spiffe(), Customizer.withDefaults())
+		.authorizeHttpRequests(requests -> requests
+			.requestMatchers("/admin/**").access(hasSpiffeId("spiffe://example.org/ns/ops/*"))
+			.anyRequest().authenticated())
+		.build();
+}
+----
+
+`spiffe()` makes the caller's SPIFFE ID, read from its client certificate, the authenticated principal: `Authentication.getName()` is the SPIFFE ID.
+The server must ask for client certificates: `server.ssl.bundle=spiffe` with `server.ssl.client-auth` set to `need`, or to `want` when some callers have none.
+
+It is built to be added to an application that already has a login:
+
+* it configures X.509 authentication for that chain only, and adds no `UserDetailsService` bean, so form login, HTTP basic or OAuth2 keep their own users;
+* a request with no client certificate, or with one that is not an X.509-SVID, is left to the chain's other authentication mechanisms;
+* every workload gets the authority `ROLE_WORKLOAD`, which no user has unless you give it to them. Change it with `spiffe().authorities("ROLE_SERVICE")`, or derive it from the ID with `spiffe().authorities(id -> ...)`.
+
+Authorize with the same <<id-patterns,patterns>> as everywhere else: `SpiffeAuthorizationManagers.hasSpiffeId(...)` and `inTrustDomain(...)`. `hasSpiffeId()` needs at least one pattern, and both refuse a caller whose name is not a SPIFFE ID, such as a user.
+
+=== WebFlux
+
+`ServerHttpSecurity` has no `with(...)`, so the reactive form is a customizer for its `x509` step:
 
 [source,java,indent=0]
 ----
 @Bean
-SecurityFilterChain security(HttpSecurity http, SpiffeIdX509PrincipalExtractor extractor) throws Exception {
+SecurityWebFilterChain security(ServerHttpSecurity http) {
 	return http
-		.x509(x509 -> x509
-			.x509PrincipalExtractor(extractor)
-			.userDetailsService(id -> User.withUsername(id).password("").authorities("ROLE_WORKLOAD").build()))
-		.authorizeHttpRequests(requests -> requests
-			.requestMatchers("/admin/**").access(hasSpiffeId("spiffe://example.org/ns/ops/*"))
-			.anyRequest().access(inTrustDomain("example.org")))
+		.x509(SpiffeServerHttpSecurity.spiffeX509())
+		.authorizeExchange(exchanges -> exchanges.anyExchange().authenticated())
 		.build();
 }
 ----
+
+=== Method security
+
+The bean `spiffeAuthz` brings the same checks to `@PreAuthorize`. They work for X.509-SVID and JWT-SVID callers alike:
+
+[source,java,indent=0]
+----
+@PreAuthorize("@spiffeAuthz.hasId(authentication, 'spiffe://example.org/ns/ops/*')")
+void purge() { ... }
+
+@PreAuthorize("@spiffeAuthz.inTrustDomain(authentication, 'example.org')")
+void report() { ... }
+
+@PreAuthorize("@spiffeAuthz.isWorkload(authentication)")   // any workload, no user
+void sync() { ... }
+----
+
+To wire X.509 authentication yourself, the `SpiffeIdX509PrincipalExtractor` bean is still there for `http.x509(x509 -> x509.x509PrincipalExtractor(extractor))`.
 
 [[jwt-svid-client]]
 == JWT-SVIDs on outbound calls
@@ -321,6 +363,7 @@ Define one of these beans and the starter backs off from its own:
 | Peer authorization (servlet) | a bean named `spiffePeerAuthorizationFilter`
 | Peer authorization (WebFlux) | a `SpiffePeerWebFilter`
 | Spring Security principal | a `SpiffeIdX509PrincipalExtractor`
+| Method security checks | a bean named `spiffeAuthz`
 | JWT-SVID client | a `SpiffeJwtAudienceResolver`, `SpiffeJwtClientHttpRequestInterceptor` or `SpiffeJwtExchangeFilterFunction`
 | JWT-SVID resource server | a `SpiffeJwtValidator` or `SpiffeJwtDecoder`. Any other single `JwtDecoder` or `ReactiveJwtDecoder` is <<jwt-coexistence,combined with the SPIFFE one>>
 | Health and info | beans named `spiffeHealthIndicator` or `spiffeInfoContributor`

@@ -24,6 +24,11 @@
   `spiffe.mtls.server.allowed-ids` would refuse and logs it at WARN (method, path, would-be status and reason), at
   most once a minute per caller. It
   lets a running fleet try an allow-list before enforcing it. The default, `enforce`, is unchanged.
+- `SpiffeHttpConfigurer`: `http.with(spiffe(), Customizer.withDefaults())` authenticates mTLS callers by SPIFFE ID in
+  one filter chain, without adding a `UserDetailsService` bean, so it can sit next to an existing login.
+  `SpiffeServerHttpSecurity.spiffeX509()` is the WebFlux counterpart.
+- The `spiffeAuthz` bean (`SpiffeAuthorization`) for method security:
+  `@PreAuthorize("@spiffeAuthz.hasId(authentication, 'spiffe://example.org/ns/ops/*')")`.
 - SonarCloud analysis in CI, with JaCoCo coverage aggregated across modules (`./mvnw verify -Pcoverage`).
 
 ### Changed

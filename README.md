@@ -87,6 +87,8 @@ If no agent is found, nothing is configured and the app starts exactly as it wou
 | Extra bundles with their own peer allow-list | `spiffe.ssl.bundles.<name>.allowed-ids` | `ssl.fromBundle("<name>")` for a client that must only talk to one service |
 | Peer authorization filter (servlet and WebFlux) | web app; enforces once `spiffe.mtls.server.allowed-ids` is set | 401 without an SVID, 403 for a SPIFFE ID that is not allowed; always records the caller for `@SpiffePeer` |
 | `@SpiffePeer` argument | web app | `String hello(@SpiffePeer SpiffeId caller)` |
+| `SpiffeHttpConfigurer` | Spring Security on the classpath | `http.with(spiffe(), withDefaults())`: mTLS callers are authenticated by SPIFFE ID in that filter chain, next to an existing form, basic or OAuth2 login. WebFlux: `http.x509(SpiffeServerHttpSecurity.spiffeX509())` |
+| `spiffeAuthz` bean | Spring Security | `@PreAuthorize("@spiffeAuthz.hasId(authentication, 'spiffe://td/ns/ops/*')")` |
 | `SpiffeIdX509PrincipalExtractor` | Spring Security on the classpath | `http.x509(x -> x.x509PrincipalExtractor(extractor))` |
 | `SpiffeAuthorizationManagers` | Spring Security | `.requestMatchers("/admin").access(hasSpiffeId("spiffe://td/ns/ops/*"))` |
 | `SpiffeJwtDecoder` (servlet) and a `ReactiveJwtDecoder` (WebFlux) | `spiffe.jwt.resource-server.audiences` set | Boot's resource server then accepts bearer JWT-SVIDs, checked against the agent's JWT bundles |
