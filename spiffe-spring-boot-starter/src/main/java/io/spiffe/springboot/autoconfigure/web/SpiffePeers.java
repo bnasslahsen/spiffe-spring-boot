@@ -81,13 +81,18 @@ public final class SpiffePeers {
         return String.class.equals(type) ? id.toString() : id;
     }
 
+    /** The reason a decision gives for a refusal; a policy that answered nothing, or gave none, gets a fixed one. */
+    static String reason(SpiffeAuthorizationPolicy.Decision decision) {
+        return (decision != null && decision.reason() != null) ? decision.reason() : "the request is not allowed";
+    }
+
     /** Tells each listener about a refused request, or one audit mode let through; a failing listener is skipped. */
     static void denied(List<SpiffePeerDenialListener> listeners, int status, SpiffeId peer, String method, String path,
-            boolean enforced) {
+            boolean enforced, String reason) {
         if (listeners.isEmpty()) {
             return;
         }
-        SpiffePeerDenial denial = new SpiffePeerDenial(status, peer, method, path, enforced);
+        SpiffePeerDenial denial = new SpiffePeerDenial(status, peer, method, path, enforced, reason);
         for (SpiffePeerDenialListener listener : listeners) {
             try {
                 listener.onDenied(denial);

@@ -440,13 +440,14 @@ A typical alert is `spiffe_x509_svid_remaining_seconds` below a fifth of your SV
 
 Turn them off the Spring Boot way, with `management.metrics.enable.spiffe=false`.
 
-To do something else with refused requests, such as writing an audit record, define a `SpiffePeerDenialListener` bean. It receives the status, the caller's SPIFFE ID when there is one, the method, the path, and whether the request was refused or <<audit-mode,audit mode>> let it through:
+To do something else with refused requests, such as writing an audit record, define a `SpiffePeerDenialListener` bean. It receives the status, the caller's SPIFFE ID when there is one, the method, the path, whether the request was refused or <<audit-mode,audit mode>> let it through, and the reason the policy gave:
 
 [source,java]
 ----
 @Bean
 SpiffePeerDenialListener auditDenials() {
-    return denial -> log.warn("refused {} {} from {} with {}", denial.method(), denial.path(), denial.peer(), denial.status());
+    return denial -> log.warn("refused {} {} from {} with {}: {}", denial.method(), denial.path(), denial.peer(), denial.status(),
+            denial.reason());
 }
 ----
 

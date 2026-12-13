@@ -40,7 +40,7 @@ final class SpiffeAuditLog {
     }
 
     /** Logs a request the allow-list would refuse, unless this caller was already logged within the last minute. */
-    void refused(String method, String path, Optional<SpiffeId> peer) {
+    void refused(String method, String path, Optional<SpiffeId> peer, int status, String reason) {
         String caller = peer.map(SpiffeId::toString).orElse(NO_SVID);
         long now = this.nanoTime.getAsLong();
         Long previous = this.lastLogged.get(caller);
@@ -54,9 +54,7 @@ final class SpiffeAuditLog {
                 : !this.lastLogged.replace(caller, previous, now)) {
             return;
         }
-        String reason = peer.isEmpty() ? "401, a SPIFFE X.509-SVID client certificate is required"
-                : "403, SPIFFE ID " + caller + " is not allowed";
-        log.warn("SPIFFE audit: " + method + " " + sanitize(path) + " would be refused (" + reason
+        log.warn("SPIFFE audit: " + method + " " + sanitize(path) + " would be refused (" + status + ", " + sanitize(reason)
                 + "); allowed because spiffe.mtls.server.mode=audit; this caller is logged at most once a minute");
     }
 

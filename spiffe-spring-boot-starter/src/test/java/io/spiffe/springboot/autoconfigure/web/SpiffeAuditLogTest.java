@@ -33,15 +33,23 @@ class SpiffeAuditLogTest {
     @DisplayName("a caller is logged once a minute, however many requests it sends; other callers are logged on their own")
     void oncePerCallerPerMinute(CapturedOutput output) {
         Optional<SpiffeId> b = Optional.of(SpiffeId.parse("spiffe://example.org/b"));
-        this.audit.refused("GET", "/orders", b);
-        this.audit.refused("GET", "/orders", b);
-        this.audit.refused("GET", "/orders", Optional.empty());
-        this.audit.refused("GET", "/orders", Optional.empty());
+        this.audit.refused("GET", "/orders", b, 403, "not allowed");
+        this.audit.refused("GET", "/orders", b, 403, "not allowed");
+        this.audit.refused("GET", "/orders", Optional.empty(), 401, "no SVID");
+        this.audit.refused("GET", "/orders", Optional.empty(), 401, "no SVID");
         assertThat(lines(output)).isEqualTo(2);
 
         this.now.addAndGet(TimeUnit.MINUTES.toNanos(1));
-        this.audit.refused("GET", "/orders", b);
+        this.audit.refused("GET", "/orders", b, 403, "not allowed");
         assertThat(lines(output)).isEqualTo(3);
+    }
+
+    @Test
+    @DisplayName("the line carries the status and the policy's own reason, with control characters replaced")
+    void statusAndReason(CapturedOutput output) {
+        this.audit.refused("GET", "/a/../b", Optional.of(SpiffeId.parse("spiffe://example.org/b")), 403,
+                "the request path is not\nin canonical form");
+        assertThat(output).contains("SPIFFE audit: GET /a/../b would be refused (403, the request path is not?in canonical form)");
     }
 
     @Test
