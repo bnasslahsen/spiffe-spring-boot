@@ -4,6 +4,8 @@
 
 ### Added
 - `SECURITY.md`: how to report a vulnerability privately.
+- CI runs every test against the first and the latest release of Spring Boot 4.0 and 4.1, in addition to 4.2. A
+  `boot-4.0` Maven profile supplies the gRPC versions that Spring Boot 4.0 does not manage.
 - SonarCloud analysis in CI, with JaCoCo coverage aggregated across modules (`./mvnw verify -Pcoverage`).
 
 ### Removed
@@ -15,6 +17,10 @@
 - Documentation: the starter's snapshots are on the Maven Central snapshot repository, so Getting started, the FAQ and
   the README now show that repository in place of a build from source; the README no longer says the end-to-end scripts
   need a k3s VM (they run on Docker Compose).
+- On Spring Boot 4.0.0 to 4.0.8 and 4.1.0 to 4.1.1, an embedded Tomcat stopped enforcing `spiffe.ssl.allowed-ids` at the
+  handshake, and stopped validating resumed TLS sessions, after the first SVID rotation: those Spring Boot releases
+  replace Tomcat's TLS host configuration on every bundle update, which dropped the SPIFFE SSL context. The starter now
+  puts it back after each update. Spring Boot 4.0.9, 4.1.2 and later were not affected.
 - Tomcat and Reactor Netty servers, and the clients that take the bundle's SSL context (the JDK `HttpClient`, Apache
   HttpClient 5, Jetty), now validate the peer again when a TLS session is resumed, through java-spiffe 0.10.0's
   `SpiffeSslContextFactory` ([GHSA-w53v-q5q4-h4hc](https://github.com/spiffe/java-spiffe/security/advisories/GHSA-w53v-q5q4-h4hc)).
