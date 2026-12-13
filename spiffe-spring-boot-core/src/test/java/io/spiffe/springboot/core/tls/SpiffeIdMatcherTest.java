@@ -40,6 +40,14 @@ class SpiffeIdMatcherTest {
     }
 
     @Test
+    @DisplayName("* matches any ID, alone or beside other patterns")
+    void star() {
+        assertThat(SpiffeIdMatcher.of("*").isAny()).isTrue();
+        assertThat(SpiffeIdMatcher.of("spiffe://a.org/x", "*").matches(SpiffeId.parse("spiffe://b.org/y"))).isTrue();
+        assertThat(SpiffeIdMatcher.of("*").matches(null)).isFalse();
+    }
+
+    @Test
     @DisplayName("rejects patterns that are not SPIFFE IDs")
     void rejectsGarbage() {
         assertThatIllegalArgumentException().isThrownBy(() -> SpiffeIdMatcher.of("https://a.org/x"));

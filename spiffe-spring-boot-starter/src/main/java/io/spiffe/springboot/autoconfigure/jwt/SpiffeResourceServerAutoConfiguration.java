@@ -21,6 +21,7 @@ import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.ReactiveJwtDecoder;
 import reactor.core.publisher.Mono;
 
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -73,9 +74,12 @@ public class SpiffeResourceServerAutoConfiguration {
     @ConditionalOnMissingBean
     public SpiffeJwtValidator spiffeJwtValidator(SpiffeIdentitySource source, SpiffeProperties properties) {
         SpiffeProperties.Jwt.ResourceServer rs = properties.getJwt().getResourceServer();
+        // An empty list accepts the workload's own trust domain only, not the federated ones.
+        List<String> allowedIds = rs.getAllowedIds().isEmpty()
+                ? List.of(source.spiffeId().getTrustDomain().toIdString()) : rs.getAllowedIds();
         return new SpiffeJwtValidator(() -> source.jwtBundles().orElseThrow(() -> new SpiffeIdentityException(
                 "the " + source.sourceType() + " identity source has no JWT bundles to validate JWT-SVIDs with")),
-                Set.copyOf(rs.getAudiences()), SpiffeIdMatcher.of(rs.getAllowedIds()));
+                Set.copyOf(rs.getAudiences()), SpiffeIdMatcher.of(allowedIds));
     }
 
     @Configuration(proxyBeanMethods = false)

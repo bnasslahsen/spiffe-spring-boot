@@ -37,7 +37,7 @@
 
 | `spiffe.jwt.resource-server.allowed-ids`
 | —
-| Caller SPIFFE IDs accepted; empty accepts any ID from a trusted bundle.
+| Caller SPIFFE IDs accepted; empty means the workload's own trust domain, * any trusted ID.
 
 | `spiffe.jwt.resource-server.audiences`
 | —
@@ -65,7 +65,7 @@
 
 | `spiffe.ssl.allowed-ids`
 | —
-| Peer SPIFFE IDs the default bundle's trust manager accepts; empty accepts any ID from a trusted bundle.
+| Peer SPIFFE IDs the default bundle's trust manager accepts; empty means the workload's trust domain, * any.
 
 | `spiffe.ssl.bundle-name`
 | `spiffe`

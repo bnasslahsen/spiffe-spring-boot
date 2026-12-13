@@ -47,6 +47,11 @@
   `AbstractSpiffeIdentitySource.publishError`.
 
 ### Changed
+- **An empty `spiffe.ssl.allowed-ids`, `spiffe.ssl.bundles.<name>.allowed-ids` or
+  `spiffe.jwt.resource-server.allowed-ids` accepts the workload's own trust domain only.** Before, it accepted any SPIFFE
+  ID that chained to a trusted bundle, so a federated trust domain was accepted without being named. java-spiffe makes
+  accepting any ID an explicit choice; here it is the new pattern `*`, which every `allowed-ids` property accepts. The
+  mTLS filter's `spiffe.mtls.server.allowed-ids`, which runs after the TLS check, still enforces nothing when empty.
 - **The types an application uses moved out of the `autoconfigure` packages**, which now hold only the
   auto-configurations, their conditions and `SpiffeProperties`. Only imports change: replace
   `io.spiffe.springboot.autoconfigure.` by `io.spiffe.springboot.` for these types. Bean names and properties are the same.
