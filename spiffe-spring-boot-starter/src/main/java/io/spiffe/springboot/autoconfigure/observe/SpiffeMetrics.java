@@ -3,12 +3,13 @@ package io.spiffe.springboot.autoconfigure.observe;
 import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.binder.MeterBinder;
-import io.spiffe.springboot.autoconfigure.web.SpiffePeerDenial;
-import io.spiffe.springboot.autoconfigure.web.SpiffePeerDenialListener;
 import io.spiffe.springboot.core.SpiffeIdentityListener;
 import io.spiffe.springboot.core.SpiffeIdentitySource;
 import io.spiffe.springboot.core.X509Snapshot;
 import io.spiffe.springboot.core.exception.SpiffeIdentityException;
+import io.spiffe.springboot.observe.SpiffeSvidRotatedEvent;
+import io.spiffe.springboot.web.SpiffePeerDenial;
+import io.spiffe.springboot.web.SpiffePeerDenialListener;
 import org.springframework.context.ApplicationListener;
 
 import java.time.Clock;

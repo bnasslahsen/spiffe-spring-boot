@@ -5,6 +5,7 @@ import com.nimbusds.jose.JWSHeader;
 import com.nimbusds.jose.crypto.RSASSASigner;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
+import io.spiffe.springboot.jwt.SpiffeJwtDecoder;
 import io.spiffe.springboot.test.TestIdentitySource;
 import io.spiffe.springboot.test.TestPki;
 import org.junit.jupiter.api.BeforeEach;

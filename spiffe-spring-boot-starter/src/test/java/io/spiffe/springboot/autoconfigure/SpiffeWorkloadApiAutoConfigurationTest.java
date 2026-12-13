@@ -1,13 +1,13 @@
 package io.spiffe.springboot.autoconfigure;
 
+import io.spiffe.springboot.actuate.SpiffeHealthIndicator;
 import io.spiffe.springboot.autoconfigure.actuate.SpiffeActuatorAutoConfiguration;
-import io.spiffe.springboot.autoconfigure.actuate.SpiffeHealthIndicator;
 import io.spiffe.springboot.autoconfigure.jwt.SpiffeJwtClientAutoConfiguration;
-import io.spiffe.springboot.autoconfigure.jwt.SpiffeJwtClientHttpRequestInterceptor;
 import io.spiffe.springboot.autoconfigure.ssl.SpiffeSslAutoConfiguration;
-import io.spiffe.springboot.autoconfigure.ssl.SpiffeSslBundleRegistrar;
 import io.spiffe.springboot.core.SpiffeIdentitySource;
 import io.spiffe.springboot.core.workloadapi.WorkloadApiIdentitySource;
+import io.spiffe.springboot.jwt.SpiffeJwtClientHttpRequestInterceptor;
+import io.spiffe.springboot.ssl.SpiffeSslBundleRegistrar;
 import io.spiffe.springboot.test.internal.FakeWorkloadApiServer;
 import io.spiffe.springboot.test.TestIdentitySource;
 import io.spiffe.springboot.test.TestPki;

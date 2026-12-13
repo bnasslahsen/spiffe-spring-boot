@@ -1,5 +1,9 @@
 package io.spiffe.springboot.autoconfigure.security;
 
+import io.spiffe.springboot.security.SpiffeAuthorization;
+import io.spiffe.springboot.security.SpiffeHttpConfigurer;
+import io.spiffe.springboot.security.SpiffeIdX509PrincipalExtractor;
+import io.spiffe.springboot.security.SpiffeServerHttpSecurity;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBooleanProperty;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;

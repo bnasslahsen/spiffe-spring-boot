@@ -23,7 +23,7 @@ import reactor.core.publisher.Mono;
 import java.net.http.HttpResponse;
 import java.util.List;
 
-import static io.spiffe.springboot.autoconfigure.security.SpiffeServerHttpSecurity.spiffeX509;
+import static io.spiffe.springboot.security.SpiffeServerHttpSecurity.spiffeX509;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**

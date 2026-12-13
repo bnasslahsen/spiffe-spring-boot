@@ -1,6 +1,9 @@
 package io.spiffe.springboot.autoconfigure.security;
 
-import io.spiffe.springboot.autoconfigure.jwt.internal.SpiffeJwtSvid;
+import io.spiffe.springboot.jwt.internal.SpiffeJwtSvid;
+import io.spiffe.springboot.security.SpiffeAuthorization;
+import io.spiffe.springboot.security.SpiffeAuthorizationManagers;
+import io.spiffe.springboot.security.SpiffeIdX509PrincipalExtractor;
 import io.spiffe.springboot.test.TestPki;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

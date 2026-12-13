@@ -1,5 +1,6 @@
 package io.spiffe.springboot.autoconfigure.ssl;
 
+import io.spiffe.springboot.ssl.SpiffeSslBundle;
 import org.eclipse.jetty.server.ConnectionFactory;
 import org.eclipse.jetty.server.Connector;
 import org.eclipse.jetty.server.HttpConfiguration;

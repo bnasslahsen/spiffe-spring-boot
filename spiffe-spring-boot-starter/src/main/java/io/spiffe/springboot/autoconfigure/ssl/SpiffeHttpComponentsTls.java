@@ -1,5 +1,6 @@
 package io.spiffe.springboot.autoconfigure.ssl;
 
+import io.spiffe.springboot.ssl.SpiffeSslBundle;
 import org.apache.hc.client5.http.ssl.DefaultClientTlsStrategy;
 import org.apache.hc.client5.http.ssl.DefaultHostnameVerifier;
 import org.apache.hc.client5.http.ssl.HostnameVerificationPolicy;
