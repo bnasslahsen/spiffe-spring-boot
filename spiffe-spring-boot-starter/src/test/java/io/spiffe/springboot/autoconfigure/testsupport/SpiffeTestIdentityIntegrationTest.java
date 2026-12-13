@@ -28,7 +28,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 @SpringBootTest(classes = SpiffeTestIdentityIntegrationTest.App.class, webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = { "spiffe.test.identity=spiffe://example.org/orders", "spring.main.web-application-type=servlet",
                 "server.ssl.bundle=spiffe", "server.ssl.client-auth=need",
-                "spiffe.mtls.server.allowed-ids=spiffe://example.org/billing", MtlsTestApplication.SECURITY_EXCLUDES })
+                "spiffe.mtls.server.allowed-ids=spiffe://example.org/billing", MtlsTestApplication.AUTO_CONFIGURATION_EXCLUDES })
 class SpiffeTestIdentityIntegrationTest {
 
     @LocalServerPort
