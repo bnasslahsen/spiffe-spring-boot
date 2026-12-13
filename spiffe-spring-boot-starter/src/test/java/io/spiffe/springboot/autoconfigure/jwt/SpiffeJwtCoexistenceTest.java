@@ -1,15 +1,5 @@
 package io.spiffe.springboot.autoconfigure.jwt;
 
-import java.security.KeyPair;
-import java.security.KeyPairGenerator;
-import java.security.interfaces.RSAPrivateKey;
-import java.security.interfaces.RSAPublicKey;
-import java.time.Duration;
-import java.time.Instant;
-import java.util.Date;
-import java.util.List;
-import java.util.concurrent.atomic.AtomicInteger;
-
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.JWSHeader;
 import com.nimbusds.jose.crypto.RSASSASigner;
@@ -17,10 +7,10 @@ import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
 import io.spiffe.springboot.test.TestIdentitySource;
 import io.spiffe.springboot.test.TestPki;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
-import org.springframework.boot.security.oauth2.server.resource.autoconfigure.OAuth2ResourceServerAutoConfiguration;
 import org.springframework.boot.security.oauth2.server.resource.autoconfigure.reactive.ReactiveOAuth2ResourceServerAutoConfiguration;
 import org.springframework.boot.test.context.runner.ReactiveWebApplicationContextRunner;
 import org.springframework.boot.test.context.runner.WebApplicationContextRunner;
@@ -33,9 +23,21 @@ import org.springframework.security.oauth2.jwt.JwtException;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusReactiveJwtDecoder;
 import org.springframework.security.oauth2.jwt.ReactiveJwtDecoder;
+import org.springframework.util.ClassUtils;
+
+import java.security.KeyPair;
+import java.security.KeyPairGenerator;
+import java.security.interfaces.RSAPrivateKey;
+import java.security.interfaces.RSAPublicKey;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.Date;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
  * Tests that JWT-SVIDs and an identity provider's tokens are accepted side by side, each by its own decoder only.
@@ -44,13 +46,32 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  */
 class SpiffeJwtCoexistenceTest {
 
+    // Spring Boot 4.0 has it in a servlet sub-package, 4.1 and later in the parent package.
+    private static final Class<?> SERVLET_RESOURCE_SERVER = resourceServerAutoConfiguration();
+
+    // On Spring Boot 4.0 the resource server auto-configuration also builds a filter chain, which needs the web security
+    // configuration these contexts leave out; SpiffeJwtCoexistenceIntegrationTest covers 4.0 in a full application.
+    @BeforeEach
+    void separateWebSecurityAutoConfiguration() {
+        assumeTrue(ClassUtils.isPresent("org.springframework.boot.security.oauth2.server.resource.autoconfigure.web."
+                + "OAuth2ResourceServerWebSecurityAutoConfiguration", getClass().getClassLoader()));
+    }
+
+    private static Class<?> resourceServerAutoConfiguration() {
+        String base = "org.springframework.boot.security.oauth2.server.resource.autoconfigure.";
+        ClassLoader loader = SpiffeJwtCoexistenceTest.class.getClassLoader();
+        String name = ClassUtils.isPresent(base + "OAuth2ResourceServerAutoConfiguration", loader)
+                ? base + "OAuth2ResourceServerAutoConfiguration" : base + "servlet.OAuth2ResourceServerAutoConfiguration";
+        return ClassUtils.resolveClassName(name, loader);
+    }
+
     static final KeyPair IDP = rsa();
 
     static final String BOB = "spiffe://example.org/ns/demo/sa/bob";
 
     private final WebApplicationContextRunner servlet = new WebApplicationContextRunner()
             .withConfiguration(AutoConfigurations.of(SpiffeResourceServerAutoConfiguration.class,
-                    OAuth2ResourceServerAutoConfiguration.class, SpiffeJwtCoexistenceAutoConfiguration.class))
+                    SERVLET_RESOURCE_SERVER, SpiffeJwtCoexistenceAutoConfiguration.class))
             .withUserConfiguration(Source.class).withPropertyValues("spiffe.jwt.resource-server.audiences=orders");
 
     private final ReactiveWebApplicationContextRunner reactive = new ReactiveWebApplicationContextRunner()
@@ -154,7 +175,7 @@ class SpiffeJwtCoexistenceTest {
     void notActivated() {
         new WebApplicationContextRunner()
                 .withConfiguration(AutoConfigurations.of(SpiffeResourceServerAutoConfiguration.class,
-                        OAuth2ResourceServerAutoConfiguration.class, SpiffeJwtCoexistenceAutoConfiguration.class))
+                        SERVLET_RESOURCE_SERVER, SpiffeJwtCoexistenceAutoConfiguration.class))
                 .withUserConfiguration(Source.class, IdpDecoder.class).run(context -> assertThat(context)
                         .hasSingleBean(JwtDecoder.class).doesNotHaveBean(SpiffeRoutingJwtDecoder.class));
     }
