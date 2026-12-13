@@ -252,6 +252,9 @@
                         <configuration>
                             <doclint>all,-missing</doclint>
                             <excludePackageNames>*.internal</excludePackageNames>
+                            <!-- Classpath, not module path: the jars are automatic modules, and Tomcat and the
+                                 servlet API jar that Jetty brings both export jakarta.servlet. -->
+                            <legacyMode>true</legacyMode>
                         </configuration>
                     </plugin>
                     <plugin>
