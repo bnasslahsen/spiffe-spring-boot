@@ -2,6 +2,7 @@ package io.spiffe.springboot.autoconfigure.web;
 
 import io.spiffe.spiffeid.SpiffeId;
 import io.spiffe.springboot.core.tls.SpiffeCertificates;
+import org.apache.commons.logging.LogFactory;
 import org.springframework.util.AntPathMatcher;
 
 import java.security.cert.Certificate;
@@ -78,5 +79,21 @@ public final class SpiffePeers {
             return null;
         }
         return String.class.equals(type) ? id.toString() : id;
+    }
+
+    /** Tells each listener about a refused request, or one audit mode let through; a failing listener is skipped. */
+    static void denied(List<SpiffePeerDenialListener> listeners, int status, SpiffeId peer, String method, String path,
+            boolean enforced) {
+        if (listeners.isEmpty()) {
+            return;
+        }
+        SpiffePeerDenial denial = new SpiffePeerDenial(status, peer, method, path, enforced);
+        for (SpiffePeerDenialListener listener : listeners) {
+            try {
+                listener.onDenied(denial);
+            } catch (RuntimeException ex) {
+                LogFactory.getLog(SpiffePeers.class).warn("SPIFFE peer denial listener failed", ex);
+            }
+        }
     }
 }

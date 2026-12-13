@@ -205,6 +205,7 @@ public final class WorkloadApiIdentitySource extends AbstractSpiffeIdentitySourc
             public void onError(Throwable error) {
                 if (!WorkloadApiIdentitySource.this.closed) {
                     log.log(Level.WARNING, () -> "Workload API " + what + " watch: " + rootMessage(error));
+                    publishError(error);
                 }
             }
         };

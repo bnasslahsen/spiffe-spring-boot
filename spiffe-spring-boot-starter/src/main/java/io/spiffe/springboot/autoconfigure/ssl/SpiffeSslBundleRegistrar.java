@@ -4,14 +4,14 @@ import io.spiffe.springboot.core.SpiffeIdentityListener;
 import io.spiffe.springboot.core.SpiffeIdentitySource;
 import io.spiffe.springboot.core.X509Snapshot;
 import io.spiffe.springboot.core.tls.SpiffeIdMatcher;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
 import org.springframework.boot.autoconfigure.ssl.SslBundleRegistrar;
 import org.springframework.boot.ssl.SslBundleRegistry;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 
 /**
  * Registers the SPIFFE bundles and re-registers them on every SVID rotation, which is what makes Tomcat reload its
@@ -26,7 +26,7 @@ import java.util.logging.Logger;
  */
 public class SpiffeSslBundleRegistrar implements SslBundleRegistrar, SpiffeIdentityListener {
 
-    private static final Logger log = Logger.getLogger(SpiffeSslBundleRegistrar.class.getName());
+    private static final Log log = LogFactory.getLog(SpiffeSslBundleRegistrar.class);
 
     private final SpiffeIdentitySource source;
 
@@ -72,9 +72,11 @@ public class SpiffeSslBundleRegistrar implements SslBundleRegistrar, SpiffeIdent
             try {
                 current.updateBundle(name, new SpiffeSslBundle(this.source, matcher, snapshot));
             } catch (RuntimeException ex) {
-                log.log(Level.WARNING, "could not refresh SSL bundle '" + name + "' after SVID rotation", ex);
+                log.warn("could not refresh SSL bundle '" + name + "' after SVID rotation", ex);
             }
         });
-        log.fine(() -> "SPIFFE SSL bundles " + this.bundles.keySet() + " refreshed; new SVID expires " + snapshot.expiresAt());
+        if (log.isDebugEnabled()) {
+            log.debug("SPIFFE SSL bundles " + this.bundles.keySet() + " refreshed; new SVID expires " + snapshot.expiresAt());
+        }
     }
 }

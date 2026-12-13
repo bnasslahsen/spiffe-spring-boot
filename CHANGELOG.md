@@ -41,6 +41,21 @@
   `authenticated()` rules written for users: a rule meant for users only must now say so.
   `spiffe.jwt.resource-server.coexist=false` restores the previous behaviour. Applications whose only decoder is the
   SPIFFE one are not affected.
+- Micrometer meters, registered when Micrometer is on the classpath: `spiffe.x509.svid.remaining`,
+  `spiffe.x509.svid.rotations`, `spiffe.source.errors`, `spiffe.jwt.svid.fetch` and `spiffe.peer.denied`.
+  `management.metrics.enable.spiffe=false` turns them off.
+- `SpiffeSvidRotatedEvent`, a Spring application event published after each X.509 SVID rotation (not for the first SVID).
+- `SpiffePeerDenialListener`: beans of this type are told about each request the peer filters refuse, or that audit
+  mode lets through (`SpiffePeerDenial.enforced()` is then `false`).
+- Failure analyzers: a startup that fails for lack of a SPIFFE identity, or because the `spiffe` SSL bundle was not
+  registered, now prints a description and an action.
+- `SpiffeIdentityListener.onSourceError` and `onJwtSvidFetch`, both no-ops by default, and
+  `AbstractSpiffeIdentitySource.publishError`.
+- SonarCloud analysis in CI, with JaCoCo coverage aggregated across modules (`./mvnw verify -Pcoverage`).
+
+### Changed
+- The starter's classes log through Spring's logging facade, so their log levels follow `logging.level.*`
+  whatever the logging system. The Spring-free core still uses `java.util.logging`, as java-spiffe does.
 
 ### Removed
 - The `test-jar` of `spiffe-spring-boot-core`: its classes are now in `spiffe-spring-boot-test`, under the same package
