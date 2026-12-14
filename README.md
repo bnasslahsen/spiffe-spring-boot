@@ -76,7 +76,7 @@ That is the whole integration. To accept only some callers, add an allow-list la
 
 If no agent is found, nothing is configured and the app starts exactly as it would without the starter, with two exceptions:
 - `spiffe.workload-api.required=true` makes the agent mandatory: startup waits for the socket and fails without it. Use it in production, and always with Spring AOT or a native image, where the decision would otherwise be taken at build time.
-- If an allow-list, a rule or a JWT audience is configured (`spiffe.mtls.server.allowed-ids`, `spiffe.mtls.server.rules`, `spiffe.ssl.allowed-ids`, `spiffe.ssl.bundles.<name>.allowed-ids`, `spiffe.jwt.resource-server.audiences`) and no socket is configured or found, startup fails rather than leave it unenforced. Set `spiffe.workload-api.required=false` to start without SPIFFE anyway, for example on a developer machine.
+- If an allow-list, a rule or a JWT audience is configured (`spiffe.mtls.server.allowed-ids`, `spiffe.mtls.server.rules`, `spiffe.ssl.allowed-ids`, `spiffe.ssl.bundles.<name>.allowed-ids`, `spiffe.jwt.resource-server.audiences`), or the application defines a `SpiffeAuthorizationPolicy` bean, and no socket is configured or found, startup fails rather than leave it unenforced. Set `spiffe.workload-api.required=false` to start without SPIFFE anyway, for example on a developer machine.
 
 ## What gets configured
 

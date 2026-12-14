@@ -1,5 +1,7 @@
 package io.spiffe.springboot.autoconfigure;
 
+import io.spiffe.springboot.web.SpiffeAuthorizationPolicy;
+import org.springframework.beans.factory.ListableBeanFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionOutcome;
 import org.springframework.boot.autoconfigure.condition.SpringBootCondition;
 import org.springframework.boot.context.properties.bind.Binder;
@@ -11,8 +13,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Matches when a setting that restricts callers is configured and {@code spiffe.workload-api.required} is not
- * {@code false}.
+ * Matches when a setting that restricts callers is configured, or the application defines a
+ * {@link SpiffeAuthorizationPolicy}, and {@code spiffe.workload-api.required} is not {@code false}.
  *
  * @author bnasslahsen
  */
@@ -24,13 +26,13 @@ class OnRestrictionsWithoutIdentityCondition extends SpringBootCondition {
         if (Boolean.FALSE.equals(environment.getProperty("spiffe.workload-api.required", Boolean.class))) {
             return ConditionOutcome.noMatch("spiffe.workload-api.required=false");
         }
-        List<String> restrictions = restrictions(environment);
+        List<String> restrictions = restrictions(environment, context.getBeanFactory());
         return restrictions.isEmpty() ? ConditionOutcome.noMatch("no SPIFFE setting restricts callers")
                 : ConditionOutcome.match("callers are restricted by " + restrictions);
     }
 
-    /** The configured settings that only take effect with an identity source: allow-lists, rules and JWT audiences. */
-    static List<String> restrictions(Environment environment) {
+    /** What only takes effect with an identity source: allow-lists, rules, JWT audiences and the application's policy. */
+    static List<String> restrictions(Environment environment, ListableBeanFactory beanFactory) {
         SpiffeProperties properties = Binder.get(environment).bind("spiffe", SpiffeProperties.class)
                 .orElseGet(SpiffeProperties::new);
         List<String> restrictions = new ArrayList<>();
@@ -50,6 +52,12 @@ class OnRestrictionsWithoutIdentityCondition extends SpringBootCondition {
         });
         if (!properties.getJwt().getResourceServer().getAudiences().isEmpty()) {
             restrictions.add("spiffe.jwt.resource-server.audiences");
+        }
+        // Without an identity source the starter defines no policy, so any bean of this type is the application's.
+        if (beanFactory != null) {
+            for (String name : beanFactory.getBeanNamesForType(SpiffeAuthorizationPolicy.class, true, false)) {
+                restrictions.add("the SpiffeAuthorizationPolicy bean '" + name + "'");
+            }
         }
         return restrictions;
     }
