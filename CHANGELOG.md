@@ -3,6 +3,8 @@
 ## [Unreleased]
 
 ### Added
+- A test that processes the auto-configurations with Spring AOT, compiles the generated code and starts a context from
+  it. GraalVM native images remain untested; the docs now say so.
 - `SECURITY.md`: how to report a vulnerability privately.
 - CI runs every test against the first and the latest release of Spring Boot 4.0 and 4.1, in addition to 4.2. A
   `boot-4.0` Maven profile supplies the gRPC versions that Spring Boot 4.0 does not manage.

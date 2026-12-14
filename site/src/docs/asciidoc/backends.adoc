@@ -65,6 +65,8 @@ If none applies, no identity source is created and every SPIFFE feature stays of
 
 Set it to `true` when you build with Spring AOT or as a native image. Those decide which beans exist at build time, where the agent socket is not there; `required=true` and an explicit socket address, set in the packaged configuration, are the two settings that do not depend on the build machine.
 
+The build tests that the auto-configurations run from the code Spring AOT generates. A GraalVM native image is not tested: the starter ships no native-image hints for java-spiffe or gRPC, so expect to add your own.
+
 An address set explicitly is used as is: the starter does not check that the socket exists, so with no agent behind it startup fails after `spiffe.workload-api.init-timeout`.
 A malformed address fails startup straight away instead of silently turning SPIFFE off.
 
