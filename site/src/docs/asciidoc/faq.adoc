@@ -81,6 +81,32 @@ Not covered:
 No. Tomcat, Jetty, Reactor Netty and the HTTP clients read the current SVID at every handshake.
 The `spiffe` health indicator goes DOWN if no new SVID arrives in time (`spiffe.health.min-remaining-ratio`), so you hear about a stalled rotation before the certificate expires.
 
+[[other-clients]]
+=== Can Kafka, RabbitMQ, Redis or MongoDB clients use the `spiffe` bundle?
+
+Spring Boot reads the bundle once, when it builds the client; none of these integrations listens for bundle updates.
+What matters is what it reads. The bundle's SSL context and its managers read the current SVID at every handshake, so a client built from them follows rotation; its key store is a copy of the SVID it was built from.
+The starter's tests check both: an SSL context and a key manager taken before a rotation present the new SVID, and the key store keeps the first one.
+
+What each integration reads, from Spring Boot 4.2.0's classes. None of these has been run against a real broker or database:
+
+[cols="2,3,3",options="header"]
+|===
+| Integration | Property | Reads, and what follows
+| Kafka | `spring.kafka.ssl.bundle` (and per client) | The SSL context: follows rotation, peers checked again on resumed sessions
+| RabbitMQ | `spring.rabbitmq.ssl.bundle` | The SSL context: as Kafka
+| RabbitMQ Streams | `spring.rabbitmq.stream.ssl.bundle` | The managers, in a Netty context: follows rotation, peers not checked again on resumed sessions
+| MongoDB | `spring.mongodb.ssl.bundle` | The SSL context: as Kafka
+| Cassandra | `spring.cassandra.ssl.bundle` | The SSL context: as Kafka
+| Elasticsearch | `spring.elasticsearch.restclient.ssl.bundle` | The SSL context: as Kafka
+| Redis, Jedis | `spring.data.redis.ssl.bundle` | The SSL context: as Kafka
+| Redis, Lettuce | `spring.data.redis.ssl.bundle` | The managers, in a Netty context: as RabbitMQ Streams
+| Couchbase | `spring.couchbase.env.ssl.bundle` | The trust manager only: the server is checked by its SPIFFE ID, and the client presents no certificate
+|===
+
+Spring Boot 4.2.0 has no SSL bundle property for Pulsar, Artemis or ActiveMQ. Spring gRPC is a separate project and is not covered here.
+On either side the other end must speak SPIFFE too: the bundle's trust manager accepts only an SVID from a trusted bundle, so the broker or database must present one, and to accept the client's SVID it must trust your trust domain's bundle (an agent-side helper that writes the SVID and bundle to files is the usual way).
+
 [[startup-timeout]]
 === Startup fails waiting for the first SVID. What should I check?
 
