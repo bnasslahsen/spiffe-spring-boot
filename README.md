@@ -190,6 +190,10 @@ The demo workload and the end-to-end scripts are in
 - an mTLS call is accepted, and the callee sees the caller's SPIFFE ID
 - a caller that is not allowed gets a 403
 - a JWT-SVID call is accepted, and one for another audience gets a 401
+- a rule per path admits a caller that the general list refuses, and refuses one it admits
+- with `http.with(spiffe())`, Spring Security authorizes on the caller's SPIFFE ID
+- audit mode lets a call through and logs that it would refuse it
+- the `spiffe.peer.denied` meter counts refusals
 - the served certificate rotates with no restart
 
 ## Security

@@ -3,7 +3,7 @@ include::_attributes.adoc[]
 :description: The SPIFFE Spring Boot demo application and the end-to-end tests that verify mTLS, JWT-SVIDs and rotation against a real SPIFFE Workload API.
 
 The {sample-repo}[spiffe-spring-boot-sample] repository holds a small demo workload and the scripts that test the starter on real infrastructure.
-Its only SPIFFE-aware code is one controller; the identity itself comes entirely from the starter.
+Its only SPIFFE-aware code is one controller and one Spring Security configuration; the identity itself comes entirely from the starter.
 
 == The demo application
 
@@ -64,8 +64,17 @@ It runs in two ways, with the same image and the same `application.yml`:
 | JWT-SVIDs
 | alice calls bob's resource server with a JWT-SVID; a token for another audience gets `401`.
 
-| Health
-| The `spiffe` health indicator is `UP`.
+| Rules per path
+| alice's `/admin` accepts carol only, ahead of alice's list: carol gets in, bob gets `403`.
+
+| Spring Security
+| `http.with(spiffe())` makes the caller's SPIFFE ID the principal; bob's `/workload` requires alice, alice's refuses bob with `403`.
+
+| Audit mode
+| carol's list names nobody, but in audit mode alice's call passes and carol logs that it would refuse it.
+
+| Health and metrics
+| The `spiffe` health indicator is `UP`, and the `spiffe.peer.denied` meter counts alice's refusals.
 
 | Rotation
 | With 6-minute SVIDs, alice's certificate serial changes while the container (or pod) is not restarted.
