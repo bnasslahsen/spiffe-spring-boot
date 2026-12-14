@@ -123,6 +123,8 @@
   Spring-free `spiffe-spring-boot-core`.
 
 ### Fixed
+- An application-defined `SpiffeAuthorizationPolicy` bean now also fails startup when no identity source exists, as
+  the allow-lists do. Before, the application started with no peer filter, so the policy refused nobody.
 - `spiffe.jwt.client.default-audience` together with `spiffe.jwt.client.auto-apply=true` now fails startup. Every
   client Spring Boot builds then sent a JWT-SVID, a bearer token, to every host it called, third parties and plain HTTP
   included. With `auto-apply`, name the hosts in `spiffe.jwt.client.audiences`. A default audience alone, for clients

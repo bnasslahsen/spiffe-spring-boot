@@ -11,6 +11,7 @@ import io.spiffe.springboot.ssl.SpiffeSslBundleRegistrar;
 import io.spiffe.springboot.test.internal.FakeWorkloadApiServer;
 import io.spiffe.springboot.test.TestIdentitySource;
 import io.spiffe.springboot.test.TestPki;
+import io.spiffe.springboot.web.SpiffeAuthorizationPolicy;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -176,6 +177,20 @@ class SpiffeWorkloadApiAutoConfigurationTest {
             assertThat(analysis.getDescription()).contains("spiffe.mtls.server.allowed-ids");
             assertThat(analysis.getAction()).contains("spiffe.workload-api.required=false");
         });
+    }
+
+    @Test
+    @DisplayName("an application-defined SpiffeAuthorizationPolicy also fails startup when no identity enforces it")
+    void policyBeanWithoutIdentity() {
+        ApplicationContextRunner withPolicy = this.runner.withBean("ordersPolicy", SpiffeAuthorizationPolicy.class,
+                () -> request -> SpiffeAuthorizationPolicy.Decision.deny("no"));
+        withPolicy.run(context -> {
+            assertThat(context).hasFailed();
+            assertThat(context.getStartupFailure()).rootCause().isInstanceOf(SpiffeIdentityRequiredException.class)
+                    .hasMessageContaining("the SpiffeAuthorizationPolicy bean 'ordersPolicy'");
+        });
+        withPolicy.withPropertyValues("spiffe.workload-api.required=false")
+                .run(context -> assertThat(context).hasNotFailed());
     }
 
     @Test
