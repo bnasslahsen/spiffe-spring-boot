@@ -109,7 +109,7 @@ jobs:
         run: |
           version="$BOOT"
           if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            version=$(curl -fsS https://repo1.maven.org/maven2/org/springframework/boot/spring-boot-starter-parent/maven-metadata.xml \
+            version=$(curl -fsS --retry 5 --retry-delay 10 https://repo1.maven.org/maven2/org/springframework/boot/spring-boot-starter-parent/maven-metadata.xml \
               | grep -oE "<version>${version//./\\.}\.[0-9]+</version>" | sed 's/<[^>]*>//g' | sort -t. -k3,3n | tail -1)
           fi
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "no release found for Spring Boot $BOOT"; exit 1; }
