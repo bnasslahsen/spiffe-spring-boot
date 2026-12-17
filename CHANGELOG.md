@@ -116,7 +116,7 @@
 - Implementation helpers moved to `io.spiffe.springboot.core.workloadapi.internal`. They are not public API and may
   change without notice.
 - Code style aligned with [java-spiffe](https://github.com/spiffe/java-spiffe).
-- Upgraded java-spiffe 0.8.17 → 0.10.0; its versions now come from java-spiffe's BOM. The Workload API watches no longer
+- Upgraded java-spiffe 0.8.17 → 0.10.1; its versions now come from java-spiffe's BOM. The Workload API watches no longer
   need the starter's own restart on a server-sent `CANCELLED`, which java-spiffe now retries.
 
 ### Removed
