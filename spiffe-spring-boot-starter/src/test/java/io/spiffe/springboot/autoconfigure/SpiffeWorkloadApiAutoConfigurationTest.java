@@ -25,6 +25,10 @@ import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledFuture;
+import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -147,20 +151,15 @@ class SpiffeWorkloadApiAutoConfigurationTest {
     @DisplayName("a required Workload API waits for a socket that is mounted after startup began")
     void requiredWaitsForTheSocket() throws Exception {
         Path link = Files.createTempDirectory("spiffe-late").resolve("agent.sock");
-        Thread mount = new Thread(() -> {
-            try {
-                Thread.sleep(400);
-                Files.createSymbolicLink(link, this.agent.socketPath());
-            } catch (Exception ex) {
-                throw new IllegalStateException(ex);
-            }
-        });
-        mount.start();
+        ScheduledExecutorService mount = Executors.newSingleThreadScheduledExecutor();
+        ScheduledFuture<Path> mounted = mount.schedule(() -> Files.createSymbolicLink(link, this.agent.socketPath()), 400,
+                TimeUnit.MILLISECONDS);
         try {
             this.runner.withPropertyValues("spiffe.workload-api.required=true", "spiffe.workload-api.known-sockets=" + link)
                     .run(context -> assertThat(context.getBean(SpiffeIdentitySource.class).spiffeId()).hasToString(ALICE));
         } finally {
-            mount.join();
+            mounted.get(5, TimeUnit.SECONDS);
+            mount.shutdown();
             Files.deleteIfExists(link);
         }
     }
@@ -217,15 +216,9 @@ class SpiffeWorkloadApiAutoConfigurationTest {
     void requiredSharesOneTimeout() throws Exception {
         FakeWorkloadApiServer silent = FakeWorkloadApiServer.unixSocket();
         Path link = Files.createTempDirectory("spiffe-late").resolve("agent.sock");
-        Thread mount = new Thread(() -> {
-            try {
-                Thread.sleep(1500);
-                Files.createSymbolicLink(link, silent.socketPath());
-            } catch (Exception ex) {
-                throw new IllegalStateException(ex);
-            }
-        });
-        mount.start();
+        ScheduledExecutorService mount = Executors.newSingleThreadScheduledExecutor();
+        ScheduledFuture<Path> mounted = mount.schedule(() -> Files.createSymbolicLink(link, silent.socketPath()), 1500,
+                TimeUnit.MILLISECONDS);
         long start = System.nanoTime();
         try {
             this.runner.withPropertyValues("spiffe.workload-api.required=true", "spiffe.workload-api.init-timeout=2s",
@@ -233,7 +226,8 @@ class SpiffeWorkloadApiAutoConfigurationTest {
             // Two separate budgets would take 1.5 s plus a full 2 s.
             assertThat(Duration.ofNanos(System.nanoTime() - start)).isLessThan(Duration.ofSeconds(3));
         } finally {
-            mount.join();
+            mounted.get(5, TimeUnit.SECONDS);
+            mount.shutdown();
             Files.deleteIfExists(link);
             silent.close();
         }

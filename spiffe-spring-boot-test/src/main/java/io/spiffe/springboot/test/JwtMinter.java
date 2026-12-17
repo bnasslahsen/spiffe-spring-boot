@@ -48,7 +48,7 @@ public final class JwtMinter {
             JWTClaimsSet.Builder claims = new JWTClaimsSet.Builder().subject(subject).audience(audiences)
                     .expirationTime(Date.from(expiresAt));
             if (withIssuedAt) {
-                claims.issueTime(new Date());
+                claims.issueTime(Date.from(Instant.now()));
             }
             SignedJWT jwt = new SignedJWT(new JWSHeader.Builder(JWSAlgorithm.ES256).keyID(this.key.getKeyID())
                     .type(JOSEObjectType.JWT).build(), claims.build());

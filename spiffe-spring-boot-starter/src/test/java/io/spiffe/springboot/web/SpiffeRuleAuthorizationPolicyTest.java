@@ -110,14 +110,14 @@ class SpiffeRuleAuthorizationPolicyTest {
     @Test
     @DisplayName("a rule without a path, without an allowed ID, or with a bad pattern is refused at creation")
     void invalidRules() {
-        assertThatThrownBy(() -> new SpiffeRuleAuthorizationPolicy(new Settings(
-                List.of(new Rule(List.of(), List.of(), List.of(OPS))), List.of())))
+        Settings noPath = new Settings(List.of(new Rule(List.of(), List.of(), List.of(OPS))), List.of());
+        Settings noAllowedId = new Settings(List.of(new Rule(List.of("/admin/**"), List.of(), List.of())), List.of());
+        Settings badPattern = new Settings(List.of(new Rule(List.of("/admin/**"), List.of(), List.of("ops"))), List.of());
+        assertThatThrownBy(() -> new SpiffeRuleAuthorizationPolicy(noPath))
                 .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("at least one path");
-        assertThatThrownBy(() -> new SpiffeRuleAuthorizationPolicy(new Settings(
-                List.of(new Rule(List.of("/admin/**"), List.of(), List.of())), List.of())))
+        assertThatThrownBy(() -> new SpiffeRuleAuthorizationPolicy(noAllowedId))
                 .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("at least one allowed SPIFFE ID");
-        assertThatThrownBy(() -> new SpiffeRuleAuthorizationPolicy(new Settings(
-                List.of(new Rule(List.of("/admin/**"), List.of(), List.of("ops"))), List.of())))
+        assertThatThrownBy(() -> new SpiffeRuleAuthorizationPolicy(badPattern))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 

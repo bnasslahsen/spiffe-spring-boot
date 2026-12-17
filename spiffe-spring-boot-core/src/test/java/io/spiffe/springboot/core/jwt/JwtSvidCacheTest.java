@@ -16,6 +16,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.FutureTask;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -24,6 +25,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.awaitility.Awaitility.await;
 
 /**
  * Tests for {@link JwtSvidCache}: half-life refresh and per-audience caching.
@@ -260,8 +262,10 @@ class JwtSvidCacheTest {
         try {
             Future<JwtSvid> first = pool.submit(() -> cache.get("bob"));
             assertThat(started.await(5, TimeUnit.SECONDS)).isTrue();
-            Future<JwtSvid> second = pool.submit(() -> cache.get("bob"));
-            Thread.sleep(200);
+            FutureTask<JwtSvid> second = new FutureTask<>(() -> cache.get("bob"));
+            Thread waiter = new Thread(second);
+            waiter.start();
+            awaitBlocked(waiter);
             release.countDown();
             assertThatThrownBy(first::get).hasCauseInstanceOf(IllegalStateException.class)
                     .hasMessageContaining("agent down");
@@ -294,7 +298,7 @@ class JwtSvidCacheTest {
                 }
             });
             waiter.start();
-            Thread.sleep(200);
+            awaitBlocked(waiter);
             waiter.interrupt();
             waiter.join(5000);
             assertThat(failures).hasSize(1);
@@ -322,5 +326,10 @@ class JwtSvidCacheTest {
         assertThat(cache.get("bob")).isSameAs(first);
         assertThat(submissions).hasValue(2);
         assertThat(this.fetches).hasValue(1);
+    }
+
+    private static void awaitBlocked(Thread thread) {
+        await().atMost(Duration.ofSeconds(5)).until(() -> thread.getState() == Thread.State.WAITING
+                || thread.getState() == Thread.State.TIMED_WAITING);
     }
 }

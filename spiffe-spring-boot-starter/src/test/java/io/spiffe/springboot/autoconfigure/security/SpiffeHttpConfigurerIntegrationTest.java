@@ -120,7 +120,7 @@ class SpiffeHttpConfigurerIntegrationTest {
         }
 
         @Bean
-        SecurityFilterChain security(HttpSecurity http) throws Exception {
+        SecurityFilterChain security(HttpSecurity http) {
             return http
                     .with(spiffe(), Customizer.withDefaults())
                     .httpBasic(Customizer.withDefaults())

@@ -19,7 +19,7 @@ class OnWorkloadApiSocketCondition extends SpringBootCondition {
     @Override
     public ConditionOutcome getMatchOutcome(ConditionContext context, AnnotatedTypeMetadata metadata) {
         // Decided on the property alone, never on the file system: Spring AOT evaluates conditions at build time.
-        if (context.getEnvironment().getProperty("spiffe.workload-api.required", Boolean.class, false)) {
+        if (Boolean.TRUE.equals(context.getEnvironment().getProperty("spiffe.workload-api.required", Boolean.class))) {
             return ConditionOutcome.match("spiffe.workload-api.required=true");
         }
         try {
