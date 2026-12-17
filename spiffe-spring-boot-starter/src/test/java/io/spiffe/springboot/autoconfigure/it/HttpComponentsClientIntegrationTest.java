@@ -92,7 +92,8 @@ class HttpComponentsClientIntegrationTest {
     void allowListStillApplies() {
         RestClient client = this.builder.apply(this.ssl.fromBundle("strict")).build();
 
-        assertThatThrownBy(() -> client.get().uri("https://localhost:" + this.port + "/hello").retrieve().body(String.class))
+        RestClient.ResponseSpec response = client.get().uri("https://localhost:" + this.port + "/hello").retrieve();
+        assertThatThrownBy(() -> response.body(String.class))
                 .isInstanceOf(ResourceAccessException.class).rootCause().hasMessageContaining("is not one of");
     }
 
@@ -104,7 +105,8 @@ class HttpComponentsClientIntegrationTest {
         this.registry.registerBundle("plain", SslBundle.of(spiffe.getStores(), spiffe.getKey()));
         RestClient client = this.builder.apply(this.ssl.fromBundle("plain")).build();
 
-        assertThatThrownBy(() -> client.get().uri("https://localhost:" + this.port + "/hello").retrieve().body(String.class))
+        RestClient.ResponseSpec response = client.get().uri("https://localhost:" + this.port + "/hello").retrieve();
+        assertThatThrownBy(() -> response.body(String.class))
                 .isInstanceOf(ResourceAccessException.class).rootCause()
                 // The JDK refuses during the handshake, or older HttpClient 5 releases refuse right after it.
                 .satisfiesAnyOf(cause -> assertThat(cause).isInstanceOf(CertificateException.class)

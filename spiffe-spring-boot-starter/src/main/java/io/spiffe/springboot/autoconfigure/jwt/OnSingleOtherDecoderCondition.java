@@ -32,7 +32,10 @@ class OnSingleOtherDecoderCondition extends SpringBootCondition implements Confi
         if (beanFactory == null) {
             return ConditionOutcome.noMatch("no bean factory");
         }
-        Class<?> type = ClassUtils.resolveClassName((String) typeName, context.getClassLoader());
+        if (!(typeName instanceof String name)) {
+            return ConditionOutcome.noMatch("no decoder type");
+        }
+        Class<?> type = ClassUtils.resolveClassName(name, context.getClassLoader());
         String[] names = beanFactory.getBeanNamesForType(type, true, false);
         if (names.length != 1) {
             return ConditionOutcome.noMatch(names.length + " " + type.getSimpleName() + " beans");

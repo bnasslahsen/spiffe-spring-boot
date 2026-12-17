@@ -281,10 +281,14 @@ public final class JwtSvidCache {
             }
             mine.complete(entry);
             return entry;
-        } catch (RuntimeException | Error ex) {
+        } catch (RuntimeException ex) {
             mine.completeExceptionally(ex);
             throw ex;
         } finally {
+            // An Error is not caught, but the callers waiting on this fetch must still be released.
+            if (!mine.isDone()) {
+                mine.completeExceptionally(new IllegalStateException("the JWT-SVID fetch failed with an error"));
+            }
             this.inFlight.remove(key, mine);
         }
     }

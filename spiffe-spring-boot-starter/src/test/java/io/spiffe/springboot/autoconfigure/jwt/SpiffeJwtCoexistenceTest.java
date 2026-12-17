@@ -25,6 +25,7 @@ import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusReactiveJwtDecoder;
 import org.springframework.security.oauth2.jwt.ReactiveJwtDecoder;
 import org.springframework.util.ClassUtils;
+import reactor.core.publisher.Mono;
 
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
@@ -116,15 +117,18 @@ class SpiffeJwtCoexistenceTest {
             IdpDecoder idp = context.getBean(IdpDecoder.class);
 
             // Signed by the identity provider, but claiming a workload identity: SPIFFE refuses it.
-            assertThatThrownBy(() -> decoder.decode(userToken(BOB, IDP))).isInstanceOf(BadJwtException.class);
+            String forged = userToken(BOB, IDP);
+            assertThatThrownBy(() -> decoder.decode(forged)).isInstanceOf(BadJwtException.class);
             assertThat(idp.calls).as("not offered to the identity provider's decoder afterwards").hasValue(0);
 
             // A JWT-SVID for another audience: refused, and not retried as a user token.
-            assertThatThrownBy(() -> decoder.decode(svid(context, BOB, "billing"))).isInstanceOf(BadJwtException.class);
+            String otherAudience = svid(context, BOB, "billing");
+            assertThatThrownBy(() -> decoder.decode(otherAudience)).isInstanceOf(BadJwtException.class);
             assertThat(idp.calls).hasValue(0);
 
             // A user token signed by an unknown key: the identity provider's decoder refuses it.
-            assertThatThrownBy(() -> decoder.decode(userToken("alice", rsa()))).isInstanceOf(JwtException.class);
+            String unknownKey = userToken("alice", rsa());
+            assertThatThrownBy(() -> decoder.decode(unknownKey)).isInstanceOf(JwtException.class);
             assertThat(idp.calls).hasValue(1);
 
             // Not a JWT: goes to the other decoder, which refuses it.
@@ -191,8 +195,8 @@ class SpiffeJwtCoexistenceTest {
 
             assertThat(decoder.decode(userToken("alice", IDP)).block(Duration.ofSeconds(5)).getSubject()).isEqualTo("alice");
             assertThat(decoder.decode(svid(context, BOB, "orders")).block(Duration.ofSeconds(5)).getSubject()).isEqualTo(BOB);
-            assertThatThrownBy(() -> decoder.decode(userToken(BOB, IDP)).block(Duration.ofSeconds(5)))
-                    .isInstanceOf(BadJwtException.class);
+            Mono<Jwt> forged = decoder.decode(userToken(BOB, IDP));
+            assertThatThrownBy(() -> forged.block(Duration.ofSeconds(5))).isInstanceOf(BadJwtException.class);
         });
     }
 

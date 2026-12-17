@@ -101,7 +101,14 @@ public final class SpiffeIdMatcher implements Predicate<SpiffeId>, SpiffeIdVerif
         SpiffeIdMatcher last = this.current.get();
         Collection<String> read = this.source.get();
         // Compared as they are, without a copy: this runs on every match.
-        List<?> seen = (read == null) ? List.of() : (read instanceof List<?> list) ? list : new ArrayList<>(read);
+        List<?> seen;
+        if (read == null) {
+            seen = List.of();
+        } else if (read instanceof List<?> list) {
+            seen = list;
+        } else {
+            seen = new ArrayList<>(read);
+        }
         if (last.patterns.equals(seen)) {
             return last;
         }
@@ -121,8 +128,8 @@ public final class SpiffeIdMatcher implements Predicate<SpiffeId>, SpiffeIdVerif
             return next;
         } catch (RuntimeException ex) {
             if (!now.equals(this.refused.getAndSet(now))) {
-                log.log(Level.WARNING, "ignoring the new allowed SPIFFE IDs " + now + ", which are not valid; still "
-                        + "accepting " + last, ex);
+                log.log(Level.WARNING, ex, () -> "ignoring the new allowed SPIFFE IDs " + now + ", which are not valid; "
+                        + "still accepting " + last);
             }
             return last;
         }
@@ -178,8 +185,8 @@ public final class SpiffeIdMatcher implements Predicate<SpiffeId>, SpiffeIdVerif
      * @return {@code true} if the matcher has no patterns, or the {@code *} pattern, and so accepts any non-null ID
      */
     public boolean isAny() {
-        List<String> patterns = resolve().patterns;
-        return patterns.isEmpty() || patterns.contains(ANY_PATTERN);
+        List<String> current = resolve().patterns;
+        return current.isEmpty() || current.contains(ANY_PATTERN);
     }
 
     /**

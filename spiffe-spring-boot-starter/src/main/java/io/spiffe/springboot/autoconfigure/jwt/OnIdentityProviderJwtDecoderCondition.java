@@ -43,7 +43,7 @@ class OnIdentityProviderJwtDecoderCondition extends SpringBootCondition {
 
         @Override
         public ConditionOutcome getMatchOutcome(ConditionContext context, AnnotatedTypeMetadata metadata) {
-            if (!context.getEnvironment().getProperty("spiffe.jwt.resource-server.coexist", Boolean.class, Boolean.TRUE)) {
+            if (Boolean.FALSE.equals(context.getEnvironment().getProperty("spiffe.jwt.resource-server.coexist", Boolean.class))) {
                 return ConditionOutcome.match("spiffe.jwt.resource-server.coexist=false");
             }
             ConditionOutcome outcome = this.delegate.getMatchOutcome(context, metadata);

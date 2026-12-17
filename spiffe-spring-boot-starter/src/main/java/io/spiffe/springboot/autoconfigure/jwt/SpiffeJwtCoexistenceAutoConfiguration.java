@@ -44,6 +44,9 @@ import java.util.Arrays;
 @ConditionalOnBooleanProperty(name = "spiffe.jwt.resource-server.coexist", matchIfMissing = true)
 public class SpiffeJwtCoexistenceAutoConfiguration {
 
+    private SpiffeJwtCoexistenceAutoConfiguration() {
+    }
+
     private static <T> T other(ListableBeanFactory beanFactory, Class<T> type, String self) {
         String name = Arrays.stream(beanFactory.getBeanNamesForType(type, true, false))
                 .filter(candidate -> !candidate.equals(self)).findFirst()
