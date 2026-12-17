@@ -80,8 +80,7 @@ public final class ShadedGrpcChannelProvider implements GrpcChannelProvider {
                 .idleTimeout(Long.MAX_VALUE, TimeUnit.DAYS)
                 .build();
         EventLoopGroup owned = group;
-        // java-spiffe runs this before its own channel.shutdown() and then waits for the channel to terminate, within 6 seconds.
-        // The forced shutdown here makes that prompt, and the loop is only stopped once the channel has terminated.
+        // Runs before java-spiffe's own shutdown and its wait of up to 6 seconds; forcing it keeps that wait short.
         return new ManagedChannelWrapper(channel, () -> close(channel, owned));
     }
 
