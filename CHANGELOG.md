@@ -16,10 +16,6 @@
   first SVID together. The decision no longer
   depends on the file system, so it also holds under Spring AOT and in native images, where conditions are evaluated
   at build time.
-- `spiffe-spring-boot-test`, a published test-support module. With it on the test classpath,
-  `spiffe.test.identity=spiffe://example.org/app` gives the application a self-signed identity, so its tests and local
-  runs need no SPIRE agent. It also holds `TestPki`, `TestIdentitySource` and `JwtMinter`; the fake Workload API
-  server it carries for the project's own tests is internal, not API.
 - `SpiffeIdentitySource.cachedJwtSvid(audience, ...)`: the cached JWT-SVID, if any, without calling the backend.
 - `spiffe.mtls.server.mode=audit`: the peer authorization filter lets through each request that
   `spiffe.mtls.server.allowed-ids` would refuse and logs it at WARN (method, path, would-be status and reason), at
@@ -123,9 +119,8 @@
   need the starter's own restart on a server-sent `CANCELLED`, which java-spiffe now retries.
 
 ### Removed
-- The `test-jar` of `spiffe-spring-boot-core`: its classes are now in `spiffe-spring-boot-test`, under the same package
-  (`io.spiffe.springboot.test`). Replace the `test-jar` dependency, and the Bouncy Castle one that went with it, by
-  `spiffe-spring-boot-test`.
+- The `test-jar` of `spiffe-spring-boot-core` now holds only the project's test fixtures (`io.spiffe.springboot.test`),
+  not its tests. It is internal test support, not API.
 - The `spiffe-spring-boot-bom` module: applications add only the starter, which already brings every module at one version.
 - The `spiffe-spring-boot-autoconfigure` module: its code now lives in `spiffe-spring-boot-starter`, which depends on the
   Spring-free `spiffe-spring-boot-core`.

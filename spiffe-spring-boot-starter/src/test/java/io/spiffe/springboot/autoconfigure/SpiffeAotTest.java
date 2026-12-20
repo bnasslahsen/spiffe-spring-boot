@@ -12,7 +12,8 @@ import io.spiffe.springboot.core.SpiffeIdentitySource;
 import io.spiffe.springboot.core.jwt.SpiffeJwtValidator;
 import io.spiffe.springboot.jwt.SpiffeJwtClientHttpRequestInterceptor;
 import io.spiffe.springboot.ssl.SpiffeSslBundle;
-import io.spiffe.springboot.test.autoconfigure.SpiffeTestIdentityAutoConfiguration;
+import io.spiffe.springboot.test.TestIdentitySource;
+import io.spiffe.springboot.test.TestPki;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.aot.test.generate.TestGenerationContext;
@@ -21,6 +22,7 @@ import org.springframework.boot.autoconfigure.ssl.SslAutoConfiguration;
 import org.springframework.boot.ssl.SslBundles;
 import org.springframework.context.ApplicationContextInitializer;
 import org.springframework.context.annotation.AnnotationConfigUtils;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.aot.ApplicationContextAotGenerator;
 import org.springframework.context.support.GenericApplicationContext;
@@ -76,21 +78,24 @@ class SpiffeAotTest {
         return context;
     }
 
-    // What spiffe.workload-api.required=true and a socket do in production: decide at build time that an identity exists.
     private static MockEnvironment environment() {
-        return new MockEnvironment().withProperty("spiffe.test.identity", "spiffe://example.org/app")
-                .withProperty("spiffe.ssl.allowed-ids", "spiffe://example.org/orders")
+        return new MockEnvironment().withProperty("spiffe.ssl.allowed-ids", "spiffe://example.org/orders")
                 .withProperty("spiffe.jwt.resource-server.audiences", "orders")
                 .withProperty("spiffe.jwt.client.audiences.orders.internal", "orders");
     }
 
     @Configuration(proxyBeanMethods = false)
-    @ImportAutoConfiguration({ SpiffeTestIdentityAutoConfiguration.class, SpiffeWorkloadApiAutoConfiguration.class,
-            SpiffeIdentityRequiredAutoConfiguration.class, SpiffeSslAutoConfiguration.class, SslAutoConfiguration.class,
-            SpiffeWebAutoConfiguration.class, SpiffeSecurityAutoConfiguration.class,
-            SpiffeResourceServerAutoConfiguration.class, SpiffeJwtCoexistenceAutoConfiguration.class,
-            SpiffeJwtClientAutoConfiguration.class, SpiffeActuatorAutoConfiguration.class,
-            SpiffeObservabilityAutoConfiguration.class })
+    @ImportAutoConfiguration({ SpiffeWorkloadApiAutoConfiguration.class, SpiffeIdentityRequiredAutoConfiguration.class,
+            SpiffeSslAutoConfiguration.class, SslAutoConfiguration.class, SpiffeWebAutoConfiguration.class,
+            SpiffeSecurityAutoConfiguration.class, SpiffeResourceServerAutoConfiguration.class,
+            SpiffeJwtCoexistenceAutoConfiguration.class, SpiffeJwtClientAutoConfiguration.class,
+            SpiffeActuatorAutoConfiguration.class, SpiffeObservabilityAutoConfiguration.class })
     static class Application {
+
+        // What spiffe.workload-api.required=true and a socket do in production: decide at build time that an identity exists.
+        @Bean(destroyMethod = "close")
+        TestIdentitySource spiffeIdentitySource() {
+            return new TestIdentitySource(TestPki.forTrustDomain("example.org"), "spiffe://example.org/app");
+        }
     }
 }

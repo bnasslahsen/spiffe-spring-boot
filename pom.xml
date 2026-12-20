@@ -49,7 +49,6 @@
 
     <modules>
         <module>spiffe-spring-boot-core</module>
-        <module>spiffe-spring-boot-test</module>
         <module>spiffe-spring-boot-starter</module>
     </modules>
 
@@ -81,10 +80,12 @@
                 <artifactId>spiffe-spring-boot-core</artifactId>
                 <version>${project.version}</version>
             </dependency>
+            <!-- The core's test fixtures (TestPki, TestIdentitySource, JwtMinter, the fake Workload API server), for the starter's tests. -->
             <dependency>
                 <groupId>io.github.bnasslahsen</groupId>
-                <artifactId>spiffe-spring-boot-test</artifactId>
+                <artifactId>spiffe-spring-boot-core</artifactId>
                 <version>${project.version}</version>
+                <type>test-jar</type>
             </dependency>
             <dependency>
                 <groupId>io.spiffe</groupId>

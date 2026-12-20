@@ -114,7 +114,25 @@
 
         <dependency>
             <groupId>io.github.bnasslahsen</groupId>
-            <artifactId>spiffe-spring-boot-test</artifactId>
+            <artifactId>spiffe-spring-boot-core</artifactId>
+            <type>test-jar</type>
+            <scope>test</scope>
+        </dependency>
+        <!-- The fixtures issue their certificates with Bouncy Castle. -->
+        <dependency>
+            <groupId>org.bouncycastle</groupId>
+            <artifactId>bcpkix-jdk18on</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- Declared so they match bcpkix: Netty's HTTP/3 codec brings an older bcprov, which would otherwise win. -->
+        <dependency>
+            <groupId>org.bouncycastle</groupId>
+            <artifactId>bcutil-jdk18on</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.bouncycastle</groupId>
+            <artifactId>bcprov-jdk18on</artifactId>
             <scope>test</scope>
         </dependency>
         <dependency>

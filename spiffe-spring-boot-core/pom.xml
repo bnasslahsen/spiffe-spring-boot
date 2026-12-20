@@ -69,38 +69,23 @@
 
     <build>
         <plugins>
-            <!--
-              The core's tests use the fixtures of spiffe-spring-boot-test (TestPki, FakeWorkloadApiServer, JwtMinter),
-              but that module depends on this one, so it cannot be a test dependency here. Its sources are compiled
-              with this module's tests instead.
-            -->
+            <!-- Ships the test fixtures (io.spiffe.springboot.test) so the starter's tests reuse them; not the tests themselves. -->
             <plugin>
-                <groupId>org.codehaus.mojo</groupId>
-                <artifactId>build-helper-maven-plugin</artifactId>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
                 <executions>
                     <execution>
-                        <id>add-test-fixtures</id>
-                        <phase>generate-test-sources</phase>
+                        <id>test-fixtures</id>
                         <goals>
-                            <goal>add-test-source</goal>
+                            <goal>test-jar</goal>
                         </goals>
                         <configuration>
-                            <sources>
-                                <source>${project.basedir}/../spiffe-spring-boot-test/src/main/java</source>
-                            </sources>
+                            <includes>
+                                <include>io/spiffe/springboot/test/**</include>
+                            </includes>
                         </configuration>
                     </execution>
                 </executions>
-            </plugin>
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-compiler-plugin</artifactId>
-                <configuration>
-                    <!-- The fixtures' Spring auto-configuration is not needed here, and Spring is not on this classpath. -->
-                    <testExcludes>
-                        <testExclude>io/spiffe/springboot/test/autoconfigure/**</testExclude>
-                    </testExcludes>
-                </configuration>
             </plugin>
         </plugins>
     </build>

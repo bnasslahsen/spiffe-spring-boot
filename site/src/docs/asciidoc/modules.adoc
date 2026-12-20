@@ -16,9 +16,6 @@ image::img/modules.svg[The modules: starter and core,width=100%]
 
 | `spiffe-spring-boot-core`
 | Spring-free code: the identity source (on java-spiffe's Workload API client), its `grpc-netty-shaded` transport, java-spiffe's rotating key and trust managers, and the JWT-SVID cache and validator.
-
-| `spiffe-spring-boot-test`
-| Test support, for the `test` scope only: a self-signed identity switched on with `spiffe.test.identity`, a test PKI and a JWT-SVID minter. See xref:getting-started.adoc#testing[Testing without an agent].
 |===
 
 == What each module depends on
@@ -34,9 +31,6 @@ The starter depends on the core, so an application gets both through the starter
 
 | `spiffe-spring-boot-core`
 | `java-spiffe-core`, `java-spiffe-provider` (without its `grpc-netty-linux` transport), `grpc-netty-shaded` and `grpc-api`. No Spring.
-
-| `spiffe-spring-boot-test`
-| `spiffe-spring-boot-core`, Bouncy Castle (`bcpkix-jdk18on`), `nimbus-jose-jwt`, `grpc-stub` and `protobuf-java`. `spring-boot-autoconfigure` is optional, so the fixtures also work in a test without Spring.
 |===
 
 == Dependencies worth knowing
@@ -54,7 +48,6 @@ Every jar declares an `Automatic-Module-Name`, so it can be used from a modular 
 | Artifact | Module name
 | `spiffe-spring-boot-core` | `io.spiffe.springboot.core`
 | `spiffe-spring-boot-starter` | `io.spiffe.springboot.autoconfigure`
-| `spiffe-spring-boot-test` | `io.spiffe.springboot.test`
 |===
 
 == Packages of the starter
