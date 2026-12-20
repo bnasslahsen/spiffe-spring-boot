@@ -89,3 +89,5 @@ The starter's own build (`./mvnw verify`) needs no agent, cluster or cloud accou
 * a fake Workload API serves real unix sockets, enforces the `workload.spiffe.io` header, and pushes rotations;
 * a throwaway SPIFFE PKI and a JWT minter supply certificates and tokens;
 * real Tomcat, Jetty and Reactor Netty servers start with `server.ssl.bundle=spiffe` and are rotated while running.
+
+`./mvnw verify -Pspire` adds integration tests against a real SPIRE server and agent, started with Testcontainers on Linux with Docker: mTLS on Tomcat and Reactor Netty, allow-lists, JWT-SVIDs, rotation and an agent restart. CI runs them on every push and pull request.
