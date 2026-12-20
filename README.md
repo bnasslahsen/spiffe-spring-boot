@@ -2,6 +2,7 @@
 
 [![Build](https://github.com/bnasslahsen/spiffe-spring-boot/actions/workflows/build.yml/badge.svg)](https://github.com/bnasslahsen/spiffe-spring-boot/actions/workflows/build.yml)
 [![Coverage Status](https://coveralls.io/repos/github/bnasslahsen/spiffe-spring-boot/badge.svg?branch=main)](https://coveralls.io/github/bnasslahsen/spiffe-spring-boot?branch=main)
+[![Development Phase](https://github.com/spiffe/spiffe/blob/main/.img/maturity/dev.svg)](https://github.com/spiffe/spiffe/blob/main/MATURITY.md#development)
 
 **Documentation: [bnasslahsen.github.io/spiffe-spring-boot](https://bnasslahsen.github.io/spiffe-spring-boot/)**: [getting started](https://bnasslahsen.github.io/spiffe-spring-boot/getting-started.html), [features](https://bnasslahsen.github.io/spiffe-spring-boot/features.html), [properties](https://bnasslahsen.github.io/spiffe-spring-boot/properties.html), [FAQ](https://bnasslahsen.github.io/spiffe-spring-boot/faq.html).
 
@@ -15,10 +16,38 @@ gets:
 - JWT-SVID validation for inbound calls
 - actuator health and info
 
+This project is in the **Development** phase of the [SPIFFE maturity model](https://github.com/spiffe/spiffe/blob/main/MATURITY.md#development):
+it is evolving quickly, and there is no compatibility guarantee between versions yet.
+
 The identity always comes from a SPIFFE Workload API, such as a **[SPIRE](https://github.com/spiffe/spire)** agent's, over a unix socket (or TCP).
 Any SPIFFE Workload API implementation works.
 
-Requirements: Spring Boot 4.0, 4.1 or 4.2 and Java 17 or later (the project is built against Spring Boot 4.2 and CI runs every test on Java 17, 21 and 25, on Linux and macOS; a weekly CI workflow runs every test on the first and latest release of 4.0 and 4.1 as well). On Spring Boot 4.0, which does not manage gRPC versions, import `io.grpc:grpc-bom` in your `dependencyManagement` so that all gRPC modules share one version. Prefer Spring Boot 4.0.9, 4.1.2 or later: on earlier 4.0 and 4.1 releases, an embedded Tomcat loses the SPIFFE SSL context on every rotation until the starter puts it back, a short window in which the allow-list is not applied at the handshake.
+## Supported versions
+
+| Component | Versions |
+|---|---|
+| Spring Boot | 4.0, 4.1 and 4.2 (built against 4.2; CI tests the first and the latest release of 4.0 and 4.1 every day) |
+| Java | 17 or later (CI tests 17, 21 and 25, on Linux and macOS) |
+| java-spiffe | 0.10.1 |
+| SPIFFE Workload API | any implementation; the integration tests run against SPIRE 1.16.0 |
+
+On Spring Boot 4.0, which does not manage gRPC versions, import `io.grpc:grpc-bom` in your `dependencyManagement` so
+that all gRPC modules share one version. Prefer Spring Boot 4.0.9, 4.1.2 or later (see the known limitations below).
+
+## Known limitations
+
+- **Spring Boot before 4.0.9 and 4.1.2:** an embedded Tomcat loses the SPIFFE SSL context on every rotation until the
+  starter puts it back, a short window in which the allow-list is not applied at the handshake.
+- **Reactor Netty client:** `WebClient`'s default client builds its own SSL context from the bundle's managers, so it
+  does not check the server again on a resumed TLS session
+  ([details](https://bnasslahsen.github.io/spiffe-spring-boot/faq.html#resumed-sessions)).
+- **Integrations beyond HTTP** (Kafka, RabbitMQ, MongoDB, Cassandra, Elasticsearch, Redis, Couchbase) read the bundle
+  when they build their client; they are covered by unit tests only, never against a real broker or database
+  ([details](https://bnasslahsen.github.io/spiffe-spring-boot/faq.html)).
+- **GraalVM native images** are not tested, and the starter ships no native-image hints; Spring AOT is tested.
+- **Federation:** an empty allow-list accepts SVIDs from the workload's own trust domain only; peers from federated
+  trust domains need an explicit entry or `*`.
+
 
 ## How it works
 

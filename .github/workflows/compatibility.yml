@@ -1,9 +1,9 @@
 # Reruns every test with the parent set to the first and to the latest release of each older Spring Boot 4 line, so
-# the range the README states is the range that is tested. Weekly and on demand, not on every push, to spare Maven Central.
+# the range the README states is the range that is tested. Daily and on demand, not on every push, to spare Maven Central.
 name: Compatibility
 on:
   schedule:
-    - cron: '17 4 * * 1'
+    - cron: '17 4 * * *'
   workflow_dispatch:
 permissions:
   contents: read
