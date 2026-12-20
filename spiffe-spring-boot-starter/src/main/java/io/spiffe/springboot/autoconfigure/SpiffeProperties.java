@@ -115,7 +115,7 @@ public class SpiffeProperties {
         /** How long startup waits for the first X.509 SVID. */
         private Duration initTimeout = Duration.ofSeconds(30);
 
-        /** Pick the SVID with this hint when the agent issues several. */
+        /** Pick the SVID with this hint when the agent issues several; JWT-SVIDs are fetched for its SPIFFE ID. */
         private String svidHint;
 
         /** Paths probed, in order, when neither socket nor SPIFFE_ENDPOINT_SOCKET is set. */
@@ -193,7 +193,7 @@ public class SpiffeProperties {
 
         /**
          * Returns the hint selecting which X.509 SVID to use when the agent issues several
-         * ({@code spiffe.workload-api.svid-hint}); unset by default.
+         * ({@code spiffe.workload-api.svid-hint}); unset by default. JWT-SVIDs are fetched for that SVID's SPIFFE ID.
          *
          * @return the SVID hint, or {@code null} if none is configured
          */

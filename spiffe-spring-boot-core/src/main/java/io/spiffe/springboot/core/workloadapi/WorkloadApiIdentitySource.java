@@ -2,6 +2,7 @@ package io.spiffe.springboot.core.workloadapi;
 
 import io.grpc.Context;
 import io.spiffe.exception.SocketEndpointAddressException;
+import io.spiffe.spiffeid.SpiffeId;
 import io.spiffe.springboot.core.AbstractSpiffeIdentitySource;
 import io.spiffe.springboot.core.X509Snapshot;
 import io.spiffe.springboot.core.exception.SpiffeIdentityException;
@@ -54,7 +55,7 @@ public final class WorkloadApiIdentitySource extends AbstractSpiffeIdentitySourc
      * @param jwtRefreshMargin renew a cached JWT-SVID when it is this close to expiry (it is also renewed at half-life)
      * @param jwtFetchTimeout  deadline of each JWT-SVID fetch call
      * @param svidHint         hint of the X.509 SVID to use when the workload has several; null or blank selects the
-     *                         first one returned by the agent
+     *                         first one returned by the agent. JWT-SVIDs are fetched for that SVID's SPIFFE ID
      * @param maxBackoff       upper bound of the reconnect delay
      * @param jwtCacheSize     number of audience sets whose JWT-SVID is cached; the least recently used is evicted
      */
@@ -67,7 +68,8 @@ public final class WorkloadApiIdentitySource extends AbstractSpiffeIdentitySourc
          * @param initTimeout      how long construction waits for the first X.509 SVID
          * @param jwtRefreshMargin renew a cached JWT-SVID when it is this close to expiry
          * @param jwtFetchTimeout  deadline of each JWT-SVID fetch call
-         * @param svidHint         hint of the X.509 SVID to use; null or blank selects the first one
+         * @param svidHint         hint of the X.509 SVID to use; null or blank selects the first one. JWT-SVIDs are
+         *                         fetched for that SVID's SPIFFE ID
          * @param maxBackoff       upper bound of the reconnect delay
          */
         public Options(Duration initTimeout, Duration jwtRefreshMargin, Duration jwtFetchTimeout, String svidHint,
@@ -172,9 +174,11 @@ public final class WorkloadApiIdentitySource extends AbstractSpiffeIdentitySourc
     @Override
     protected JwtSvid doFetchJwtSvid(String audience, String... extraAudiences) {
         // java-spiffe sets no deadline of its own; the gRPC context's deadline reaches its blocking call.
+        // Asking for this source's SPIFFE ID keeps the JWT-SVID on the identity the X.509 SVID (and its hint) chose.
+        SpiffeId subject = spiffeId();
         try (Context.CancellableContext context = Context.current()
                 .withDeadlineAfter(this.options.jwtFetchTimeout().toMillis(), TimeUnit.MILLISECONDS, this.deadlines)) {
-            return context.call(() -> this.client.fetchJwtSvid(audience, extraAudiences));
+            return context.call(() -> this.client.fetchJwtSvid(subject, audience, extraAudiences));
         } catch (Exception ex) {
             throw new SpiffeIdentityException("Workload API refused a JWT-SVID for " + audience + ": " + rootMessage(ex), ex);
         }
