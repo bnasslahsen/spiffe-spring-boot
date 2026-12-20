@@ -121,6 +121,16 @@ class WorkloadApiIdentitySourceTest {
     }
 
     @Test
+    @DisplayName("a JWT-SVID is fetched for the X.509 SVID's SPIFFE ID, not for the agent's default identity")
+    void jwtSvidFollowsTheX509Identity() {
+        this.server = FakeWorkloadApiServer.unixSocket();
+        this.server.pushX509(this.pki, ALICE);
+        this.server.jwt(new JwtMinter("example.org"), "example.org", "spiffe://example.org/ns/demo/sa/other");
+        this.source = connect(Duration.ofSeconds(5));
+        assertThat(this.source.fetchJwtSvid("bob").getSpiffeId()).hasToString(ALICE);
+    }
+
+    @Test
     @DisplayName("JWT bundles are watched so inbound JWT-SVIDs can be validated")
     void jwtBundles() {
         this.server = FakeWorkloadApiServer.unixSocket();

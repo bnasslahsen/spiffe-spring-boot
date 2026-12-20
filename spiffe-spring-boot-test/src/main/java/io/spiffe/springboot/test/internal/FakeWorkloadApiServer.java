@@ -254,9 +254,11 @@ public final class FakeWorkloadApiServer implements AutoCloseable {
                 observer.onError(Status.PERMISSION_DENIED.withDescription("no identity issued").asRuntimeException());
                 return;
             }
-            String token = current.mint(jwtSubject, request.getAudienceList(), Duration.ofMinutes(5));
+            // Like an agent, a request that names a SPIFFE ID gets a JWT-SVID for that ID, others the default one.
+            String subject = request.getSpiffeId().isEmpty() ? jwtSubject : request.getSpiffeId();
+            String token = current.mint(subject, request.getAudienceList(), Duration.ofMinutes(5));
             observer.onNext(Workload.JWTSVIDResponse.newBuilder()
-                    .addSvids(Workload.JWTSVID.newBuilder().setSpiffeId(jwtSubject).setSvid(token)).build());
+                    .addSvids(Workload.JWTSVID.newBuilder().setSpiffeId(subject).setSvid(token)).build());
             observer.onCompleted();
         }
 

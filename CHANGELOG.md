@@ -131,6 +131,9 @@
   Spring-free `spiffe-spring-boot-core`.
 
 ### Fixed
+- JWT-SVIDs are now fetched for the SPIFFE ID of the X.509 SVID the source uses. When the agent issues several
+  identities, `spiffe.workload-api.svid-hint` chose the X.509 SVID only, and a JWT-SVID could carry another of the
+  workload's SPIFFE IDs. Found by the new SPIRE integration tests.
 - An application-defined `SpiffeAuthorizationPolicy` bean now also fails startup when no identity source exists, as
   the allow-lists do. Before, the application started with no peer filter, so the policy refused nobody.
 - `spiffe.jwt.client.default-audience` together with `spiffe.jwt.client.auto-apply=true` now fails startup. Every
