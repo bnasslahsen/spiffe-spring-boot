@@ -1,0 +1,80 @@
+# Reruns every test with the parent set to the first and to the latest release of each older Spring Boot 4 line, so
+# the range the README states is the range that is tested. Weekly and on demand, not on every push, to spare Maven Central.
+name: Compatibility
+on:
+  schedule:
+    - cron: '17 4 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: compatibility
+  cancel-in-progress: true
+env:
+  # Maven Central answers bursts from shared runners with 429: retry longer, with backoff.
+  MAVEN_ARGS: >-
+    -B -V --no-transfer-progress
+    -Daether.connector.http.retryHandler.count=8
+    -Daether.connector.http.retryHandler.interval=10000
+jobs:
+  spring-boot:
+    name: spring-boot (${{ matrix.boot }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      # Two legs at a time keep the downloads from Maven Central spread out.
+      max-parallel: 2
+      matrix:
+        include:
+          # A two-part version means the latest patch of that line, looked up at run time.
+          - boot: '4.0.0'
+            args: -Pboot-4.0
+          - boot: '4.0'
+            args: -Pboot-4.0
+          - boot: '4.1.0'
+          - boot: '4.1'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Cache Maven packages
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.m2/wrapper
+          key: maven-boot-${{ matrix.boot }}-${{ hashFiles('**/pom.xml', '.mvn/wrapper/maven-wrapper.properties') }}
+          restore-keys: |
+            maven-boot-${{ matrix.boot }}-
+            maven-build-
+      - name: Resolve the Spring Boot version
+        id: boot
+        env:
+          BOOT: ${{ matrix.boot }}
+        run: |
+          version="$BOOT"
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            version=$(curl -fsS --retry 5 --retry-delay 10 https://repo1.maven.org/maven2/org/springframework/boot/spring-boot-starter-parent/maven-metadata.xml \
+              | grep -oE "<version>${version//./\\.}\.[0-9]+</version>" | sed 's/<[^>]*>//g' | sort -t. -k3,3n | tail -1)
+          fi
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "no release found for Spring Boot $BOOT"; exit 1; }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      # Edited in place: versions:update-parent would first have to resolve the current parent from Maven Central.
+      - name: Set the parent to Spring Boot ${{ steps.boot.outputs.version }}
+        env:
+          VERSION: ${{ steps.boot.outputs.version }}
+        run: |
+          sed -i "/<artifactId>spring-boot-starter-parent<\/artifactId>/{n;s:<version>[^<]*</version>:<version>$VERSION</version>:;}" pom.xml
+          grep -A1 "<artifactId>spring-boot-starter-parent</artifactId>" pom.xml | grep -q "<version>$VERSION</version>" \
+            || { echo "the parent was not set to $VERSION"; exit 1; }
+      - name: Test on Spring Boot ${{ steps.boot.outputs.version }}
+        run: ./mvnw $MAVEN_ARGS verify -Dmaven.javadoc.skip ${{ matrix.args }}
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: surefire-reports-boot-${{ matrix.boot }}
+          path: '**/target/surefire-reports/'

@@ -23,13 +23,17 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
-          cache: maven
-      # setup-java caches ~/.m2/repository only; this keeps the Maven distribution the wrapper downloads.
-      - name: Cache the Maven wrapper distribution
+      # Restored from the latest entry when a POM changes, so a new key does not mean downloading everything again.
+      - name: Cache Maven packages
         uses: actions/cache@v6
         with:
-          path: ~/.m2/wrapper
-          key: maven-wrapper-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
+          path: |
+            ~/.m2/repository
+            ~/.m2/wrapper
+          key: maven-site-${{ hashFiles('site/pom.xml', '.mvn/wrapper/maven-wrapper.properties') }}
+          restore-keys: |
+            maven-site-
+            maven-build-
       - name: Build the site
         run: ./mvnw -B -V --no-transfer-progress -f site/pom.xml clean generate-resources -Dsite.css.rev=${{ github.sha }}
       - name: Check the left menu matches the pages

@@ -12,7 +12,7 @@ The build (`./mvnw verify`) needs no agent, cluster or cloud account:
 * a throwaway SPIFFE PKI and a JWT minter supply certificates and tokens;
 * real Tomcat, Jetty and Reactor Netty servers start with `server.ssl.bundle=spiffe` and are rotated while running.
 
-CI runs these tests on Java 25 and on the Java 17 baseline, and against the first and the latest release of each older Spring Boot 4 line.
+CI runs these tests on Java 25 and on the Java 17 baseline on every push and pull request, and every week against the first and the latest release of each older Spring Boot 4 line.
 
 == Tested against SPIRE
 

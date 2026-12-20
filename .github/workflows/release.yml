@@ -8,7 +8,11 @@ on:
 permissions:
   contents: read
 env:
-  MAVEN_ARGS: -B -V --no-transfer-progress
+  # Maven Central answers bursts from shared runners with 429: retry longer, with backoff.
+  MAVEN_ARGS: >-
+    -B -V --no-transfer-progress
+    -Daether.connector.http.retryHandler.count=8
+    -Daether.connector.http.retryHandler.interval=10000
 jobs:
   publish:
     runs-on: ubuntu-latest
@@ -23,18 +27,21 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
-          cache: maven
           # Writes a settings.xml server "central" that reads the token from the SONATYPE_* variables.
           server-id: central
           server-username: SONATYPE_USERNAME
           server-password: SONATYPE_PASSWORD
           gpg-private-key: ${{ secrets.PGP_PRIVATE_KEY }}
           gpg-passphrase: MAVEN_GPG_PASSPHRASE
-      - name: Cache the Maven wrapper distribution
-        uses: actions/cache@v6
+      # Restores the Build workflow's cache, so a release downloads little from Maven Central.
+      - name: Cache Maven packages
+        uses: actions/cache/restore@v6
         with:
-          path: ~/.m2/wrapper
-          key: maven-wrapper-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
+          path: |
+            ~/.m2/repository
+            ~/.m2/wrapper
+          key: maven-build-${{ hashFiles('**/pom.xml', '.mvn/wrapper/maven-wrapper.properties') }}
+          restore-keys: maven-build-
       - name: Check the POM version matches the tag
         env:
           TAG: ${{ github.ref_name }}

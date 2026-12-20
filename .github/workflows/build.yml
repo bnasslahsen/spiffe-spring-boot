@@ -1,5 +1,6 @@
-# Builds and tests every module on Linux (epoll unix sockets) with Java 25, reports coverage to Coveralls, reruns the tests on the Java 17 baseline,
-# reruns them against the older Spring Boot 4 lines, and runs the SPIRE integration tests (-Pspire).
+# Builds and tests every module on Linux (epoll unix sockets) with Java 25, reports coverage to Coveralls, reruns the
+# tests on the Java 17 baseline, and runs the SPIRE integration tests (-Pspire). The older Spring Boot lines are tested
+# weekly by the Compatibility workflow.
 name: Build
 on:
   push:
@@ -8,12 +9,18 @@ on:
   pull_request:
     paths-ignore: ['**.md', 'site/**', '.github/workflows/site.yml']
   workflow_dispatch:
+permissions:
+  contents: read
 # Supersede in-flight runs for the same ref.
 concurrency:
   group: build-${{ github.ref }}
   cancel-in-progress: true
 env:
-  MAVEN_ARGS: -B -V --no-transfer-progress
+  # Maven Central answers bursts from shared runners with 429: retry longer, with backoff.
+  MAVEN_ARGS: >-
+    -B -V --no-transfer-progress
+    -Daether.connector.http.retryHandler.count=8
+    -Daether.connector.http.retryHandler.interval=10000
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -24,13 +31,16 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
-          cache: maven
-      # setup-java caches ~/.m2/repository only; this keeps the Maven distribution the wrapper downloads.
-      - name: Cache the Maven wrapper distribution
+      # One cache for the local repository and the wrapper's Maven, restored from the latest entry when a POM changes,
+      # so a new key does not mean downloading everything from Maven Central again.
+      - name: Cache Maven packages
         uses: actions/cache@v6
         with:
-          path: ~/.m2/wrapper
-          key: maven-wrapper-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
+          path: |
+            ~/.m2/repository
+            ~/.m2/wrapper
+          key: maven-build-${{ hashFiles('**/pom.xml', '.mvn/wrapper/maven-wrapper.properties') }}
+          restore-keys: maven-build-
       - name: Build and test
         run: ./mvnw $MAVEN_ARGS verify -Pcoverage
       # Coveralls reads only top-level packages; the starter's aggregate report groups them by module.
@@ -60,12 +70,14 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
-          cache: maven
-      - name: Cache the Maven wrapper distribution
+      - name: Cache Maven packages
         uses: actions/cache@v6
         with:
-          path: ~/.m2/wrapper
-          key: maven-wrapper-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
+          path: |
+            ~/.m2/repository
+            ~/.m2/wrapper
+          key: maven-build-${{ hashFiles('**/pom.xml', '.mvn/wrapper/maven-wrapper.properties') }}
+          restore-keys: maven-build-
       - name: SPIRE integration tests
         run: ./mvnw $MAVEN_ARGS verify -Pspire -pl spiffe-spring-boot-starter -am
       - name: Upload test reports
@@ -84,66 +96,13 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-          cache: maven
-      - name: Cache the Maven wrapper distribution
+      - name: Cache Maven packages
         uses: actions/cache@v6
         with:
-          path: ~/.m2/wrapper
-          key: maven-wrapper-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
+          path: |
+            ~/.m2/repository
+            ~/.m2/wrapper
+          key: maven-build-${{ hashFiles('**/pom.xml', '.mvn/wrapper/maven-wrapper.properties') }}
+          restore-keys: maven-build-
       - name: Test on Java 17
         run: ./mvnw $MAVEN_ARGS verify -Dmaven.javadoc.skip
-  # The jars are built against the newest Spring Boot line. This reruns every test with the parent set to the first
-  # and to the latest release of each older 4.x line, so the range the README states is the range that is tested.
-  spring-boot:
-    name: spring-boot (${{ matrix.boot }})
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          # A two-part version means the latest patch of that line, looked up at run time.
-          - boot: '4.0.0'
-            args: -Pboot-4.0
-          - boot: '4.0'
-            args: -Pboot-4.0
-          - boot: '4.1.0'
-          - boot: '4.1'
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: '25'
-          cache: maven
-      - name: Cache the Maven wrapper distribution
-        uses: actions/cache@v6
-        with:
-          path: ~/.m2/wrapper
-          key: maven-wrapper-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
-      - name: Resolve the Spring Boot version
-        id: boot
-        env:
-          BOOT: ${{ matrix.boot }}
-        run: |
-          version="$BOOT"
-          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            version=$(curl -fsS --retry 5 --retry-delay 10 https://repo1.maven.org/maven2/org/springframework/boot/spring-boot-starter-parent/maven-metadata.xml \
-              | grep -oE "<version>${version//./\\.}\.[0-9]+</version>" | sed 's/<[^>]*>//g' | sort -t. -k3,3n | tail -1)
-          fi
-          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "no release found for Spring Boot $BOOT"; exit 1; }
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-      - name: Set the parent to Spring Boot ${{ steps.boot.outputs.version }}
-        env:
-          VERSION: ${{ steps.boot.outputs.version }}
-        run: |
-          ./mvnw $MAVEN_ARGS -N versions:update-parent "-DparentVersion=[$VERSION]" -DallowDowngrade=true -DgenerateBackupPoms=false
-          grep -q "<version>$VERSION</version>" pom.xml || { echo "the parent was not set to $VERSION"; exit 1; }
-      - name: Test on Spring Boot ${{ steps.boot.outputs.version }}
-        run: ./mvnw $MAVEN_ARGS verify -Dmaven.javadoc.skip ${{ matrix.args }}
-      - name: Upload test reports
-        if: failure()
-        uses: actions/upload-artifact@v7
-        with:
-          name: surefire-reports-boot-${{ matrix.boot }}
-          path: '**/target/surefire-reports/'
