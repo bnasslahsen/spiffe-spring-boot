@@ -13,7 +13,7 @@
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <spring-boot.version>4.2.0</spring-boot.version>
+        <spring-boot.version>4.2.1</spring-boot.version>
         <!-- Feeds the canonical links, Open Graph tags, robots.txt and sitemap.xml. -->
         <site.url>https://bnasslahsen.github.io/spiffe-spring-boot</site.url>
         <maven.build.timestamp.format>yyyy-MM-dd</maven.build.timestamp.format>
