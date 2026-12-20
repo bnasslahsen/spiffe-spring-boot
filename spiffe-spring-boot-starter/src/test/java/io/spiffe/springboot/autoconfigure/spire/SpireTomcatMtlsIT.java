@@ -1,0 +1,17 @@
+package io.spiffe.springboot.autoconfigure.spire;
+
+import io.spiffe.springboot.autoconfigure.it.MtlsTestApplication;
+import org.springframework.boot.test.context.SpringBootTest;
+
+/**
+ * mTLS on Tomcat with SVIDs from a real SPIRE agent.
+ *
+ * @author bnasslahsen
+ */
+@SpringBootTest(classes = SpireTestApplication.class, webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
+        properties = { "spring.main.web-application-type=servlet", "server.ssl.bundle=spiffe",
+                "server.ssl.client-auth=need", AbstractSpireMtlsIT.SSL_ALLOWED_IDS,
+                MtlsTestApplication.AUTO_CONFIGURATION_EXCLUDES })
+class SpireTomcatMtlsIT extends AbstractSpireMtlsIT {
+
+}

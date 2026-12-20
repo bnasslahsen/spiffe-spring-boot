@@ -39,6 +39,9 @@
   refresh), with no restart: the mTLS list and rules, and the SSL bundles' `allowed-ids`. An invalid new list is
   ignored with a warning. New in the core: `SpiffeIdMatcher.refreshing(...)`.
 - SonarCloud analysis in CI, with JaCoCo coverage aggregated across modules (`./mvnw verify -Pcoverage`).
+- Integration tests against a real SPIRE server and agent (`./mvnw verify -Pspire`, Linux with Docker), run in CI on
+  every push and pull request: identity and bundles, mTLS on Tomcat and Reactor Netty, allow-lists, JWT-SVIDs,
+  rotation and an agent restart.
 - Micrometer meters, registered when Micrometer is on the classpath: `spiffe.x509.svid.remaining`,
   `spiffe.x509.svid.rotations`, `spiffe.source.errors`, `spiffe.jwt.svid.fetch` and `spiffe.peer.denied`.
   `management.metrics.enable.spiffe=false` turns them off.
