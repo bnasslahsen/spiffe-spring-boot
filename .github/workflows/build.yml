@@ -78,8 +78,9 @@ jobs:
             ~/.m2/wrapper
           key: maven-build-${{ hashFiles('**/pom.xml', '.mvn/wrapper/maven-wrapper.properties') }}
           restore-keys: maven-build-
+      # The build job already runs the unit tests: only failsafe's *IT classes run here.
       - name: SPIRE integration tests
-        run: ./mvnw $MAVEN_ARGS verify -Pspire -pl spiffe-spring-boot-starter -am
+        run: ./mvnw $MAVEN_ARGS verify -Pspire -pl spiffe-spring-boot-starter -am -Dtest=NONE -Dsurefire.failIfNoSpecifiedTests=false
       - name: Upload test reports
         if: failure()
         uses: actions/upload-artifact@v7

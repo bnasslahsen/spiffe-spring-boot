@@ -7,6 +7,7 @@ import io.spiffe.bundle.x509bundle.X509Bundle;
 import io.spiffe.bundle.x509bundle.X509BundleSet;
 import io.spiffe.spiffeid.TrustDomain;
 import io.spiffe.svid.x509svid.X509Svid;
+import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.testcontainers.DockerClientFactory;
 import org.testcontainers.containers.Container.ExecResult;
@@ -44,6 +45,8 @@ import static org.awaitility.Awaitility.await;
  * ports cross into Docker, so the tests run the same way on Linux and macOS, from the IDE or from Maven.
  */
 final class SpireEnvironment {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(SpireEnvironment.class);
 
     static final String SPIRE_VERSION = "1.16.0";
 
@@ -88,7 +91,7 @@ final class SpireEnvironment {
 
     private static final String FAILED = "APPLICATION FAILED TO START";
 
-    // Servlet applications here run on Tomcat and reactive ones on Netty, so the other servers are excluded.
+    // Servlet apps run on Tomcat, reactive ones on Netty; if Boot renames one of these, a bean clash names the new class.
     private static final List<String> OTHER_SERVERS = List.of(
             "org.springframework.boot.tomcat.autoconfigure.reactive.TomcatReactiveWebServerAutoConfiguration",
             "org.springframework.boot.tomcat.autoconfigure.actuate.web.server.TomcatReactiveManagementContextAutoConfiguration",
@@ -317,7 +320,7 @@ final class SpireEnvironment {
         return result.getStdout();
     }
 
-    // This JVM's classpath, as Maven or the IDE launched it; a manifest-only jar (a shortened command line) is expanded.
+    // This JVM's classpath as Maven or the IDE launched it; a manifest-only jar (shortened command line) is expanded.
     // Only entries under the user's home: the IDE's own launcher jars are not needed, and Docker Desktop does not
     // share their directories.
     private static List<Path> classpath() throws Exception {
@@ -332,10 +335,15 @@ final class SpireEnvironment {
             entries.addAll(expanded.isEmpty() ? List.of(path) : expanded);
         }
         List<Path> shared = new ArrayList<>();
+        List<Path> dropped = new ArrayList<>();
         for (Path entry : entries) {
-            if (Files.exists(entry) && entry.toRealPath().startsWith(home)) {
-                shared.add(entry.toRealPath());
+            if (Files.exists(entry)) {
+                (entry.toRealPath().startsWith(home) ? shared : dropped).add(entry.toRealPath());
             }
+        }
+        if (!dropped.isEmpty()) {
+            LOGGER.warn("Not mounted in the test application (outside {}); a ClassNotFoundException there means one "
+                    + "of these was needed: {}", home, dropped);
         }
         return shared;
     }
