@@ -13,15 +13,13 @@
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <!-- Documented release; the starter is not on Maven Central yet. -->
-        <spiffe-spring-boot.version>0.1.0-SNAPSHOT</spiffe-spring-boot.version>
         <spring-boot.version>4.2.0</spring-boot.version>
         <!-- Feeds the canonical links, Open Graph tags, robots.txt and sitemap.xml. -->
         <site.url>https://bnasslahsen.github.io/spiffe-spring-boot</site.url>
         <maven.build.timestamp.format>yyyy-MM-dd</maven.build.timestamp.format>
         <build.date>${maven.build.timestamp}</build.date>
         <!-- Appended to the docs stylesheet URL so a deploy never pairs new pages with a cached docs.css; CI passes the commit. -->
-        <site.css.rev>${spiffe-spring-boot.version}</site.css.rev>
+        <site.css.rev>${project.version}</site.css.rev>
         <site.build.directory>${project.build.directory}/site</site.build.directory>
         <spring-asciidoctor-backends.version>0.0.7</spring-asciidoctor-backends.version>
     </properties>
@@ -34,7 +32,7 @@
                 <version>3.2.0</version>
                 <configuration>
                     <attributes>
-                        <project-version>${spiffe-spring-boot.version}</project-version>
+                        <project-version>${project.version}</project-version>
                         <spring-boot-version>${spring-boot.version}</spring-boot-version>
                         <site-url>${site.url}</site-url>
                         <css-rev>${site.css.rev}</css-rev>

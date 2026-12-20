@@ -53,12 +53,9 @@
     </modules>
 
     <properties>
-        <java.version>17</java.version>
         <!-- Pre-1.0 and pinned: its BOM aligns the java-spiffe modules (it manages nothing else). -->
         <java-spiffe.version>0.10.1</java-spiffe.version>
         <bouncycastle.version>1.87</bouncycastle.version>
-        <!-- What java-spiffe-core ${java-spiffe.version} brings at runtime; the test fixtures compile against it. -->
-        <nimbus-jose-jwt.version>10.11.1</nimbus-jose-jwt.version>
         <maven-gpg-plugin.version>3.2.8</maven-gpg-plugin.version>
         <maven-release-plugin.version>3.3.1</maven-release-plugin.version>
         <central-publishing-maven-plugin.version>0.12.0</central-publishing-maven-plugin.version>
@@ -108,11 +105,6 @@
                 <groupId>org.bouncycastle</groupId>
                 <artifactId>bcprov-jdk18on</artifactId>
                 <version>${bouncycastle.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.nimbusds</groupId>
-                <artifactId>nimbus-jose-jwt</artifactId>
-                <version>${nimbus-jose-jwt.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>
@@ -183,15 +175,9 @@
             <id>boot-4.0</id>
             <properties>
                 <grpc-java.version>1.86.0</grpc-java.version>
-                <protobuf-java.version>4.36.2</protobuf-java.version>
             </properties>
             <dependencyManagement>
                 <dependencies>
-                    <dependency>
-                        <groupId>com.google.protobuf</groupId>
-                        <artifactId>protobuf-java</artifactId>
-                        <version>${protobuf-java.version}</version>
-                    </dependency>
                     <dependency>
                         <groupId>io.grpc</groupId>
                         <artifactId>grpc-bom</artifactId>
