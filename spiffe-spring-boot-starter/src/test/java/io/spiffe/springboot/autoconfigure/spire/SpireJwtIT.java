@@ -1,12 +1,15 @@
 package io.spiffe.springboot.autoconfigure.spire;
 
+import io.spiffe.springboot.core.SpiffeIdentitySource;
 import io.spiffe.springboot.core.workloadapi.WorkloadApiIdentitySource;
 import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledOnOs;
 import org.junit.jupiter.api.condition.OS;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -17,8 +20,10 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.time.Duration;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 
 /**
  * JWT-SVIDs fetched from a real SPIRE agent and validated against the agent's JWT bundles.
@@ -39,6 +44,9 @@ class SpireJwtIT {
     @LocalServerPort
     int port;
 
+    @Autowired
+    SpiffeIdentitySource identity;
+
     @DynamicPropertySource
     static void workloadApi(DynamicPropertyRegistry registry) {
         SpireTestApplication.workloadApi(registry, SpireEnvironment.SERVER);
@@ -56,11 +64,18 @@ class SpireJwtIT {
         intruder.close();
     }
 
+    // The JWT bundles arrive on their own watch, after the first X.509 SVID that startup waits for.
+    @BeforeEach
+    void awaitJwtBundles() {
+        await().atMost(Duration.ofSeconds(30)).until(() -> this.identity.jwtBundles().isPresent());
+    }
+
     @Test
     @DisplayName("a JWT-SVID for the server's audience is accepted, and its subject is the caller")
     void acceptsJwtSvid() throws Exception {
         HttpResponse<String> response = call(client.fetchJwtSvid("orders").getToken());
-        assertThat(response.statusCode()).isEqualTo(200);
+        String reason = response.headers().firstValue("WWW-Authenticate").orElse("");
+        assertThat(response.statusCode()).as(reason).isEqualTo(200);
         assertThat(response.body()).isEqualTo(SpireEnvironment.CLIENT_ID);
     }
 
