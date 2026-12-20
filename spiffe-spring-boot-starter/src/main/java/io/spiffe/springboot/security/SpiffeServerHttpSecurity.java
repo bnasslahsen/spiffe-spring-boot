@@ -27,8 +27,6 @@ import java.util.function.Function;
  * The principal name is the caller's SPIFFE ID and the caller is granted
  * {@value SpiffeHttpConfigurer#DEFAULT_AUTHORITY} unless a mapping is given. No user store is consulted and no
  * {@code ReactiveUserDetailsService} bean is added to the application.
- *
- * @author bnasslahsen
  */
 public final class SpiffeServerHttpSecurity {
 

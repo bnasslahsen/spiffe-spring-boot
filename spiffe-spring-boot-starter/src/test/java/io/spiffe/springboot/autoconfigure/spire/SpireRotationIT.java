@@ -24,8 +24,6 @@ import static org.awaitility.Awaitility.await;
 
 /**
  * A server whose short-lived SVID the SPIRE agent rotates keeps serving, with the new SVID and the same allow-list.
- *
- * @author bnasslahsen
  */
 @EnabledOnOs(OS.LINUX)
 @Testcontainers(disabledWithoutDocker = true)

@@ -32,8 +32,6 @@ import static org.awaitility.Awaitility.await;
 
 /**
  * The same mTLS scenarios run against Tomcat, Jetty and Reactor Netty.
- *
- * @author bnasslahsen
  */
 abstract class AbstractMtlsServerTest {
 

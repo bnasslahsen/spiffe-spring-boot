@@ -20,8 +20,6 @@ import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 
 /**
  * Tests for {@link SpiffeJettySslCustomizer}: the setups it refuses instead of silently breaking.
- *
- * @author bnasslahsen
  */
 class SpiffeJettySslCustomizerTest {
 

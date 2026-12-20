@@ -19,8 +19,6 @@ import java.util.concurrent.ConcurrentHashMap;
  * {@link Authentication#getName()}, and it counts only when the credentials prove it, that is an X.509-SVID with that
  * ID (as {@link SpiffeHttpConfigurer} sets up) or a JWT-SVID validated by the starter's decoder. They fail closed: an
  * unauthenticated caller, a user, or a name that only looks like a SPIFFE ID is refused.
- *
- * @author bnasslahsen
  */
 public class SpiffeAuthorization {
 

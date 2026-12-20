@@ -35,8 +35,6 @@ import java.util.logging.Logger;
  * <p>
  * Instances are thread-safe. One made by {@link #of} is immutable; one made by {@link #refreshing} follows its
  * source of patterns.
- *
- * @author bnasslahsen
  */
 public final class SpiffeIdMatcher implements Predicate<SpiffeId>, SpiffeIdVerifier {
 

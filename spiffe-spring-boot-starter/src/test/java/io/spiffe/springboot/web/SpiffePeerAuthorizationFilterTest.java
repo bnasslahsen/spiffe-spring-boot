@@ -19,8 +19,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Tests for {@link SpiffePeerAuthorizationFilter} in open and enforced modes.
- *
- * @author bnasslahsen
  */
 @ExtendWith(OutputCaptureExtension.class)
 class SpiffePeerAuthorizationFilterTest {

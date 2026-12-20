@@ -18,8 +18,6 @@ import java.time.Duration;
 
 /**
  * A JDK HttpClient that presents a test workload's SVID; a new client per call so every call is a fresh handshake.
- *
- * @author bnasslahsen
  */
 public final class MtlsClientAccess {
 

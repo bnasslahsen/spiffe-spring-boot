@@ -12,8 +12,6 @@ import java.security.cert.X509Certificate;
  * <p>
  * The stores are point-in-time copies: they do not follow rotation, so callers must rebuild them when the snapshot
  * changes.
- *
- * @author bnasslahsen
  */
 public final class SpiffeKeyStores {
 

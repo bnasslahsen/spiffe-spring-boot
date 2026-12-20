@@ -17,8 +17,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * Tests for {@link SpiffeJwtValidator}.
- *
- * @author bnasslahsen
  */
 class SpiffeJwtValidatorTest {
 

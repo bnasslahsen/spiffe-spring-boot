@@ -5,8 +5,6 @@ import org.springframework.test.context.TestPropertySource;
 
 /**
  * Rules per path and lists refreshed at run time, on Tomcat.
- *
- * @author bnasslahsen
  */
 @SpringBootTest(classes = MtlsTestApplication.class, webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = { "spring.main.web-application-type=servlet", MtlsTestApplication.AUTO_CONFIGURATION_EXCLUDES })

@@ -5,8 +5,6 @@ import org.springframework.boot.diagnostics.FailureAnalysis;
 
 /**
  * Explains a {@link SpiffeIdentityRequiredException}: which settings would go unenforced, and how to fix it.
- *
- * @author bnasslahsen
  */
 class SpiffeIdentityRequiredFailureAnalyzer extends AbstractFailureAnalyzer<SpiffeIdentityRequiredException> {
 

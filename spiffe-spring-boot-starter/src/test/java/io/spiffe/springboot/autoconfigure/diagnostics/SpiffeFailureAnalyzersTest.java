@@ -14,8 +14,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Tests what a failed startup tells the operator.
- *
- * @author bnasslahsen
  */
 class SpiffeFailureAnalyzersTest {
 

@@ -6,8 +6,6 @@ import org.springframework.security.oauth2.jwt.Jwt;
  * A {@link Jwt} that {@code SpiffeJwtDecoder} validated as a JWT-SVID, so authorization can tell it from other tokens.
  * <p>
  * Not API: only the starter's decoder creates it, and the authorization managers check for it.
- *
- * @author bnasslahsen
  */
 public final class SpiffeJwtSvid extends Jwt {
 

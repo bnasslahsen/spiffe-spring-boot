@@ -11,8 +11,6 @@ import java.util.List;
 
 /**
  * Matches when spiffe.jwt.resource-server.audiences has at least one entry, in either list or comma form.
- *
- * @author bnasslahsen
  */
 class OnJwtResourceServerCondition extends SpringBootCondition {
 

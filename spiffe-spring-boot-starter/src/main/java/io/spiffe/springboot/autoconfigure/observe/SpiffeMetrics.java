@@ -20,8 +20,6 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * The SPIFFE Micrometer meters (listed in the docs' Observability section); no tag carries a SPIFFE ID or a path.
- *
- * @author bnasslahsen
  */
 final class SpiffeMetrics implements MeterBinder, SpiffeIdentityListener, SpiffePeerDenialListener,
         ApplicationListener<SpiffeSvidRotatedEvent> {

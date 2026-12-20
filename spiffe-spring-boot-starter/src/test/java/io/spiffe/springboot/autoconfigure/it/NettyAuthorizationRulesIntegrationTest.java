@@ -5,8 +5,6 @@ import org.springframework.test.context.TestPropertySource;
 
 /**
  * Rules per path and lists refreshed at run time, on Reactor Netty.
- *
- * @author bnasslahsen
  */
 @SpringBootTest(classes = MtlsTestApplication.class, webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = { "spring.main.web-application-type=reactive", MtlsTestApplication.AUTO_CONFIGURATION_EXCLUDES })

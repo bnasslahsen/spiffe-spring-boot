@@ -32,8 +32,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 /**
  * An application that already logs users in with HTTP basic adds {@code http.with(spiffe(), withDefaults())}: workloads
  * are authenticated by their SVID, users as before, on the same filter chain.
- *
- * @author bnasslahsen
  */
 @SpringBootTest(classes = SpiffeHttpConfigurerIntegrationTest.App.class, webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = { "spring.main.web-application-type=servlet", "server.ssl.bundle=spiffe", "server.ssl.client-auth=want" })

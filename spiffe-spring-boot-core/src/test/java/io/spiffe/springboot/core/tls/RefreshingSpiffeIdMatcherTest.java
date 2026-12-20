@@ -14,8 +14,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * Tests for {@link SpiffeIdMatcher#refreshing}: an allow-list that follows its source.
- *
- * @author bnasslahsen
  */
 class RefreshingSpiffeIdMatcherTest {
 

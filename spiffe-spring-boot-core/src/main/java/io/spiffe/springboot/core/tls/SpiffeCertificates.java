@@ -14,8 +14,6 @@ import java.util.Optional;
  * <p>
  * Only URI SANs with the {@code spiffe://} scheme are considered; other URI SANs are ignored. These helpers extract the
  * ID only: they do not verify the certificate chain or any other part of the X.509-SVID profile.
- *
- * @author bnasslahsen
  */
 public final class SpiffeCertificates {
 

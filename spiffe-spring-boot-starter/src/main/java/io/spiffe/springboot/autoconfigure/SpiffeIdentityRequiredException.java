@@ -4,8 +4,6 @@ import java.util.List;
 
 /**
  * Thrown at startup when settings that restrict callers are configured but there is no SPIFFE identity to enforce them.
- *
- * @author bnasslahsen
  */
 class SpiffeIdentityRequiredException extends IllegalStateException {
 

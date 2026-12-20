@@ -33,8 +33,6 @@ import java.util.function.Function;
  * A request without a client certificate, or with one that is not an X.509-SVID, is simply not authenticated by this
  * configurer and goes on to the chain's other authentication mechanisms. The certificate chain itself is verified by
  * the TLS layer ({@code server.ssl.bundle=spiffe} with {@code server.ssl.client-auth=want} or {@code need}), not here.
- *
- * @author bnasslahsen
  */
 public final class SpiffeHttpConfigurer extends AbstractHttpConfigurer<SpiffeHttpConfigurer, HttpSecurity> {
 

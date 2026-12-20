@@ -24,8 +24,6 @@ import java.util.Optional;
  * java-spiffe.
  * <p>
  * Implementations are used concurrently and must be thread-safe.
- *
- * @author bnasslahsen
  */
 public interface SpiffeIdentitySource extends X509Source, AutoCloseable {
 

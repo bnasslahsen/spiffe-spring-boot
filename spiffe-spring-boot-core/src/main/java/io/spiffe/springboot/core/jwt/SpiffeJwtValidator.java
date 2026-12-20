@@ -21,8 +21,6 @@ import java.util.function.Supplier;
  * bundle rotation applies without rebuilding the validator.
  * <p>
  * Instances are immutable and thread-safe, provided the bundle supplier is.
- *
- * @author bnasslahsen
  */
 public final class SpiffeJwtValidator {
 

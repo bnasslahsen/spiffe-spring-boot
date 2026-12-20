@@ -28,8 +28,6 @@ import static org.awaitility.Awaitility.await;
 
 /**
  * Tests for {@link SpiffeSslAutoConfiguration}: named bundles, rotation and opt-out.
- *
- * @author bnasslahsen
  */
 class SpiffeSslAutoConfigurationTest {
 

@@ -32,8 +32,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 /**
  * Tests java-spiffe's trust manager with {@link SpiffeIdMatcher} as its verifier: valid SVIDs pass; foreign, forged,
  * disallowed and expired ones fail; a real handshake follows rotation.
- *
- * @author bnasslahsen
  */
 class SpiffeTlsTest {
 

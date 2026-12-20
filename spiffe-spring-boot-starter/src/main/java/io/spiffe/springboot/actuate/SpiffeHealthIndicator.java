@@ -19,8 +19,6 @@ import java.util.Objects;
  * trust domains in the X.509 bundle set. When the remaining validity is under the threshold, the status is DOWN with a
  * {@code reason} detail. When no SVID is available, {@link SpiffeIdentitySource#snapshot()} throws and
  * {@link AbstractHealthIndicator} reports DOWN with the exception as the error detail.
- *
- * @author bnasslahsen
  */
 public class SpiffeHealthIndicator extends AbstractHealthIndicator {
 

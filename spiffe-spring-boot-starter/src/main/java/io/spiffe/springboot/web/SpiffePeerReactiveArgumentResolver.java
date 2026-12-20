@@ -17,8 +17,6 @@ import reactor.core.publisher.Mono;
  * the result is an error signal with a {@link ResponseStatusException} carrying HTTP 401 Unauthorized; when it is
  * {@code false}, the result is empty, so the parameter is {@code null}. A {@link String} parameter receives the string
  * form of the SPIFFE ID.
- *
- * @author bnasslahsen
  */
 public class SpiffePeerReactiveArgumentResolver implements HandlerMethodArgumentResolver {
 

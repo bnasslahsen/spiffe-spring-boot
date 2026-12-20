@@ -34,8 +34,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Tests for {@link SpiffeWorkloadApiAutoConfiguration}: socket resolution and identity source creation.
- *
- * @author bnasslahsen
  */
 class SpiffeWorkloadApiAutoConfigurationTest {
 

@@ -14,8 +14,6 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * An in-memory identity source driven by a TestPki and JwtMinter, with on-demand rotation.
- *
- * @author bnasslahsen
  */
 public final class TestIdentitySource extends AbstractSpiffeIdentitySource {
 

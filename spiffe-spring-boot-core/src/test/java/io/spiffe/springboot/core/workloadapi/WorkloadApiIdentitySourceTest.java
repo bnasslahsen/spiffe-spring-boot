@@ -23,8 +23,6 @@ import static org.awaitility.Awaitility.await;
 
 /**
  * Tests for {@link WorkloadApiIdentitySource}: first SVID, timeout, rotation, federated bundles, SVID hints and JWT-SVIDs.
- *
- * @author bnasslahsen
  */
 class WorkloadApiIdentitySourceTest {
 

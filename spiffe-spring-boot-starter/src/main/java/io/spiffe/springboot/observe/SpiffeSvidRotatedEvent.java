@@ -20,8 +20,6 @@ import java.time.Instant;
  *     log.info("new SVID for {} expires {}", event.getSpiffeId(), event.getExpiresAt());
  * }
  * }</pre>
- *
- * @author bnasslahsen
  */
 public class SpiffeSvidRotatedEvent extends ApplicationEvent {
 

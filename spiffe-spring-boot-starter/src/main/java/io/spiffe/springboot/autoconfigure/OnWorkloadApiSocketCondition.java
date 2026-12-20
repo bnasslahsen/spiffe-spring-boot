@@ -11,8 +11,6 @@ import java.util.Optional;
 /**
  * Matches when a Workload API is required ({@code spiffe.workload-api.required=true}), or when its address is
  * configured, exported in SPIFFE_ENDPOINT_SOCKET, or present at a well-known path.
- *
- * @author bnasslahsen
  */
 class OnWorkloadApiSocketCondition extends SpringBootCondition {
 

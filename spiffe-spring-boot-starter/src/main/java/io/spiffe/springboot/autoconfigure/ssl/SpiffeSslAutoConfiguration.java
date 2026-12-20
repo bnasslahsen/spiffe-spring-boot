@@ -33,8 +33,6 @@ import java.util.function.Supplier;
  * On an embedded Tomcat or Jetty, which Spring Boot configures from a bundle's key and trust stores only, and on an
  * embedded Reactor Netty server, it also hands each server serving a SPIFFE bundle that bundle's own SSL context, so the SPIFFE
  * trust manager and its allow-list apply to inbound handshakes, resumed TLS sessions included.
- *
- * @author bnasslahsen
  */
 @AutoConfiguration(before = SslAutoConfiguration.class, after = SpiffeWorkloadApiAutoConfiguration.class)
 @ConditionalOnBean(SpiffeIdentitySource.class)

@@ -19,8 +19,6 @@ import java.security.Provider;
  * <p>
  * The returned factories ignore {@code init} calls and always return the wrapped manager instance, so rotation keeps
  * working through that live manager.
- *
- * @author bnasslahsen
  */
 public final class SpiffeManagerFactories {
 

@@ -10,8 +10,6 @@ import java.util.Map;
  * The per-host map is looked up first with {@code host:port}, then with the bare host. The port is the one written in
  * the request URI, so a {@code host:port} key only matches URIs that carry that explicit port (a URI without a port
  * never matches {@code host:443}). When nothing matches, no audience is resolved and callers send no JWT-SVID.
- *
- * @author bnasslahsen
  */
 public final class SpiffeJwtAudienceResolver {
 

@@ -10,8 +10,6 @@ import java.time.Duration;
  * With {@link AbstractSpiffeIdentitySource}, callbacks run on a dedicated notification thread, never on the transport
  * thread, one at a time and in publication order; a {@link RuntimeException} thrown by a callback is logged and
  * ignored. A listener is only told about updates published after it was registered.
- *
- * @author bnasslahsen
  */
 public interface SpiffeIdentityListener {
 

@@ -18,8 +18,6 @@ import org.springframework.security.web.authentication.preauth.x509.X509Principa
  * not {@code false}. Nothing here changes a security filter chain: the application opts in with
  * {@link SpiffeHttpConfigurer} ({@code http.with(spiffe(), withDefaults())}), or
  * {@link SpiffeServerHttpSecurity} in a WebFlux application, or plugs the extractor in itself.
- *
- * @author bnasslahsen
  */
 @AutoConfiguration
 @ConditionalOnClass(X509PrincipalExtractor.class)

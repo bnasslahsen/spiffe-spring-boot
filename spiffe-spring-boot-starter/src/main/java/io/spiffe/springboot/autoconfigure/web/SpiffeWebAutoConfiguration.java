@@ -44,8 +44,6 @@ import java.util.List;
  * from {@code spiffe.mtls.server.allowed-ids} and {@code spiffe.mtls.server.rules}. They use
  * {@code spiffe.mtls.server.mode} and {@code spiffe.mtls.server.exclude-paths}, which defaults to everything under the
  * Actuator base path ({@code management.endpoints.web.base-path}) and the error page ({@code server.error.path}).
- *
- * @author bnasslahsen
  */
 @AutoConfiguration(after = SpiffeWorkloadApiAutoConfiguration.class)
 @ConditionalOnBean(SpiffeIdentitySource.class)

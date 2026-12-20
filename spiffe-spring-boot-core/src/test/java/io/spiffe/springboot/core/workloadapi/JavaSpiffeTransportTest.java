@@ -29,8 +29,6 @@ import static org.awaitility.Awaitility.await;
 
 /**
  * java-spiffe's own Workload API client and X.509/JWT sources over a unix socket, on the shaded channel provider.
- *
- * @author bnasslahsen
  */
 class JavaSpiffeTransportTest {
 

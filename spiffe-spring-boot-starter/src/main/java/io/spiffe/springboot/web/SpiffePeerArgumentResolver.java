@@ -17,8 +17,6 @@ import org.springframework.web.server.ResponseStatusException;
  * {@link SpiffePeerAuthorizationFilter} sets. When the attribute is absent and {@link SpiffePeer#required()} is
  * {@code true}, a {@link ResponseStatusException} with HTTP 401 Unauthorized is thrown; when it is {@code false},
  * {@code null} is resolved. A {@link String} parameter receives the string form of the SPIFFE ID.
- *
- * @author bnasslahsen
  */
 public class SpiffePeerArgumentResolver implements HandlerMethodArgumentResolver {
 

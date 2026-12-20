@@ -14,8 +14,6 @@ import java.lang.annotation.Target;
  * string form of the SPIFFE ID; any other parameter type receives the {@link io.spiffe.spiffeid.SpiffeId} itself.
  * <p>
  * Example: {@code public String hello(@SpiffePeer SpiffeId caller)}.
- *
- * @author bnasslahsen
  */
 @Target(ElementType.PARAMETER)
 @Retention(RetentionPolicy.RUNTIME)

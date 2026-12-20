@@ -28,8 +28,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * Tests for the SPIFFE ID extractor, authorization managers and security auto-configuration.
- *
- * @author bnasslahsen
  */
 class SpiffeSecurityTest {
 

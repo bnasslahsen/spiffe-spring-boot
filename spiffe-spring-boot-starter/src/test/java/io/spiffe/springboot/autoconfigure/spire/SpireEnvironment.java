@@ -24,8 +24,6 @@ import static org.awaitility.Awaitility.await;
 
 /**
  * A SPIRE server and agent in containers, started once per JVM, whose agent attests this JVM by its Unix user.
- *
- * @author bnasslahsen
  */
 final class SpireEnvironment {
 

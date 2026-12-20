@@ -16,8 +16,6 @@ import java.util.Arrays;
 
 /**
  * A Tomcat {@code SSLContext} built from a SPIFFE bundle's managers, so Tomcat's handshake applies the allow-list.
- *
- * @author bnasslahsen
  */
 final class SpiffeTomcatSslContext implements org.apache.tomcat.util.net.SSLContext {
 

@@ -14,8 +14,6 @@ import java.util.Map;
  * The details are the SPIFFE ID, the source type, the SVID {@code notBefore} and {@code expiresAt} instants, and the
  * sorted names of the trust domains in the X.509 bundle set. When no SVID is available yet, the exception thrown by
  * {@link SpiffeIdentitySource#snapshot()} propagates to the caller.
- *
- * @author bnasslahsen
  */
 public class SpiffeInfoContributor implements InfoContributor {
 

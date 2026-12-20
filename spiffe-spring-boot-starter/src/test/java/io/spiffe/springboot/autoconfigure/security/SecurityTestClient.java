@@ -20,8 +20,6 @@ import java.util.Base64;
 
 /**
  * Calls a test server over TLS as a workload (with an SVID), as a user (HTTP basic, no certificate), or as nobody.
- *
- * @author bnasslahsen
  */
 final class SecurityTestClient {
 

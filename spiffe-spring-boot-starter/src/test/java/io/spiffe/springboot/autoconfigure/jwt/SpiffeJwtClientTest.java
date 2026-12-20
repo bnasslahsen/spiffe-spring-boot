@@ -32,8 +32,6 @@ import static org.springframework.test.web.client.response.MockRestResponseCreat
 
 /**
  * Tests for the JWT-SVID bearer interceptors on RestClient and WebClient.
- *
- * @author bnasslahsen
  */
 class SpiffeJwtClientTest {
 

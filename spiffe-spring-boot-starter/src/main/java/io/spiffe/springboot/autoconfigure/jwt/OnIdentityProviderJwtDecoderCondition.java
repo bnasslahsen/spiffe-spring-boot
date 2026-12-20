@@ -14,8 +14,6 @@ import org.springframework.util.StringUtils;
  * <p>
  * The starter then leaves the plain {@code JwtDecoder} bean to Spring Boot and adds a routing decoder on top of it,
  * where it would otherwise register its own decoder first and make Spring Boot's back off.
- *
- * @author bnasslahsen
  */
 class OnIdentityProviderJwtDecoderCondition extends SpringBootCondition {
 

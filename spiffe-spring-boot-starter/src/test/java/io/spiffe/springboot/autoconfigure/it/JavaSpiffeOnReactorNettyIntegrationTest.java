@@ -39,8 +39,6 @@ import static org.awaitility.Awaitility.await;
 /**
  * java-spiffe's own X.509 and JWT sources, on the shaded channel provider, inside a Reactor Netty app that serves mTLS
  * with the starter's {@code spiffe} bundle, all fed by one Workload API socket.
- *
- * @author bnasslahsen
  */
 @SpringBootTest(classes = JavaSpiffeOnReactorNettyIntegrationTest.App.class,
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,

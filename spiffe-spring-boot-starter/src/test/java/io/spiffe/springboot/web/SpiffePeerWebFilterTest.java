@@ -21,8 +21,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Tests for {@link SpiffePeerWebFilter}: enforcement and audit mode on WebFlux.
- *
- * @author bnasslahsen
  */
 @ExtendWith(OutputCaptureExtension.class)
 class SpiffePeerWebFilterTest {

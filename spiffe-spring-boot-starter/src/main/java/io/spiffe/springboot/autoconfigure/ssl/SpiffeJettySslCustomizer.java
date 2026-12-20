@@ -31,8 +31,6 @@ import javax.net.ssl.SSLContext;
  * Startup fails when {@code server.http2.enabled} is set, since Jetty's ALPN negotiation fails on java-spiffe's SSL
  * context and every handshake would be refused, and when server-name bundles are set, since the one context set here
  * would silently replace theirs.
- *
- * @author bnasslahsen
  */
 final class SpiffeJettySslCustomizer implements WebServerFactoryCustomizer<JettyWebServerFactory> {
 

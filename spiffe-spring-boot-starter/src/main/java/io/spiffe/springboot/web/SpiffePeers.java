@@ -15,7 +15,6 @@ import java.util.Optional;
  *
  * @see SpiffePeerAuthorizationFilter
  * @see SpiffePeerWebFilter
- * @author bnasslahsen
  */
 public final class SpiffePeers {
 

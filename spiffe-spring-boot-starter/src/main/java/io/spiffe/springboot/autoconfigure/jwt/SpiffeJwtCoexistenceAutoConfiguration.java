@@ -30,8 +30,6 @@ import java.util.Arrays;
  * With no other decoder, {@link SpiffeResourceServerAutoConfiguration} has already registered the plain
  * {@link SpiffeJwtDecoder} and nothing is added here. With several, the application is already choosing between
  * decoders and the starter stays out.
- *
- * @author bnasslahsen
  */
 @AutoConfiguration(after = SpiffeResourceServerAutoConfiguration.class,
         afterName = { "org.springframework.boot.security.oauth2.server.resource.autoconfigure.OAuth2ResourceServerAutoConfiguration",

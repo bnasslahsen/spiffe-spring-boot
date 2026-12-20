@@ -18,8 +18,6 @@ import org.springframework.context.annotation.Configuration;
  * Active when a {@link SpiffeIdentitySource} bean exists and {@code spiffe.enabled} is not {@code false}. It publishes
  * a {@link SpiffeSvidRotatedEvent} on each rotation and, when Micrometer is on the classpath, registers the SPIFFE
  * meters; Spring Boot's {@code management.metrics.enable.spiffe=false} turns them off.
- *
- * @author bnasslahsen
  */
 @AutoConfiguration(after = SpiffeWorkloadApiAutoConfiguration.class)
 @ConditionalOnBean(SpiffeIdentitySource.class)

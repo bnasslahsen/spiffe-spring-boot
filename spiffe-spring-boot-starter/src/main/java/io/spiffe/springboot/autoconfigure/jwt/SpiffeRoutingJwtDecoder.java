@@ -6,8 +6,6 @@ import org.springframework.security.oauth2.jwt.JwtException;
 
 /**
  * Sends a token whose {@code sub} is a SPIFFE ID to the SPIFFE decoder and any other to the other one, never both.
- *
- * @author bnasslahsen
  */
 final class SpiffeRoutingJwtDecoder implements JwtDecoder {
 

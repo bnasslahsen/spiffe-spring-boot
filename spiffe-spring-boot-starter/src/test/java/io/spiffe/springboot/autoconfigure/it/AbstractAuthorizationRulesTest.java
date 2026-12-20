@@ -21,8 +21,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 /**
  * Rules per path on a running server: {@code /actuator-like/**} is for carol, everything else for bob. Both pass the
  * TLS handshake; dave is added to the lists while the server runs.
- *
- * @author bnasslahsen
  */
 abstract class AbstractAuthorizationRulesTest {
 

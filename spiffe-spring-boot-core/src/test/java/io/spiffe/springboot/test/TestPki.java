@@ -38,8 +38,6 @@ import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * A throwaway SPIFFE trust domain CA that issues X.509-SVIDs shaped like SPIRE's.
- *
- * @author bnasslahsen
  */
 public final class TestPki {
 

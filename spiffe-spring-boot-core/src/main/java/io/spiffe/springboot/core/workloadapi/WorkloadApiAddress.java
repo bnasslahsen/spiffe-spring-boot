@@ -19,8 +19,6 @@ import java.util.function.Predicate;
  * constructor does not validate its argument.
  *
  * @param uri the {@code unix:} or {@code tcp:} URI of the Workload API
- *
- * @author bnasslahsen
  */
 public record WorkloadApiAddress(URI uri) {
 

@@ -28,8 +28,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * The WebFlux counterpart: {@code http.x509(spiffeX509(...))} authenticates workloads by their SVID on Reactor Netty.
- *
- * @author bnasslahsen
  */
 @SpringBootTest(classes = SpiffeServerHttpSecurityIntegrationTest.App.class,
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,

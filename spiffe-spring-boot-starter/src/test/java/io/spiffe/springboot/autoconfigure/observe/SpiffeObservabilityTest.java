@@ -34,8 +34,6 @@ import static org.awaitility.Awaitility.await;
 
 /**
  * Tests the rotation event and the meters.
- *
- * @author bnasslahsen
  */
 class SpiffeObservabilityTest {
 

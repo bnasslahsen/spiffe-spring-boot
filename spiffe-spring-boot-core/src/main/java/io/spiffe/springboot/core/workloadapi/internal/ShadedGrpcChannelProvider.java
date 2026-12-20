@@ -27,8 +27,6 @@ import java.util.concurrent.TimeUnit;
  * artifacts are not needed. Unix sockets use epoll on Linux and JDK NIO elsewhere, each on a dedicated
  * single-threaded daemon event loop that closing the channel shuts down; {@code tcp://} addresses use gRPC's default
  * event loop. java-spiffe's executor is left to the gRPC stubs, which it already configures with it.
- *
- * @author bnasslahsen
  */
 public final class ShadedGrpcChannelProvider implements GrpcChannelProvider {
 

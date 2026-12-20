@@ -6,8 +6,6 @@ package io.spiffe.springboot.web;
  * Every bean of this type is called by the auto-configured {@link SpiffePeerAuthorizationFilter} and
  * {@link SpiffePeerWebFilter}, on the request thread, before the response is written. Keep it quick and do not throw:
  * a {@link RuntimeException} is logged and ignored, and the request is refused either way.
- *
- * @author bnasslahsen
  */
 @FunctionalInterface
 public interface SpiffePeerDenialListener {

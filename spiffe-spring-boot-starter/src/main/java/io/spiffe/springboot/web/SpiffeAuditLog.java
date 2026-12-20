@@ -12,8 +12,6 @@ import java.util.function.LongSupplier;
 
 /**
  * Audit mode's WARN lines: one per caller per minute, with the path stripped of control characters and truncated.
- *
- * @author bnasslahsen
  */
 final class SpiffeAuditLog {
 

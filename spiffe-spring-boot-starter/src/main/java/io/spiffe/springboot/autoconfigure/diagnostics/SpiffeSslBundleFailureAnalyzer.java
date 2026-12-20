@@ -15,8 +15,6 @@ import java.util.Map;
  * The bundles are only registered when the application has a SPIFFE identity source. Without one,
  * {@code server.ssl.bundle=spiffe} fails with "SSL bundle name 'spiffe' cannot be found", which says nothing about
  * the cause. Bundles that are not SPIFFE ones are left to other analyzers.
- *
- * @author bnasslahsen
  */
 class SpiffeSslBundleFailureAnalyzer extends AbstractFailureAnalyzer<NoSuchSslBundleException> {
 

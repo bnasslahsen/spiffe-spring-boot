@@ -20,8 +20,6 @@ import org.springframework.core.env.Environment;
  * <p>
  * This only happens on the known-socket fallback: when {@code spiffe.workload-api.socket} or
  * {@code SPIFFE_ENDPOINT_SOCKET} is set, the identity source is always created and startup fails without an SVID.
- *
- * @author bnasslahsen
  */
 @AutoConfiguration(after = SpiffeWorkloadApiAutoConfiguration.class)
 @ConditionalOnBooleanProperty(name = "spiffe.enabled", matchIfMissing = true)

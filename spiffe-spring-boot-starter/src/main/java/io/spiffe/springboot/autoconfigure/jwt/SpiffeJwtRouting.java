@@ -11,8 +11,6 @@ import com.nimbusds.jwt.JWTParser;
  * unverified {@code sub} starts with {@code spiffe://}, and to the application's other decoder otherwise. The claim is
  * only used to choose a decoder. The chosen decoder then validates the whole token against its own keys, so a forged
  * {@code sub} gets a token nowhere: it is refused by the decoder it picked.
- *
- * @author bnasslahsen
  */
 final class SpiffeJwtRouting {
 

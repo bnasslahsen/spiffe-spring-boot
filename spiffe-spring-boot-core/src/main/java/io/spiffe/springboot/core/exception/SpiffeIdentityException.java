@@ -2,8 +2,6 @@ package io.spiffe.springboot.core.exception;
 
 /**
  * Raised when no usable SPIFFE identity can be obtained or verified.
- *
- * @author bnasslahsen
  */
 public class SpiffeIdentityException extends RuntimeException {
 

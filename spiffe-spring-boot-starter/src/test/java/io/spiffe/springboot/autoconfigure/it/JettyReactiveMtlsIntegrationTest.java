@@ -7,8 +7,6 @@ import org.springframework.context.annotation.Bean;
 
 /**
  * Runs the mTLS server scenarios against Jetty serving a WebFlux application.
- *
- * @author bnasslahsen
  */
 @SpringBootTest(classes = { MtlsTestApplication.class, JettyReactiveMtlsIntegrationTest.Jetty.class },
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,

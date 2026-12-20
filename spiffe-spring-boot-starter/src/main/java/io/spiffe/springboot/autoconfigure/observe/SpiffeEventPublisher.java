@@ -12,8 +12,6 @@ import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * Turns the identity source's X.509 updates into {@link SpiffeSvidRotatedEvent}s, one per new leaf certificate.
- *
- * @author bnasslahsen
  */
 final class SpiffeEventPublisher implements SpiffeIdentityListener {
 

@@ -15,8 +15,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Tests for {@link SpiffeAuditLog}: one line per caller per minute, sanitized paths.
- *
- * @author bnasslahsen
  */
 @ExtendWith(OutputCaptureExtension.class)
 class SpiffeAuditLogTest {

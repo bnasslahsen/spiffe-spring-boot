@@ -29,8 +29,6 @@ import static org.awaitility.Awaitility.await;
 
 /**
  * Tests for {@link JwtSvidCache}: half-life refresh and per-audience caching.
- *
- * @author bnasslahsen
  */
 class JwtSvidCacheTest {
 

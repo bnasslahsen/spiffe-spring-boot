@@ -27,8 +27,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * Calls a SPIFFE server with a RestClient on Apache HttpClient 5, which verifies hostnames itself by default.
- *
- * @author bnasslahsen
  */
 @SpringBootTest(classes = MtlsTestApplication.class, webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = { "spring.main.web-application-type=servlet", "server.ssl.bundle=spiffe",

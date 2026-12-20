@@ -21,8 +21,6 @@ import java.util.concurrent.atomic.AtomicReference;
  * subscribes to the identity source. Each later X.509 update replaces every bundle in the registry with one built from
  * the new snapshot. A bundle that fails to refresh is logged as a warning and the other bundles are still refreshed;
  * updates that arrive before the bundles are first registered are ignored.
- *
- * @author bnasslahsen
  */
 public class SpiffeSslBundleRegistrar implements SslBundleRegistrar, SpiffeIdentityListener {
 

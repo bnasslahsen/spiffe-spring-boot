@@ -6,8 +6,6 @@ import reactor.core.publisher.Mono;
 
 /**
  * The reactive {@link SpiffeRoutingJwtDecoder}.
- *
- * @author bnasslahsen
  */
 final class SpiffeRoutingReactiveJwtDecoder implements ReactiveJwtDecoder {
 

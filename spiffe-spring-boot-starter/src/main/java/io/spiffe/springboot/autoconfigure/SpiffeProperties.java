@@ -15,8 +15,6 @@ import java.util.Map;
  * Groups the settings for reaching the Workload API ({@code spiffe.workload-api}), the rotating SSL bundles
  * ({@code spiffe.ssl}), inbound mTLS authorization ({@code spiffe.mtls}), JWT-SVID support ({@code spiffe.jwt}) and
  * actuator health ({@code spiffe.health}). Nested groups are created eagerly and never {@code null}.
- *
- * @author bnasslahsen
  */
 @ConfigurationProperties("spiffe")
 public class SpiffeProperties {

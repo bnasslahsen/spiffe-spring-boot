@@ -19,8 +19,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 /**
  * Tests for {@link SpiffeRuleAuthorizationPolicy}: rules per path, the general list, and paths written to slip past
  * a rule.
- *
- * @author bnasslahsen
  */
 class SpiffeRuleAuthorizationPolicyTest {
 

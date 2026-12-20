@@ -6,8 +6,6 @@ import java.net.http.HttpClient;
 
 /**
  * Runs the mTLS server scenarios against Tomcat with HTTP/2, negotiated through ALPN on java-spiffe's context.
- *
- * @author bnasslahsen
  */
 @SpringBootTest(classes = MtlsTestApplication.class, webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = { "spring.main.web-application-type=servlet", "server.ssl.bundle=spiffe", "server.http2.enabled=true",

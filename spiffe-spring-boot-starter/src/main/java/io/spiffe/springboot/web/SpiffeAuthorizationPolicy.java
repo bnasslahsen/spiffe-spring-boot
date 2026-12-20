@@ -24,8 +24,6 @@ import java.util.Objects;
  * A denied request is answered with 401 when the caller presented no X.509-SVID, and with 403 otherwise. The policy is
  * called on the request thread, of a servlet container or of an event loop, so it must not block for long; a policy
  * that calls a remote service should cache its answers.
- *
- * @author bnasslahsen
  */
 @FunctionalInterface
 public interface SpiffeAuthorizationPolicy {

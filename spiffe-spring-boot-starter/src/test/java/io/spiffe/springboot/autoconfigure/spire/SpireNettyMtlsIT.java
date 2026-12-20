@@ -5,8 +5,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 
 /**
  * mTLS on Reactor Netty with SVIDs from a real SPIRE agent.
- *
- * @author bnasslahsen
  */
 @SpringBootTest(classes = SpireTestApplication.class, webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = { "spring.main.web-application-type=reactive", "server.ssl.bundle=spiffe",

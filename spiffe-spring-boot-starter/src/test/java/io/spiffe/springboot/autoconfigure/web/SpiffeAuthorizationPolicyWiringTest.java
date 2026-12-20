@@ -19,8 +19,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Tests which {@link SpiffeAuthorizationPolicy} the web auto-configuration gives the peer filters.
- *
- * @author bnasslahsen
  */
 class SpiffeAuthorizationPolicyWiringTest {
 

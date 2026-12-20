@@ -13,8 +13,6 @@ import java.security.cert.X509Certificate;
  * SAN. A certificate that does not carry exactly one valid {@code spiffe://} URI SAN is rejected with a
  * {@link BadCredentialsException}. This extractor does not verify the certificate chain: that is left to the TLS
  * layer.
- *
- * @author bnasslahsen
  */
 public class SpiffeIdX509PrincipalExtractor implements X509PrincipalExtractor {
 

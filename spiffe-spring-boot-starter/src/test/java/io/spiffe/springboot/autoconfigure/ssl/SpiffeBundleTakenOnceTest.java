@@ -29,8 +29,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 /**
  * Tests a client that takes the {@code spiffe} bundle once at startup, as the Kafka, RabbitMQ, MongoDB, Cassandra,
  * Elasticsearch and Redis integrations of Spring Boot do: it keeps presenting the current SVID after a rotation.
- *
- * @author bnasslahsen
  */
 class SpiffeBundleTakenOnceTest {
 

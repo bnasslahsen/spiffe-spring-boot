@@ -28,8 +28,6 @@ import java.util.TreeMap;
  * Boot builds its Netty context from the bundle's managers, which resumed sessions skip. When a server-name bundle is
  * not a {@link SpiffeSslBundle}, Boot's configuration is kept as is, since Reactor Netty cannot extend its SNI
  * mappings.
- *
- * @author bnasslahsen
  */
 final class SpiffeNettySslCustomizer implements WebServerFactoryCustomizer<NettyReactiveWebServerFactory> {
 

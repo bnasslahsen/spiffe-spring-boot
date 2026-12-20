@@ -16,8 +16,6 @@ import java.io.IOException;
  * The audience comes from {@link SpiffeJwtAudienceResolver}. A request that already carries an {@code Authorization}
  * header is sent as is. The JWT-SVID is fetched synchronously from the {@link SpiffeIdentitySource} (usually from its
  * cache); if that fetch fails, its exception propagates and the request is not sent.
- *
- * @author bnasslahsen
  */
 public class SpiffeJwtClientHttpRequestInterceptor implements ClientHttpRequestInterceptor {
 

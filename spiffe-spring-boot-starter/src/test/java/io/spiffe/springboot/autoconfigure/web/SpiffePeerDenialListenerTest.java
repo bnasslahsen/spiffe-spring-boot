@@ -29,8 +29,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Tests that the auto-configured peer filters tell {@link SpiffePeerDenialListener} beans about refused requests.
- *
- * @author bnasslahsen
  */
 class SpiffePeerDenialListenerTest {
 

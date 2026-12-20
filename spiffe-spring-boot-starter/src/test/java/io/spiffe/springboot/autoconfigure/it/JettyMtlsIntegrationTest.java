@@ -7,8 +7,6 @@ import org.springframework.context.annotation.Bean;
 
 /**
  * Runs the mTLS server scenarios against Jetty.
- *
- * @author bnasslahsen
  */
 @SpringBootTest(classes = { MtlsTestApplication.class, JettyMtlsIntegrationTest.Jetty.class },
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,

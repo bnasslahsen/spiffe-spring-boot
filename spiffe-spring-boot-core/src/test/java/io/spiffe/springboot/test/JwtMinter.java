@@ -21,8 +21,6 @@ import java.util.UUID;
 
 /**
  * Signs JWT-SVIDs for one trust domain and publishes the matching JWKS, optionally leaving out iat, which RFC 7519 makes optional.
- *
- * @author bnasslahsen
  */
 public final class JwtMinter {
 

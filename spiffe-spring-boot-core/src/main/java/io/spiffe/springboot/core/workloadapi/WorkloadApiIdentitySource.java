@@ -37,8 +37,6 @@ import java.util.logging.Logger;
  * An update that cannot be used (for example a certificate that does not parse, mismatched SPIFFE IDs, or no SVID
  * matching {@link Options#svidHint()}) is logged and ignored, so the previous identity stays in use. JWT-SVIDs are
  * fetched on demand, each call bounded by {@link Options#jwtFetchTimeout()}, and cached.
- *
- * @author bnasslahsen
  */
 public final class WorkloadApiIdentitySource extends AbstractSpiffeIdentitySource {
 

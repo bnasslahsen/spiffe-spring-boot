@@ -4,8 +4,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 
 /**
  * Runs the mTLS server scenarios against Reactor Netty.
- *
- * @author bnasslahsen
  */
 @SpringBootTest(classes = MtlsTestApplication.class, webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = { "spring.main.web-application-type=reactive", "server.ssl.bundle=spiffe",

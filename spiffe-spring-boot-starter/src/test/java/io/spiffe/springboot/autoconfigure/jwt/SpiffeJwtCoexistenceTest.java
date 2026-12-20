@@ -43,8 +43,6 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
  * Tests that JWT-SVIDs and an identity provider's tokens are accepted side by side, each by its own decoder only.
- *
- * @author bnasslahsen
  */
 class SpiffeJwtCoexistenceTest {
 

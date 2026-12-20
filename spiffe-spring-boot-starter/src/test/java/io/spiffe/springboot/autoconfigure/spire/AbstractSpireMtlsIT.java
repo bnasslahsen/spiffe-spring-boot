@@ -20,8 +20,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * mTLS between workloads attested by a real SPIRE agent, run against each embedded server.
- *
- * @author bnasslahsen
  */
 @EnabledOnOs(OS.LINUX)
 @Testcontainers(disabledWithoutDocker = true)

@@ -35,8 +35,6 @@ import java.util.logging.Logger;
  * registered.
  * <p>
  * JWT-SVIDs are cached per audience set by a {@link JwtSvidCache}.
- *
- * @author bnasslahsen
  */
 public abstract class AbstractSpiffeIdentitySource implements SpiffeIdentitySource {
 

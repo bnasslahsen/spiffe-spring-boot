@@ -31,8 +31,6 @@ import org.springframework.web.reactive.function.client.ExchangeFilterFunction;
  * application defines its own bean of that type. Without {@code auto-apply}, applications add them to the clients
  * that need them; with it, Spring Boot's {@code RestClient}, {@code RestTemplate} and {@code WebClient} customizers
  * add them to every client built from Boot's builders.
- *
- * @author bnasslahsen
  */
 @AutoConfiguration(after = SpiffeWorkloadApiAutoConfiguration.class)
 @ConditionalOnBean(SpiffeIdentitySource.class)

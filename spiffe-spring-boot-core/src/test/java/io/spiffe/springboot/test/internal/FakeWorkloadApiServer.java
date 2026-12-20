@@ -43,8 +43,6 @@ import java.util.concurrent.atomic.AtomicReference;
  * A scriptable SPIFFE Workload API on a real unix socket that enforces the workload.spiffe.io header like real agents.
  * <p>
  * Not API: it serves this project's own tests and may change in any release.
- *
- * @author bnasslahsen
  */
 public final class FakeWorkloadApiServer implements AutoCloseable {
 

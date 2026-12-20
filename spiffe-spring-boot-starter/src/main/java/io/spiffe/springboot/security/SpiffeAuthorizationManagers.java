@@ -23,8 +23,6 @@ import java.util.List;
  * it is not authenticated, or when its name is {@code null} or not a valid SPIFFE ID.
  * <p>
  * Example: {@code .requestMatchers("/orders/**").access(hasSpiffeId("spiffe://example.org/billing"))}.
- *
- * @author bnasslahsen
  */
 public final class SpiffeAuthorizationManagers {
 

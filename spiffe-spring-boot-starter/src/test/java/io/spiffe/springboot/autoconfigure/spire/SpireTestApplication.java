@@ -12,8 +12,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * An application whose identity comes from the SPIRE agent of {@link SpireEnvironment}.
- *
- * @author bnasslahsen
  */
 @SpringBootConfiguration
 @EnableAutoConfiguration

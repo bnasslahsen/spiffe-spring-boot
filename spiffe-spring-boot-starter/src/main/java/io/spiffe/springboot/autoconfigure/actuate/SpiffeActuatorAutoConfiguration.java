@@ -28,8 +28,6 @@ import org.springframework.context.annotation.Configuration;
  * threshold when set, otherwise {@code spiffe.health.min-remaining-ratio} of the SVID's lifetime. The {@link SpiffeInfoContributor} is registered when the actuator info support is on the classpath and
  * the {@code spiffe} info contributor is enabled ({@code management.info.spiffe.enabled}, defaulting to
  * {@code management.info.defaults.enabled}); it backs off when a bean named {@code spiffeInfoContributor} exists.
- *
- * @author bnasslahsen
  */
 @AutoConfiguration(after = SpiffeWorkloadApiAutoConfiguration.class)
 @ConditionalOnBean(SpiffeIdentitySource.class)

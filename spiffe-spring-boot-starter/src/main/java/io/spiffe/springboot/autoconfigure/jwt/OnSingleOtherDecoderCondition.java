@@ -15,8 +15,6 @@ import org.springframework.util.ClassUtils;
  * <p>
  * With none there is nothing to combine with. With several the application already chooses between decoders itself,
  * and a second {@code @Primary} bean would break its wiring, so the starter stays out.
- *
- * @author bnasslahsen
  */
 class OnSingleOtherDecoderCondition extends SpringBootCondition implements ConfigurationCondition {
 

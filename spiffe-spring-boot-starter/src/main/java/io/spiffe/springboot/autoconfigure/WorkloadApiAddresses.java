@@ -14,8 +14,6 @@ import java.util.Optional;
 
 /**
  * Resolves the Workload API address from the Spring Environment, so tests and env vars go through the same path.
- *
- * @author bnasslahsen
  */
 final class WorkloadApiAddresses {
 

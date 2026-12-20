@@ -35,8 +35,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 /**
  * The retrofit case end to end: an application whose resource server is configured the Spring Boot way, for an
  * identity provider, adds the starter and one property, and then accepts JWT-SVIDs as well.
- *
- * @author bnasslahsen
  */
 @SpringBootTest(classes = SpiffeJwtCoexistenceIntegrationTest.App.class,
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,

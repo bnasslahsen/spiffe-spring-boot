@@ -39,8 +39,6 @@ import java.util.Set;
  * {@code public-key-location}): {@link SpiffeJwtCoexistenceAutoConfiguration} then puts a routing decoder in front of
  * that one, so both kinds of token are accepted. With {@code spiffe.jwt.resource-server.coexist=false} the plain
  * decoder is registered ahead of Spring Boot's instead, which backs off.
- *
- * @author bnasslahsen
  */
 @AutoConfiguration(after = SpiffeWorkloadApiAutoConfiguration.class,
         beforeName = { "org.springframework.boot.security.oauth2.server.resource.autoconfigure.OAuth2ResourceServerAutoConfiguration",

@@ -23,8 +23,6 @@ import java.util.Map;
  * token for Spring Security); a missing JWT bundle set or another identity source failure yields a plain
  * {@link JwtException}. On success, the returned {@link Jwt} carries the token's header and the JWT-SVID claims,
  * converted as Spring Security's own decoders do ({@link MappedJwtClaimSetConverter#withDefaults}).
- *
- * @author bnasslahsen
  */
 public class SpiffeJwtDecoder implements JwtDecoder {
 

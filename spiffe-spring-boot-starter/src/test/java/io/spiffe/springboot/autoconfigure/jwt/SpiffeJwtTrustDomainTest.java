@@ -24,8 +24,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * Tests which trust domains {@code spiffe.jwt.resource-server.allowed-ids} accepts when the agent federates.
- *
- * @author bnasslahsen
  */
 class SpiffeJwtTrustDomainTest {
 

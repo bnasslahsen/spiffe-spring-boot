@@ -18,8 +18,6 @@ import java.time.Duration;
  * <p>
  * Active unless {@code spiffe.enabled=false}. An identity source defined by the application takes precedence, and
  * this configuration then backs off.
- *
- * @author bnasslahsen
  */
 @AutoConfiguration
 @ConditionalOnBooleanProperty(name = "spiffe.enabled", matchIfMissing = true)

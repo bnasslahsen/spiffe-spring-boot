@@ -36,8 +36,6 @@ import java.util.concurrent.atomic.AtomicReference;
  * In audit-only mode nothing is refused: a request that would get a 401 or a 403 is logged at WARN with its method,
  * path and reason, at most once a minute per caller, then proceeds. {@link SpiffePeerDenialListener}s hear of every
  * refusal, enforced or audited.
- *
- * @author bnasslahsen
  */
 public class SpiffePeerAuthorizationFilter extends OncePerRequestFilter {
 

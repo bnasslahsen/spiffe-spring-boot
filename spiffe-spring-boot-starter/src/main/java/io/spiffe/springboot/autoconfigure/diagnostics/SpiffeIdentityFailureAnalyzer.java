@@ -6,8 +6,6 @@ import org.springframework.boot.diagnostics.FailureAnalysis;
 
 /**
  * Explains a startup that failed because no SPIFFE identity could be obtained.
- *
- * @author bnasslahsen
  */
 class SpiffeIdentityFailureAnalyzer extends AbstractFailureAnalyzer<SpiffeIdentityException> {
 

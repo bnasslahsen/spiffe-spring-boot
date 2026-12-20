@@ -23,8 +23,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Tests for {@link SpiffeNettySslCustomizer}: when it replaces Boot's SSL setup and how.
- *
- * @author bnasslahsen
  */
 class SpiffeNettySslCustomizerTest {
 

@@ -25,8 +25,6 @@ import org.springframework.core.Ordered;
  * built, hostname verification included.
  * <p>
  * Both customizers run first, so an application's own customizer still has the last word.
- *
- * @author bnasslahsen
  */
 final class SpiffeHttpComponentsTls {
 

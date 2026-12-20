@@ -16,8 +16,6 @@ import java.util.Objects;
  * @param svid       the workload's X.509 SVID: certificate chain and private key
  * @param bundles    the X.509 bundles (own trust domain and federated ones) that peers are verified against
  * @param receivedAt when this snapshot was received from the backend
- *
- * @author bnasslahsen
  */
 public record X509Snapshot(X509Svid svid, X509BundleSet bundles, Instant receivedAt) {
 

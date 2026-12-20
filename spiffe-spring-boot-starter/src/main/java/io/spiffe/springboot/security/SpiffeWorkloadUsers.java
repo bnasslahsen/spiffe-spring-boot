@@ -12,8 +12,6 @@ import java.util.function.Function;
 /**
  * Builds the {@link UserDetails} of an authenticated workload: its SPIFFE ID as the user name, no password, and the
  * authorities a mapping function gives it.
- *
- * @author bnasslahsen
  */
 final class SpiffeWorkloadUsers {
 

@@ -23,8 +23,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Tests that {@code spiffe.enabled=false} switches off every SPIFFE auto-configuration, even with an identity source.
- *
- * @author bnasslahsen
  */
 class SpiffeEnabledSwitchTest {
 

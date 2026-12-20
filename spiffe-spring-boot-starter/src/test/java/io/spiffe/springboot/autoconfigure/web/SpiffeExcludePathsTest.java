@@ -11,8 +11,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Tests for the default of {@code spiffe.mtls.server.exclude-paths}.
- *
- * @author bnasslahsen
  */
 class SpiffeExcludePathsTest {
 

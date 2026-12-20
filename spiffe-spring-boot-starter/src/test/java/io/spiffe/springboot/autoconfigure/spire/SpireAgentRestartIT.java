@@ -14,8 +14,6 @@ import static org.awaitility.Awaitility.await;
 
 /**
  * An identity keeps its last SVID while the SPIRE agent is down and receives SVIDs again once it is back.
- *
- * @author bnasslahsen
  */
 @EnabledOnOs(OS.LINUX)
 @Testcontainers(disabledWithoutDocker = true)

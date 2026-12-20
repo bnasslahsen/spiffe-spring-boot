@@ -29,8 +29,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * The starter's identity, bundles and health from a real SPIRE agent, and what the agent refuses to issue.
- *
- * @author bnasslahsen
  */
 @EnabledOnOs(OS.LINUX)
 @Testcontainers(disabledWithoutDocker = true)

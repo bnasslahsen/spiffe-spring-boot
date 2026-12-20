@@ -8,8 +8,6 @@ import reactor.core.scheduler.Schedulers;
 
 /**
  * The reactive {@link SpiffeJwtDecoder}, run on the bounded-elastic scheduler because it may block on the source.
- *
- * @author bnasslahsen
  */
 final class SpiffeReactiveJwtDecoder implements ReactiveJwtDecoder {
 

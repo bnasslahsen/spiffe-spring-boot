@@ -26,8 +26,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Tests for the "spiffe" health indicator and info contributor.
- *
- * @author bnasslahsen
  */
 class SpiffeActuatorTest {
 

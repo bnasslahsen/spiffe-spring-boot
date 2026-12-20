@@ -15,8 +15,6 @@ import java.util.List;
 /**
  * Matches when a setting that restricts callers is configured, or the application defines a
  * {@link SpiffeAuthorizationPolicy}, and {@code spiffe.workload-api.required} is not {@code false}.
- *
- * @author bnasslahsen
  */
 class OnRestrictionsWithoutIdentityCondition extends SpringBootCondition {
 

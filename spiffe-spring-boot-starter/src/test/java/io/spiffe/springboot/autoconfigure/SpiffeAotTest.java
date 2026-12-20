@@ -36,8 +36,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Tests that the starter's auto-configurations run from the code Spring AOT generates, as in an AOT-processed jar.
- *
- * @author bnasslahsen
  */
 @CompileWithForkedClassLoader
 class SpiffeAotTest {

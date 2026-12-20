@@ -30,8 +30,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Tests that the resource server accepts valid JWT-SVIDs and rejects the rest.
- *
- * @author bnasslahsen
  */
 @SpringBootTest(classes = SpiffeResourceServerIntegrationTest.App.class,
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,

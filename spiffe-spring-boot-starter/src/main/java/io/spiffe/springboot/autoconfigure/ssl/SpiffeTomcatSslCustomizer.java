@@ -14,8 +14,6 @@ import org.springframework.util.StringUtils;
 
 /**
  * Hands Tomcat connectors serving a SPIFFE bundle an SSL context built from the bundle's managers rather than its stores.
- *
- * @author bnasslahsen
  */
 final class SpiffeTomcatSslCustomizer implements WebServerFactoryCustomizer<TomcatWebServerFactory> {
 

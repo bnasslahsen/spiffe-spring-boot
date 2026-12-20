@@ -9,8 +9,6 @@ import org.springframework.context.annotation.Conditional;
 
 /**
  * Matches when the application has exactly one decoder bean of the given type that is not a SPIFFE decoder.
- *
- * @author bnasslahsen
  */
 @Target({ ElementType.TYPE, ElementType.METHOD })
 @Retention(RetentionPolicy.RUNTIME)

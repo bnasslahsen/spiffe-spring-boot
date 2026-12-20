@@ -16,8 +16,6 @@ import reactor.core.scheduler.Schedulers;
  * and that carry no {@code Authorization} header yet; other requests pass through untouched. A cached JWT-SVID is used
  * on the subscribing thread; otherwise it is fetched on the bounded-elastic scheduler, since a cache miss is a blocking
  * call to the identity source. If the fetch fails, the returned {@link Mono} errors and the request is not sent.
- *
- * @author bnasslahsen
  */
 public class SpiffeJwtExchangeFilterFunction implements ExchangeFilterFunction {
 

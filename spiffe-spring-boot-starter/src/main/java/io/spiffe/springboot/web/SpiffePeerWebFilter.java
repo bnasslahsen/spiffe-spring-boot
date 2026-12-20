@@ -35,7 +35,6 @@ import java.util.concurrent.atomic.AtomicReference;
  * minute per caller, then proceeds. {@link SpiffePeerDenialListener}s hear of every refusal, enforced or audited.
  *
  * @see SpiffePeerAuthorizationFilter
- * @author bnasslahsen
  */
 public class SpiffePeerWebFilter implements WebFilter {
 

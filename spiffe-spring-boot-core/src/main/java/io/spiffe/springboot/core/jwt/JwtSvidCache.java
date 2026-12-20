@@ -49,8 +49,6 @@ import java.util.logging.Logger;
  * with no refresh margin, measures the lifetime from the token's {@code iat} (which an issuer may backdate) where this
  * cache uses the fetch time, opens its own JWT bundles watch next to the identity source's, and sets no deadline on
  * the fetch, where this cache wraps a fetcher that bounds the call.
- *
- * @author bnasslahsen
  */
 public final class JwtSvidCache {
 

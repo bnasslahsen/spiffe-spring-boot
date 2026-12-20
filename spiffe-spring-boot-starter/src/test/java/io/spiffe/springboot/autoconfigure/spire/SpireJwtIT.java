@@ -27,8 +27,6 @@ import static org.awaitility.Awaitility.await;
 
 /**
  * JWT-SVIDs fetched from a real SPIRE agent and validated against the agent's JWT bundles.
- *
- * @author bnasslahsen
  */
 @EnabledOnOs(OS.LINUX)
 @Testcontainers(disabledWithoutDocker = true)

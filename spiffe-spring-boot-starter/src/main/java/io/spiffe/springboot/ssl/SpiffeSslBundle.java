@@ -33,8 +33,6 @@ import java.util.Base64;
  * <p>
  * {@link #createSslContext()} returns a context from java-spiffe's {@link SpiffeSslContextFactory}, which also
  * validates the peer when a TLS session is resumed; contexts built from the managers alone do not.
- *
- * @author bnasslahsen
  */
 public final class SpiffeSslBundle implements SslBundle {
 

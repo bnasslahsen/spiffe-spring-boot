@@ -31,8 +31,6 @@ import java.util.stream.Collectors;
  * The policy follows its {@link Settings}: they are read on every request and parsed again only when they have
  * changed. If new settings are invalid, or would accept any SPIFFE ID where the last ones did not, the last ones stay
  * in force and a warning is logged.
- *
- * @author bnasslahsen
  */
 public final class SpiffeRuleAuthorizationPolicy implements SpiffeAuthorizationPolicy {
 
