@@ -1,6 +1,6 @@
-# Builds and tests every module on Linux (epoll unix sockets) with Java 25, analyses it on SonarCloud, reruns the tests on the Java 17 baseline,
+# Builds and tests every module on Linux (epoll unix sockets) with Java 25, reports coverage to Coveralls, reruns the tests on the Java 17 baseline,
 # reruns them against the older Spring Boot 4 lines, and runs the SPIRE integration tests (-Pspire).
-name: CI
+name: Build
 on:
   push:
     branches: [main]
@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 # Supersede in-flight runs for the same ref.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: build-${{ github.ref }}
   cancel-in-progress: true
 env:
   MAVEN_ARGS: -B -V --no-transfer-progress
@@ -18,12 +18,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 25
-    env:
-      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
     steps:
       - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0  # full history for SonarCloud blame and new-code detection
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -37,18 +33,14 @@ jobs:
           key: maven-wrapper-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
       - name: Build and test
         run: ./mvnw $MAVEN_ARGS verify -Pcoverage
-      - name: Cache SonarCloud packages
-        if: env.SONAR_TOKEN != ''
-        uses: actions/cache@v6
+      # As java-spiffe does; the starter's report aggregates core's coverage. A Coveralls outage does not fail the build.
+      - name: Upload coverage to Coveralls
+        uses: coverallsapp/github-action@v2
         with:
-          path: ~/.sonar/cache
-          key: ${{ runner.os }}-sonar
-      # Skipped where the secret is unavailable, such as pull requests from forks.
-      - name: SonarCloud analysis
-        if: env.SONAR_TOKEN != ''
-        run: ./mvnw $MAVEN_ARGS sonar:sonar
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          file: spiffe-spring-boot-starter/target/site/jacoco-aggregate/jacoco.xml
+          format: jacoco
+          fail-on-error: false
       - name: Upload test reports
         if: failure()
         uses: actions/upload-artifact@v7

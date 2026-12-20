@@ -16,7 +16,7 @@
     <version>0.1.0-SNAPSHOT</version>
     <packaging>pom</packaging>
 
-    <name>Spring Boot SPIFFE</name>
+    <name>SPIFFE Spring Boot</name>
     <description>Seamless SPIFFE workload identity for Spring Boot, backed by any SPIFFE Workload API (such as a SPIRE agent).</description>
     <url>https://github.com/bnasslahsen/spiffe-spring-boot</url>
 
@@ -61,13 +61,6 @@
         <central-publishing-maven-plugin.version>0.12.0</central-publishing-maven-plugin.version>
         <skipPublishing>false</skipPublishing>
         <jacoco-maven-plugin.version>0.8.16</jacoco-maven-plugin.version>
-        <sonar-maven-plugin.version>5.9.0.7382</sonar-maven-plugin.version>
-        <!-- SonarCloud analysis (./mvnw sonar:sonar, run by CI); coverage comes from the starter's aggregate report. -->
-        <sonar.host.url>https://sonarcloud.io</sonar.host.url>
-        <sonar.organization>bnasslahsen</sonar.organization>
-        <sonar.projectKey>bnasslahsen_spiffe-spring-boot</sonar.projectKey>
-        <sonar.exclusions>**/generated-sources/**</sonar.exclusions>
-        <sonar.coverage.jacoco.xmlReportPaths>${maven.multiModuleProjectDirectory}/spiffe-spring-boot-starter/target/site/jacoco-aggregate/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
     </properties>
 
     <dependencyManagement>
@@ -129,11 +122,6 @@
                     <artifactId>jacoco-maven-plugin</artifactId>
                     <version>${jacoco-maven-plugin.version}</version>
                 </plugin>
-                <plugin>
-                    <groupId>org.sonarsource.scanner.maven</groupId>
-                    <artifactId>sonar-maven-plugin</artifactId>
-                    <version>${sonar-maven-plugin.version}</version>
-                </plugin>
             </plugins>
         </pluginManagement>
 
@@ -188,7 +176,7 @@
                 </dependencies>
             </dependencyManagement>
         </profile>
-        <!-- Test coverage for SonarCloud: every module records it, the starter aggregates it. -->
+        <!-- Test coverage for Coveralls: every module records it, the starter aggregates it. -->
         <profile>
             <id>coverage</id>
             <build>
@@ -294,6 +282,7 @@
                         <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-release-plugin</artifactId>
                         <version>${maven-release-plugin.version}</version>
+                        <!-- Only release:prepare is run: it pushes the vX.Y.Z tag, and the Release Build workflow publishes it. -->
                         <configuration>
                             <tagNameFormat>v@{project.version}</tagNameFormat>
                             <autoVersionSubmodules>true</autoVersionSubmodules>

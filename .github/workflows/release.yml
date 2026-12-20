@@ -1,0 +1,46 @@
+# Publishes a release to Maven Central when a vX.Y.Z tag is pushed, with java-spiffe's secret names.
+# The tag comes from ./mvnw release:prepare (see CONTRIBUTING.md), so the tagged POMs carry the release version.
+name: Release Build
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+permissions:
+  contents: read
+env:
+  MAVEN_ARGS: -B -V --no-transfer-progress
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SONATYPE_USERNAME: ${{ secrets.SONATYPE_USERNAME }}
+      SONATYPE_PASSWORD: ${{ secrets.SONATYPE_PASSWORD }}
+      MAVEN_GPG_PASSPHRASE: ${{ secrets.PGP_KEY_PASSPHRASE }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+          # Writes a settings.xml server "central" that reads the token from the SONATYPE_* variables.
+          server-id: central
+          server-username: SONATYPE_USERNAME
+          server-password: SONATYPE_PASSWORD
+          gpg-private-key: ${{ secrets.PGP_PRIVATE_KEY }}
+          gpg-passphrase: MAVEN_GPG_PASSPHRASE
+      - name: Cache the Maven wrapper distribution
+        uses: actions/cache@v6
+        with:
+          path: ~/.m2/wrapper
+          key: maven-wrapper-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
+      - name: Check the POM version matches the tag
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version=$(sed -n '/<artifactId>spiffe-spring-boot-parent<\/artifactId>/{n;s:.*<version>\(.*\)</version>.*:\1:p;q;}' pom.xml)
+          [ "v$version" = "$TAG" ] || { echo "pom.xml has $version, the tag is $TAG"; exit 1; }
+      # The tagged commit already passed the Build workflow on main.
+      - name: Publish to Maven Central
+        run: ./mvnw $MAVEN_ARGS -Pgpg -DskipTests deploy

@@ -1,4 +1,5 @@
-# Publishes the -SNAPSHOT version to the Maven Central snapshot repository (io.github.bnasslahsen namespace).
+# Publishes the -SNAPSHOT version to the Maven Central snapshot repository, with java-spiffe's secret names.
+# SNAPSHOT publishing must be enabled for the namespace on the Central Portal.
 name: Snapshot
 on:
   push:
@@ -17,8 +18,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
-      CENTRAL_USERNAME: ${{ secrets.CENTRAL_USERNAME }}
-      CENTRAL_TOKEN: ${{ secrets.CENTRAL_TOKEN }}
+      # A Central Portal user token; the CENTRAL_* names are the staging repository's, dropped at the move to spiffe.
+      SONATYPE_USERNAME: ${{ secrets.SONATYPE_USERNAME || secrets.CENTRAL_USERNAME }}
+      SONATYPE_PASSWORD: ${{ secrets.SONATYPE_PASSWORD || secrets.CENTRAL_TOKEN }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
@@ -28,8 +30,8 @@ jobs:
           cache: maven
           # Writes a settings.xml server "central" that reads the token from these environment variables.
           server-id: central
-          server-username: CENTRAL_USERNAME
-          server-password: CENTRAL_TOKEN
+          server-username: SONATYPE_USERNAME
+          server-password: SONATYPE_PASSWORD
       - name: Cache the Maven wrapper distribution
         uses: actions/cache@v6
         with:
@@ -43,5 +45,5 @@ jobs:
           case "$version" in *-SNAPSHOT) echo "Publishing $version";; *) echo "::notice::$version is not a snapshot; nothing to publish";; esac
       # Snapshots need no signature; skipped where the secrets are unavailable, such as forks.
       - name: Deploy the snapshot
-        if: env.CENTRAL_TOKEN != '' && endsWith(steps.version.outputs.version, '-SNAPSHOT')
+        if: env.SONATYPE_PASSWORD != '' && endsWith(steps.version.outputs.version, '-SNAPSHOT')
         run: ./mvnw $MAVEN_ARGS -Pgpg -DskipTests -Dgpg.skip deploy

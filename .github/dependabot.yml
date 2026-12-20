@@ -1,10 +1,16 @@
-# Weekly dependency updates for Maven and GitHub Actions.
+# Weekly dependency updates for Maven and GitHub Actions, with java-spiffe's commit prefixes.
 version: 2
 updates:
   - package-ecosystem: maven
     directory: /
     schedule:
       interval: weekly
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      bouncycastle:
+        patterns:
+          - "org.bouncycastle:*"
     ignore:
       # Maven 3.10 fails to deploy snapshots to Central (HTTP 401); see .mvn/wrapper/maven-wrapper.properties.
       - dependency-name: org.apache.maven:apache-maven
@@ -13,7 +19,15 @@ updates:
     directory: /site
     schedule:
       interval: weekly
+    commit-message:
+      prefix: "chore(deps)"
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+    commit-message:
+      prefix: "chore(ci)"
+    groups:
+      github-actions:
+        patterns:
+          - "*"
