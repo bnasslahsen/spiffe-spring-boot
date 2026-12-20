@@ -21,6 +21,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 /**
  * mTLS between workloads attested by a real SPIRE agent, run against each embedded server.
  */
+// @EnabledOnOs is not inherited: each subclass repeats it.
 @EnabledOnOs(OS.LINUX)
 @Testcontainers(disabledWithoutDocker = true)
 abstract class AbstractSpireMtlsIT {

@@ -55,11 +55,11 @@
     <properties>
         <!-- Pre-1.0 and pinned: its BOM aligns the java-spiffe modules (it manages nothing else). -->
         <java-spiffe.version>0.10.1</java-spiffe.version>
+        <!-- Neither Spring Boot nor java-spiffe manages Bouncy Castle; the test fixtures issue certificates with it. -->
         <bouncycastle.version>1.87</bouncycastle.version>
         <maven-gpg-plugin.version>3.2.8</maven-gpg-plugin.version>
         <maven-release-plugin.version>3.3.1</maven-release-plugin.version>
         <central-publishing-maven-plugin.version>0.12.0</central-publishing-maven-plugin.version>
-        <skipPublishing>false</skipPublishing>
         <jacoco-maven-plugin.version>0.8.16</jacoco-maven-plugin.version>
     </properties>
 
@@ -87,16 +87,6 @@
             <dependency>
                 <groupId>org.bouncycastle</groupId>
                 <artifactId>bcpkix-jdk18on</artifactId>
-                <version>${bouncycastle.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.bouncycastle</groupId>
-                <artifactId>bcutil-jdk18on</artifactId>
-                <version>${bouncycastle.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.bouncycastle</groupId>
-                <artifactId>bcprov-jdk18on</artifactId>
                 <version>${bouncycastle.version}</version>
             </dependency>
         </dependencies>
@@ -275,7 +265,6 @@
                             <publishingServerId>central</publishingServerId>
                             <autoPublish>true</autoPublish>
                             <waitUntil>published</waitUntil>
-                            <skipPublishing>${skipPublishing}</skipPublishing>
                         </configuration>
                     </plugin>
                     <plugin>
