@@ -33,12 +33,15 @@ jobs:
           key: maven-wrapper-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
       - name: Build and test
         run: ./mvnw $MAVEN_ARGS verify -Pcoverage
+      # Coveralls reads only top-level packages; the starter's aggregate report groups them by module.
+      - name: Prepare the coverage report for Coveralls
+        run: mkdir -p target && python3 -I .github/workflows/scripts/flatten-jacoco.py spiffe-spring-boot-starter/target/site/jacoco-aggregate/jacoco.xml target/coveralls-jacoco.xml
       # As java-spiffe does; the starter's report aggregates core's coverage. A Coveralls outage does not fail the build.
       - name: Upload coverage to Coveralls
         uses: coverallsapp/github-action@v2
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
-          file: spiffe-spring-boot-starter/target/site/jacoco-aggregate/jacoco.xml
+          file: target/coveralls-jacoco.xml
           format: jacoco
           fail-on-error: false
       - name: Upload test reports
