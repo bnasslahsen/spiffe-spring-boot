@@ -1,0 +1,55 @@
+# Reports test coverage to Coveralls on every push to main, as java-spiffe does.
+name: coverage
+
+on:
+  push:
+    branches: [ main ]
+    paths-ignore: ['**.md', 'site/**', '.github/workflows/site.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # Maven Central answers bursts from shared runners with 429: retry longer, with backoff.
+  MAVEN_ARGS: >-
+    -B -V --no-transfer-progress
+    -Daether.connector.http.retryHandler.count=8
+    -Daether.connector.http.retryHandler.interval=10000
+
+jobs:
+  create-coverage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Set up JDK
+        uses: actions/setup-java@v6
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+      - name: Cache Maven packages
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.m2/wrapper
+          key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml', '.mvn/wrapper/maven-wrapper.properties') }}
+          restore-keys: |
+            ${{ runner.os }}-maven-
+
+      - name: Generate JaCoCo report
+        run: ./mvnw $MAVEN_ARGS verify -Pcoverage
+
+      # Coveralls reads only top-level packages; the starter's aggregate report groups them by module.
+      - name: Prepare the coverage report for Coveralls
+        run: mkdir -p target && python3 -I .github/workflows/scripts/flatten-jacoco.py spiffe-spring-boot-starter/target/site/jacoco-aggregate/jacoco.xml target/coveralls-jacoco.xml
+
+      # The starter's report aggregates core's coverage. A Coveralls outage does not fail the workflow.
+      - name: Upload coverage to Coveralls
+        uses: coverallsapp/github-action@v2
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          file: target/coveralls-jacoco.xml
+          format: jacoco
+          fail-on-error: false

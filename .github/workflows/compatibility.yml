@@ -46,10 +46,10 @@ jobs:
           path: |
             ~/.m2/repository
             ~/.m2/wrapper
-          key: maven-boot-${{ matrix.boot }}-${{ hashFiles('**/pom.xml', '.mvn/wrapper/maven-wrapper.properties') }}
+          key: ${{ runner.os }}-boot-${{ matrix.boot }}-maven-${{ hashFiles('**/pom.xml', '.mvn/wrapper/maven-wrapper.properties') }}
           restore-keys: |
-            maven-boot-${{ matrix.boot }}-
-            maven-build-
+            ${{ runner.os }}-boot-${{ matrix.boot }}-maven-
+            ${{ runner.os }}-maven-
       - name: Resolve the Spring Boot version
         id: boot
         env:

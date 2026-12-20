@@ -13,7 +13,7 @@ SPIFFE Spring Boot is open source under the Apache License 2.0, and contribution
 
 . Fork {repo}[the repository] and create a branch.
 . Build and run every test with `./mvnw verify`. No agent, cluster or cloud account is needed.
-  To also run the integration tests against a real SPIRE server and agent, use `./mvnw verify -Pspire` on Linux with Docker.
+  To also run the integration tests against a real SPIRE server and agent, use `./mvnw verify -Pspire` (needs Docker).
 . Sign off each commit (`git commit -s`) to certify the https://developercertificate.org/[Developer Certificate of Origin].
 . Open a pull request.
 

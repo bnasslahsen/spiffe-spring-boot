@@ -13,7 +13,7 @@ You only need the basics, which fit in one table on the xref:overview.adoc#spiff
 [[which-versions]]
 === Which Java and Spring Boot versions are supported?
 
-Java 17 or later, and Spring Boot 4.0, 4.1 or 4.2. The jars target Java 17 and are built against Spring Boot {spring-boot-version}. CI runs every test on Java 17 and Java 25 on every change, and weekly against the first and the latest release of Spring Boot 4.0 and 4.1; the project itself is built with Java 25.
+Java 17 or later, and Spring Boot 4.0, 4.1 or 4.2. The jars target Java 17 and are built against Spring Boot {spring-boot-version}. CI runs every test on Java 17, 21 and 25, on Linux and macOS, on every change, and weekly against the first and the latest release of Spring Boot 4.0 and 4.1; the project itself is built with Java 25.
 
 Spring Boot 4.0 does not manage gRPC versions, so on 4.0 the gRPC modules that java-spiffe brings can resolve to different versions. Import `io.grpc:grpc-bom` in your `dependencyManagement` to align them. Spring Boot 4.1 and later do this for you.
 
