@@ -16,7 +16,7 @@ PAGES = [
     ("backends", "Backends"),
     ("modules", "Modules"),
     ("properties", "Properties"),
-    ("demos", "Demos"),
+    ("testing", "Testing"),
     ("faq", "FAQ"),
     ("community", "Community"),
 ]

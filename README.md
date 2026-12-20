@@ -1,8 +1,7 @@
-# Spring Boot SPIFFE Starter
+# SPIFFE Spring Boot
 
-[![CI](https://github.com/bnasslahsen/spiffe-spring-boot/actions/workflows/ci.yml/badge.svg)](https://github.com/bnasslahsen/spiffe-spring-boot/actions/workflows/ci.yml)
-[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=bnasslahsen_spiffe-spring-boot&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=bnasslahsen_spiffe-spring-boot)
-[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=bnasslahsen_spiffe-spring-boot&metric=coverage)](https://sonarcloud.io/summary/new_code?id=bnasslahsen_spiffe-spring-boot)
+[![Build](https://github.com/bnasslahsen/spiffe-spring-boot/actions/workflows/build.yml/badge.svg)](https://github.com/bnasslahsen/spiffe-spring-boot/actions/workflows/build.yml)
+[![Coverage Status](https://coveralls.io/repos/github/bnasslahsen/spiffe-spring-boot/badge.svg?branch=main)](https://coveralls.io/github/bnasslahsen/spiffe-spring-boot?branch=main)
 
 **Documentation: [bnasslahsen.github.io/spiffe-spring-boot](https://bnasslahsen.github.io/spiffe-spring-boot/)**: [getting started](https://bnasslahsen.github.io/spiffe-spring-boot/getting-started.html), [features](https://bnasslahsen.github.io/spiffe-spring-boot/features.html), [properties](https://bnasslahsen.github.io/spiffe-spring-boot/properties.html), [FAQ](https://bnasslahsen.github.io/spiffe-spring-boot/faq.html).
 
@@ -178,27 +177,18 @@ artifacts are not needed.
 agent attests the test JVM by its Unix user, and the tests cover mTLS on Tomcat and Reactor Netty, allow-lists,
 JWT-SVIDs, rotation and an agent restart. CI runs them on every push and pull request.
 
-CI analyses every push to `main` and every pull request on [SonarCloud](https://sonarcloud.io/summary/new_code?id=bnasslahsen_spiffe-spring-boot).
+CI reports the test coverage to [Coveralls](https://coveralls.io/github/bnasslahsen/spiffe-spring-boot).
 
-No test needs live infrastructure:
+`./mvnw verify` needs no live infrastructure:
 - A fake Workload API serves real unix sockets, enforces the `workload.spiffe.io` header, and pushes rotations.
 - A throwaway SPIFFE PKI and a JWT minter supply certificates and tokens.
 - Real Tomcat, Jetty and Reactor Netty servers are started with `server.ssl.bundle=spiffe` and rotated while running.
 
-## Sample and end-to-end tests
+## Contributing
 
-The demo workload and the end-to-end scripts are in
-[`spiffe-spring-boot-sample`](https://github.com/bnasslahsen/spiffe-spring-boot-sample). They start a SPIRE server, a SPIRE agent and three sample applications, on Docker Compose or on a local Kubernetes (kind) cluster with the SPIFFE CSI driver, and check the following:
-- each application gets its own SPIFFE ID from the agent
-- a call with no client SVID gets a 401
-- an mTLS call is accepted, and the callee sees the caller's SPIFFE ID
-- a caller that is not allowed gets a 403
-- a JWT-SVID call is accepted, and one for another audience gets a 401
-- a rule per path admits a caller that the general list refuses, and refuses one it admits
-- with `http.with(spiffe())`, Spring Security authorizes on the caller's SPIFFE ID
-- audit mode lets a call through and logs that it would refuse it
-- the `spiffe.peer.denied` meter counts refusals
-- the served certificate rotates with no restart
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the build, the coding conventions and the release process, and
+[GOVERNANCE.md](GOVERNANCE.md) for the maintainers and how decisions are made. Everyone taking part follows the
+[Code of Conduct](CODE-OF-CONDUCT.md).
 
 ## Security
 

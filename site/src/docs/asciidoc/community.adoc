@@ -7,7 +7,7 @@ SPIFFE Spring Boot is open source under the Apache License 2.0, and contribution
 == Get help
 
 * *Questions and bugs:* open an issue on {repo}/issues[GitHub]. Include your Spring Boot version, your backend (such as SPIRE, with its version) and the startup log.
-* *Security issues:* do not open a public issue; use GitHub's private vulnerability reporting on the repository.
+* *Security issues:* do not open a public issue; follow the {repo}/blob/main/SECURITY.md[security policy].
 
 == Contribute
 
@@ -19,14 +19,16 @@ SPIFFE Spring Boot is open source under the Apache License 2.0, and contribution
 
 Good first contributions: documentation fixes, tests for edge cases, and support for more well-known socket paths.
 
+The {repo}/blob/main/CONTRIBUTING.md[contributing guide] covers the coding conventions, commit messages and the release process.
+{repo}/blob/main/GOVERNANCE.md[GOVERNANCE.md] lists the maintainers and how decisions are made, and everyone taking part follows the {repo}/blob/main/CODE-OF-CONDUCT.md[Code of Conduct].
+
 == Repositories
 
 [cols="2,3",options="header"]
 |===
 | Repository | Contents
 | {repo}[spiffe-spring-boot] | The starter and its auto-configuration
-| {sample-repo}[spiffe-spring-boot-sample] | The demo workload and the end-to-end test scripts
-| https://github.com/bnasslahsen/spiffe-spring-boot/tree/main/site[spiffe-spring-boot/site] | This website (built and deployed by the repository's "Site" workflow)
+| {repo}/tree/main/site[spiffe-spring-boot/site] | This website (built and deployed by the repository's "Site" workflow)
 |===
 
 == Learn more about SPIFFE

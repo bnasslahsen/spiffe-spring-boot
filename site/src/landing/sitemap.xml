@@ -7,7 +7,7 @@
   <url><loc>${site.url}/backends.html</loc><lastmod>${build.date}</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>${site.url}/properties.html</loc><lastmod>${build.date}</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>${site.url}/modules.html</loc><lastmod>${build.date}</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>${site.url}/demos.html</loc><lastmod>${build.date}</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>${site.url}/testing.html</loc><lastmod>${build.date}</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>${site.url}/faq.html</loc><lastmod>${build.date}</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>${site.url}/community.html</loc><lastmod>${build.date}</lastmod><changefreq>monthly</changefreq><priority>0.5</priority></url>
 </urlset>

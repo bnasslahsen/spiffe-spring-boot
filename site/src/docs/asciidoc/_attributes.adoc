@@ -7,5 +7,4 @@
 :hide-uri-scheme:
 :tabsize: 4
 :repo: https://github.com/bnasslahsen/spiffe-spring-boot
-:sample-repo: https://github.com/bnasslahsen/spiffe-spring-boot-sample
 :group-id: io.github.bnasslahsen

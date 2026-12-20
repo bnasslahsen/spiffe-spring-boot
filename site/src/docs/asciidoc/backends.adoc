@@ -74,4 +74,4 @@ A malformed address fails startup straight away instead of silently turning SPIF
 == Next steps
 
 * xref:getting-started.adoc[Getting started]
-* xref:demos.adoc[Demos]: the end-to-end tests against a real agent.
+* xref:testing.adoc[Testing]: the integration tests against a real SPIRE server and agent.

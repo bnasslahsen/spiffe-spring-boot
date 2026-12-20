@@ -161,7 +161,7 @@ With Actuator on the classpath, the `spiffe` health indicator reports the identi
 curl -s http://localhost:8081/actuator/health/spiffe
 ----
 
-The sample serves Actuator on a separate plain-HTTP management port (`management.server.port=8081`, `management.server.ssl.enabled=false`). On the main port, health requests go through mTLS like any other request.
+This assumes Actuator is served on a separate plain-HTTP management port (`management.server.port=8081`, `management.server.ssl.enabled=false`). On the main port, health requests go through mTLS like any other request.
 
 You can also inject the identity anywhere:
 
@@ -191,4 +191,4 @@ class WhoAmIController {
 * xref:features.adoc#jwt-svid-client[Add JWT-SVIDs] to calls that cross a TLS-terminating proxy.
 * xref:features.adoc#spring-security[Use Spring Security] to authorize by SPIFFE ID per endpoint.
 * xref:properties.adoc[Browse every property].
-* xref:demos.adoc[Run the sample application].
+* xref:testing.adoc[See how the starter is tested] against a real SPIRE server and agent.
