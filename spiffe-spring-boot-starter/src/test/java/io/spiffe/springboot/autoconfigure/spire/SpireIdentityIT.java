@@ -1,22 +1,14 @@
 package io.spiffe.springboot.autoconfigure.spire;
 
-import io.spiffe.spiffeid.TrustDomain;
-import io.spiffe.springboot.actuate.SpiffeHealthIndicator;
-import io.spiffe.springboot.core.SpiffeIdentitySource;
-import io.spiffe.springboot.core.workloadapi.WorkloadApiAddress;
-import io.spiffe.springboot.core.workloadapi.WorkloadApiIdentitySource;
+import io.spiffe.springboot.autoconfigure.it.MtlsTestApplication;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.condition.EnabledOnOs;
-import org.junit.jupiter.api.condition.OS;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.health.contributor.Status;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.io.ByteArrayInputStream;
+import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.security.cert.CertificateFactory;
 import java.security.cert.X509Certificate;
@@ -25,57 +17,60 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.awaitility.Awaitility.await;
 
 /**
  * The starter's identity, bundles and health from a real SPIRE agent, and what the agent refuses to issue.
  */
-@EnabledOnOs(OS.LINUX)
 @Testcontainers(disabledWithoutDocker = true)
-@SpringBootTest(classes = SpireTestApplication.class, properties = "spring.main.web-application-type=none")
 class SpireIdentityIT {
 
-    @Autowired
-    SpiffeIdentitySource identity;
+    private static SpireApp app;
 
-    @Autowired
-    SpiffeHealthIndicator health;
+    @BeforeAll
+    static void start() {
+        app = SpireEnvironment.get().startApp(SpireEnvironment.SERVER, "spring.main.web-application-type=servlet",
+                MtlsTestApplication.AUTO_CONFIGURATION_EXCLUDES);
+    }
 
-    @DynamicPropertySource
-    static void workloadApi(DynamicPropertyRegistry registry) {
-        SpireTestApplication.workloadApi(registry, SpireEnvironment.SERVER);
+    @AfterAll
+    static void stop() {
+        if (app != null) {
+            app.close();
+        }
     }
 
     @Test
     @DisplayName("the auto-configured identity is the SVID with the configured hint, from the Workload API")
-    void identityFromTheAgent() {
-        assertThat(this.identity).isInstanceOf(WorkloadApiIdentitySource.class);
-        assertThat(this.identity.spiffeId()).hasToString(SpireEnvironment.SERVER_ID);
-        assertThat(this.identity.jwtBundles()).isPresent();
+    void identityFromTheAgent() throws Exception {
+        assertThat(app.management("spire/source")).isEqualTo("workload-api");
+        assertThat(app.management("spire/id")).isEqualTo(SpireEnvironment.SERVER_ID);
+        await().atMost(Duration.ofSeconds(30)).until(() -> app.management("spire/jwt-bundles").equals("true"));
     }
 
     @Test
     @DisplayName("the X.509 bundle for example.org holds the SPIRE server's authorities")
     void bundleFromTheServer() throws Exception {
-        Set<X509Certificate> authorities = this.identity.x509Bundles()
-                .getBundleForTrustDomain(TrustDomain.parse("example.org")).getX509Authorities();
-        assertThat(authorities).containsAll(certificates(SpireEnvironment.get().bundlePem()));
+        assertThat(certificates(app.management("spire/bundle")))
+                .containsAll(certificates(SpireEnvironment.get().bundlePem()));
     }
 
     @Test
     @DisplayName("the spiffe health indicator is UP")
-    void healthUp() {
-        assertThat(this.health.health(true).getStatus()).isEqualTo(Status.UP);
+    void healthUp() throws Exception {
+        HttpResponse<String> health = app.get("health/spiffe");
+        assertThat(health.statusCode()).isEqualTo(200);
+        assertThat(health.body()).contains("\"UP\"");
     }
 
     @Test
     @DisplayName("an entry for another Unix user is never issued to this process, so the agent really attests it")
     void otherUsersEntryIsNotIssued() {
-        WorkloadApiIdentitySource.Options options = new WorkloadApiIdentitySource.Options(Duration.ofSeconds(15),
-                Duration.ofMinutes(1), Duration.ofSeconds(10), SpireEnvironment.OTHER_USER, Duration.ofSeconds(2));
-        WorkloadApiAddress address = WorkloadApiAddress.parse(SpireEnvironment.get().socketUri());
-        assertThatThrownBy(() -> WorkloadApiIdentitySource.connect(address, options).close())
-                .isInstanceOf(RuntimeException.class);
+        String log = SpireEnvironment.get().startFailingApp(SpireEnvironment.OTHER_USER,
+                SpireEnvironment.SERVER.uid(), "spring.main.web-application-type=none",
+                "spiffe.workload-api.init-timeout=10s");
+        assertThat(log).contains("APPLICATION FAILED TO START").contains("no X.509 SVID with hint \"other-user\"")
+                .doesNotContain("Started SpireTestApplication");
     }
 
     private static Set<X509Certificate> certificates(String pem) throws Exception {

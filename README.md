@@ -170,11 +170,12 @@ artifacts are not needed.
 ```sh
 ./mvnw verify
 ./mvnw verify -Pcoverage   # also writes the aggregate JaCoCo report to spiffe-spring-boot-starter/target/site/jacoco-aggregate
-./mvnw verify -Pspire      # also runs the SPIRE integration tests (Linux with Docker; skipped elsewhere)
+./mvnw verify -Pspire      # also runs the SPIRE integration tests (needs Docker; skipped without it)
 ```
 
 `-Pspire` runs the starter's `*IT` classes against a real SPIRE server and agent started with Testcontainers. The
-agent attests the test JVM by its Unix user, and the tests cover mTLS on Tomcat and Reactor Netty, allow-lists,
+test application runs in a stock JRE container from the test classpath, and the agent attests it by its Unix user, so
+the tests run the same way on Linux and macOS, from Maven or from the IDE. They cover mTLS on Tomcat and Reactor Netty, allow-lists,
 JWT-SVIDs, rotation and an agent restart. CI runs them on every push and pull request.
 
 CI reports the test coverage to [Coveralls](https://coveralls.io/github/bnasslahsen/spiffe-spring-boot).

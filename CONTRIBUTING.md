@@ -11,14 +11,15 @@ Java 25 builds the project (the jars target Java 17, as Spring Boot does); the M
 
 ```sh
 ./mvnw verify              # every module and every test, with no agent, cluster or cloud account
-./mvnw verify -Pspire      # also the *IT classes against a real SPIRE server and agent (Linux with Docker)
+./mvnw verify -Pspire      # also the *IT classes against a real SPIRE server and agent (needs Docker)
 ./mvnw verify -Pcoverage   # also the aggregate JaCoCo report in spiffe-spring-boot-starter/target/site/jacoco-aggregate
 ```
 
 `./mvnw verify` must stay free of live infrastructure: the tests use an in-process fake Workload API on real unix
 sockets, a throwaway SPIFFE PKI and a JWT minter (in core's test-jar, `io.spiffe.springboot.test`). The `-Pspire`
-tests start SPIRE with Testcontainers and are skipped where Docker or Linux is missing; CI runs them on every push and
-pull request. Changes to TLS, rotation or the Workload API client should be checked with them.
+tests start SPIRE and the test application in containers with Testcontainers, so they run the same way on Linux and
+macOS, from Maven or straight from the IDE (no image to build); they are skipped where Docker is missing. CI runs them on
+every push and pull request. Changes to TLS, rotation or the Workload API client should be checked with them.
 
 The documentation site has its own build in `site/` (see [site/README.md](site/README.md)). A new feature or property
 is documented there in the same pull request.

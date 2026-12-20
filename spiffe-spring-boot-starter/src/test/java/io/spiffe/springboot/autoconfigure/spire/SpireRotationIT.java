@@ -2,17 +2,10 @@ package io.spiffe.springboot.autoconfigure.spire;
 
 import io.spiffe.springboot.autoconfigure.MtlsClientAccess;
 import io.spiffe.springboot.autoconfigure.it.MtlsTestApplication;
-import io.spiffe.springboot.core.workloadapi.WorkloadApiIdentitySource;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.condition.EnabledOnOs;
-import org.junit.jupiter.api.condition.OS;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.server.LocalServerPort;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.math.BigInteger;
@@ -25,34 +18,29 @@ import static org.awaitility.Awaitility.await;
 /**
  * A server whose short-lived SVID the SPIRE agent rotates keeps serving, with the new SVID and the same allow-list.
  */
-@EnabledOnOs(OS.LINUX)
 @Testcontainers(disabledWithoutDocker = true)
-@SpringBootTest(classes = SpireTestApplication.class, webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        properties = { "spring.main.web-application-type=servlet", "server.ssl.bundle=spiffe",
-                "server.ssl.client-auth=need", AbstractSpireMtlsIT.SSL_ALLOWED_IDS,
-                MtlsTestApplication.AUTO_CONFIGURATION_EXCLUDES })
 class SpireRotationIT {
 
-    private static WorkloadApiIdentitySource client;
+    private static SpireApp server;
 
-    private static WorkloadApiIdentitySource intruder;
+    private static SpireMintedIdentity client;
 
-    @LocalServerPort
-    int port;
-
-    @DynamicPropertySource
-    static void workloadApi(DynamicPropertyRegistry registry) {
-        SpireTestApplication.workloadApi(registry, SpireEnvironment.ROTATING);
-    }
+    private static SpireMintedIdentity intruder;
 
     @BeforeAll
-    static void connectClients() {
-        client = SpireEnvironment.get().connect(SpireEnvironment.CLIENT);
-        intruder = SpireEnvironment.get().connect(SpireEnvironment.INTRUDER);
+    static void start() {
+        client = SpireEnvironment.get().mint(SpireEnvironment.CLIENT_ID);
+        intruder = SpireEnvironment.get().mint(SpireEnvironment.INTRUDER_ID);
+        server = SpireEnvironment.get().startApp(SpireEnvironment.ROTATING, "spring.main.web-application-type=servlet",
+                "server.ssl.bundle=spiffe", "server.ssl.client-auth=need", AbstractSpireMtlsIT.SSL_ALLOWED_IDS,
+                MtlsTestApplication.AUTO_CONFIGURATION_EXCLUDES);
     }
 
     @AfterAll
-    static void closeClients() {
+    static void stop() {
+        if (server != null) {
+            server.close();
+        }
         client.close();
         intruder.close();
     }
@@ -60,7 +48,7 @@ class SpireRotationIT {
     @Test
     @DisplayName("after the agent rotates the server's SVID, handshakes present the new one and the allow-list holds")
     void rotation() throws Exception {
-        String url = "https://localhost:" + this.port + "/hello";
+        String url = server.url("https", "/hello");
         BigInteger first = serverSerial(url);
 
         await().atMost(Duration.ofSeconds(4L * SpireEnvironment.ROTATING_TTL_SECONDS))

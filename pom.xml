@@ -186,7 +186,7 @@
                 </plugins>
             </build>
         </profile>
-        <!-- Integration tests against a real SPIRE server and agent (*IT classes): needs Docker on Linux. -->
+        <!-- Integration tests against a real SPIRE server and agent (*IT classes): needs Docker. -->
         <profile>
             <id>spire</id>
             <build>
