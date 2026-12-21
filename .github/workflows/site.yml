@@ -3,9 +3,9 @@ name: Site
 on:
   push:
     branches: [main]
-    paths: ['docs/**', 'mkdocs.yml', '.github/workflows/site.yml']
+    paths: ['docs/**', '.github/workflows/site.yml']
   pull_request:
-    paths: ['docs/**', 'mkdocs.yml', '.github/workflows/site.yml']
+    paths: ['docs/**', '.github/workflows/site.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -28,7 +28,7 @@ jobs:
         run: pip install -r docs/website/requirements.txt
       # Strict: a broken link, anchor or nav entry fails the build.
       - name: Build the site
-        run: mkdocs build --strict
+        run: mkdocs build --strict -f docs/website/mkdocs.yml
         env:
           SITE_CSS_REV: ${{ github.sha }}
       - name: Check links
