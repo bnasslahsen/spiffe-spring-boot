@@ -36,7 +36,7 @@ html.dark-theme {
 #banner #switch-theme { display: flex !important; align-items: center; height: auto !important; margin: 0 !important; }
 #banner #switch-theme-checkbox { margin: 0 !important; top: 0 !important; }
 
-/* The left menu: every page, each with its sections as a sub-menu (rendered by docs-site/theme/main.html). */
+/* The left menu: every page, each with its sections as a sub-menu (rendered by docs/website/theme/main.html). */
 .site-banner { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
 #banner .brand, .site-banner .brand { display: flex; align-items: center; gap: .6rem; margin-right: auto; font-weight: 700; font-size: 1.05rem; text-decoration: none; color: var(--body-font-dark-color) !important; }
 #banner .brand img, .site-banner .brand img { width: 32px; height: 32px; }

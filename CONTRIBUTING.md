@@ -22,7 +22,7 @@ macOS, from Maven or straight from the IDE (no image to build); they are skipped
 every push and pull request. Changes to TLS, rotation or the Workload API client should be checked with them.
 
 The documentation lives in [`docs/`](docs) as Markdown, built into the website with MkDocs (see
-[docs-site/README.md](docs-site/README.md)). A new feature or property is documented there in the same pull request.
+[docs/website/README.md](docs/website/README.md)). A new feature or property is documented there in the same pull request.
 
 ## Coding conventions
 

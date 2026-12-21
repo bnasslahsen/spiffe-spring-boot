@@ -6,12 +6,15 @@ site_dir: target/site
 # Keeps the pages at overview.html and so on, as the README and older links expect.
 use_directory_urls: false
 strict: true
+# docs/website holds the theme, hooks and tools of the site build, not pages.
+exclude_docs: |
+  /website/
 theme:
   name: null
-  custom_dir: docs-site/theme
+  custom_dir: docs/website/theme
   static_templates: [404.html, robots.txt, sitemap.xml]
 hooks:
-  - docs-site/hooks.py
+  - docs/website/hooks.py
 markdown_extensions:
   - attr_list
   - md_in_html

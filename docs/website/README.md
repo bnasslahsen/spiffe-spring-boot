@@ -1,12 +1,12 @@
 # SPIFFE Spring Boot website
 
-The documentation pages are the Markdown files in [`docs/`](../docs), readable on GitHub as they are. MkDocs turns
+The documentation pages are the Markdown files in [`docs/`](..), readable on GitHub as they are. MkDocs turns
 them into the site at https://bnasslahsen.github.io/spiffe-spring-boot/, which the `Site` workflow deploys on every push
-to `main` that touches `docs/`, `docs-site/` or `mkdocs.yml`.
+to `main` that touches `docs/` or `mkdocs.yml`. This folder holds the site build; the site leaves it out.
 
 | Path | Contents |
 |---|---|
-| `../mkdocs.yml` | Site settings and the page order of the left menu |
+| `../../mkdocs.yml` | Site settings and the page order of the left menu |
 | `theme/` | The custom MkDocs theme: `main.html` (the docs page layout, menu and footer), `landing.html` (the home page), `404.html`, CSS, scripts and images |
 | `hooks.py` | Reshapes the rendered Markdown into the HTML structure the theme's CSS and scripts expect (sections, code tabs, alerts, tables) |
 | `diagrams/` | `draw.mjs`, the Node script that draws the SVG diagrams in `docs/img` |
@@ -34,11 +34,11 @@ A new page goes into `nav` in `mkdocs.yml`; its sections appear in the left menu
 From the repository root:
 
 ```sh
-python3 -m venv /tmp/mkdocs && /tmp/mkdocs/bin/pip install -r docs-site/requirements.txt
+python3 -m venv /tmp/mkdocs && /tmp/mkdocs/bin/pip install -r docs/website/requirements.txt
 /tmp/mkdocs/bin/mkdocs serve            # live preview on http://127.0.0.1:8000
 /tmp/mkdocs/bin/mkdocs build --strict   # writes target/site
-python3 -I docs-site/check-links.py
+python3 -I docs/website/check-links.py
 ```
 
 When the starter's properties change, build the starter first (`./mvnw install`), then run
-`python3 -I docs-site/generate-properties.py .` from the repository root.
+`python3 -I docs/website/generate-properties.py .` from the repository root.

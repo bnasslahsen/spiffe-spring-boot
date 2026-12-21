@@ -6,9 +6,9 @@ on:
   push:
     branches:
       - main
-    paths-ignore: ['**.md', 'docs/**', 'docs-site/**', 'mkdocs.yml', '.github/workflows/site.yml']
+    paths-ignore: ['**.md', 'docs/**', 'mkdocs.yml', '.github/workflows/site.yml']
   pull_request:
-    paths-ignore: ['**.md', 'docs/**', 'docs-site/**', 'mkdocs.yml', '.github/workflows/site.yml']
+    paths-ignore: ['**.md', 'docs/**', 'mkdocs.yml', '.github/workflows/site.yml']
   workflow_dispatch:
 
 permissions:

@@ -5,7 +5,7 @@ import pathlib
 import sys
 import urllib.parse
 
-root = pathlib.Path(__file__).resolve().parents[1] / "target" / "site"
+root = pathlib.Path(__file__).resolve().parents[2] / "target" / "site"
 
 
 class Page(html.parser.HTMLParser):
