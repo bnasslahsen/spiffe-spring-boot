@@ -1,0 +1,82 @@
+{#- Reproduces the spring-html (Asciidoctor) page layout, so css/site.css and js/site.js work unchanged; hooks.py shapes the content. -#}
+{%- set site = config.site_url | trim('/') -%}
+{%- set heading = page.meta.heading or page.title -%}
+{%- set url = site ~ '/' ~ page.url -%}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="{{ page.meta.description }}">
+<title>{{ heading }}</title>
+<link rel="stylesheet" href="{{ 'css/site.css' | url }}">
+<link href="{{ 'css/docs.css' | url }}?v={{ config.extra.css_rev }}" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="{{ 'favicon.svg' | url }}">
+<link rel="canonical" href="{{ url }}">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#0b1220">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="{{ config.site_name }}">
+<meta property="og:title" content="{{ heading }}">
+<meta property="og:description" content="{{ page.meta.description }}">
+<meta property="og:url" content="{{ url }}">
+<meta property="og:image" content="{{ site }}/img/og-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="{{ site }}/img/og-card.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"{{ config.site_name }}","item":"{{ site }}/"},{"@type":"ListItem","position":2,"name":{{ heading | tojson }},"item":"{{ url }}"}]}
+</script>
+<script src="{{ 'js/setup.js' | url }}"></script><script defer src="{{ 'js/site.js' | url }}"></script>
+</head>
+<body class="article toc2 toc-left"><div id="banner-container" class="container" role="banner">
+  <div id="banner" class="contained" role="banner">
+    <a class="brand" href="{{ 'index.html' | url }}"><img src="{{ 'img/logo.svg' | url }}" alt="" width="32" height="32"><span><b>SPIFFE</b> Spring Boot</span></a>
+    <div id="switch-theme">
+      <input type="checkbox" id="switch-theme-checkbox" />
+      <label for="switch-theme-checkbox">Dark Theme</label>
+    </div>
+    <a class="gh" href="{{ config.repo_url }}" aria-label="SPIFFE Spring Boot on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+  </div>
+</div>
+<div id="tocbar-container" class="container" role="navigation">
+  <div id="tocbar" class="contained" role="navigation">
+    <button id="toggle-toc"></button>
+  </div>
+</div>
+<div id="main-container" class="container">
+  <div id="main" class="contained">
+    <div id="doc" class="doc">
+<div id="header">
+<h1>{{ heading }}</h1>
+<div id="toc" class="toc2">
+{#- The left menu: every page, the current one open with its sections; the others list theirs too. #}
+<nav class="site-menu" id="site-menu" aria-label="Documentation">
+  <ul class="site-pages">
+  {%- for item in nav.pages if not item.is_homepage %}
+    {%- set here = item == page %}
+    {%- set base = '' if here else (item.url | url) %}
+    <li data-page="{{ item.url }}"{% if here %} class="current"{% endif %}><details{% if here %} open{% endif %}><summary><a href="{{ item.url | url }}"{% if here %} aria-current="page"{% endif %}>{{ item.title }}</a></summary>
+      <ul>
+      {%- for h2 in item.toc if h2.id != 'next-steps' %}
+        <li><a href="{{ base }}{{ h2.url }}">{{ h2.title }}</a>{% if h2.children %}<ul>{% for h3 in h2.children %}<li><a href="{{ base }}{{ h3.url }}">{{ h3.title }}</a></li>{% endfor %}</ul>{% endif %}</li>
+      {%- endfor %}
+      </ul>
+    </details></li>
+  {%- endfor %}
+  </ul>
+</nav>
+</div>
+</div>
+<div id="content">
+{{ page.content }}
+</div>
+<footer id="site-footer">
+  <p>{{ config.extra.notice }}</p>
+  <p><a href="{{ config.repo_url }}">GitHub</a> · <a href="{{ config.repo_url }}/issues">Issues</a> · <a href="{{ config.repo_url }}/edit/main/docs/{{ page.file.src_uri }}">Edit this page</a></p>
+</footer>
+</div>
+  </div>
+</div>
+</body>
+</html>

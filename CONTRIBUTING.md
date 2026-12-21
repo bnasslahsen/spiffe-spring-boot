@@ -21,8 +21,8 @@ tests start SPIRE and the test application in containers with Testcontainers, so
 macOS, from Maven or straight from the IDE (no image to build); they are skipped where Docker is missing. CI runs them on
 every push and pull request. Changes to TLS, rotation or the Workload API client should be checked with them.
 
-The documentation site has its own build in `site/` (see [site/README.md](site/README.md)). A new feature or property
-is documented there in the same pull request.
+The documentation lives in [`docs/`](docs) as Markdown, built into the website with MkDocs (see
+[docs-site/README.md](docs-site/README.md)). A new feature or property is documented there in the same pull request.
 
 ## Coding conventions
 

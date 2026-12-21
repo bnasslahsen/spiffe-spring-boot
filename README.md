@@ -51,7 +51,7 @@ that all gRPC modules share one version. Prefer Spring Boot 4.0.9, 4.1.2 or late
 
 ## How it works
 
-![How a Spring Boot application gets its SPIFFE identity from a SPIFFE Workload API such as SPIRE through the starter](site/src/docs/asciidoc/img/how-it-works.svg)
+![How a Spring Boot application gets its SPIFFE identity from a SPIFFE Workload API such as SPIRE through the starter](docs/img/how-it-works.svg)
 
 - The starter finds the agent's Workload API socket (for example a SPIRE agent's) and streams the workload's X.509-SVID and trust bundles from it.
 - It turns them into a rotating `spiffe` SSL bundle for Tomcat, Jetty, Reactor Netty, `RestClient` and `WebClient`.
@@ -181,7 +181,7 @@ ID patterns accept four forms everywhere:
 
 ## Modules
 
-![The modules: starter and core](site/src/docs/asciidoc/img/modules.svg)
+![The modules: starter and core](docs/img/modules.svg)
 
 | Module | Purpose | Depends on |
 |---|---|---|

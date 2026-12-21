@@ -1,0 +1,49 @@
+# Builds the documentation site from docs/ into target/site; the "Site" workflow deploys it to GitHub Pages.
+site_name: SPIFFE Spring Boot
+site_url: https://bnasslahsen.github.io/spiffe-spring-boot/
+repo_url: https://github.com/bnasslahsen/spiffe-spring-boot
+site_dir: target/site
+# Keeps the pages at overview.html and so on, as the README and older links expect.
+use_directory_urls: false
+strict: true
+theme:
+  name: null
+  custom_dir: docs-site/theme
+  static_templates: [404.html, robots.txt, sitemap.xml]
+hooks:
+  - docs-site/hooks.py
+markdown_extensions:
+  - attr_list
+  - md_in_html
+  - tables
+  - fenced_code
+  # Curly quotes and ellipses outside code, as Asciidoctor rendered them.
+  - smarty:
+      smart_dashes: false
+  - toc:
+      toc_depth: 2-3
+validation:
+  links:
+    anchors: warn
+    unrecognized_links: warn
+nav:
+  - Home: index.md
+  - Overview: overview.md
+  - Getting started: getting-started.md
+  - Features: features.md
+  - Backends: backends.md
+  - Modules: modules.md
+  - Properties: properties.md
+  - Testing: testing.md
+  - FAQ: faq.md
+  - Community: community.md
+extra:
+  # Appended to the docs stylesheet URL so a deploy never pairs new pages with a cached docs.css; CI sets the commit.
+  css_rev: !ENV [SITE_CSS_REV, dev]
+  notice: >-
+    SPIFFE Spring Boot is an independent open-source project under the
+    <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache License 2.0</a>. It is not affiliated with or endorsed by
+    the SPIFFE project, the Cloud Native Computing Foundation, The Linux Foundation, or Broadcom. Spring® and Spring Boot®
+    are trademarks of Broadcom Inc. and/or its subsidiaries. SPIFFE® and SPIRE® are registered trademarks of The Linux
+    Foundation. Other names are trademarks of their respective owners.
+plugins: []
