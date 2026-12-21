@@ -1,4 +1,4 @@
-# Weekly dependency updates for Maven and GitHub Actions, with java-spiffe's commit prefixes.
+# Weekly dependency updates for Maven, the site's pip pins and GitHub Actions, with java-spiffe's commit prefixes.
 version: 2
 updates:
   - package-ecosystem: maven
@@ -15,8 +15,9 @@ updates:
       # Maven 3.10 fails to deploy snapshots to Central (HTTP 401); see .mvn/wrapper/maven-wrapper.properties.
       - dependency-name: org.apache.maven:apache-maven
         versions: ['>= 3.10']
-  - package-ecosystem: maven
-    directory: /site
+  # The pinned MkDocs of the documentation site.
+  - package-ecosystem: pip
+    directory: /docs/website
     schedule:
       interval: weekly
     commit-message:
