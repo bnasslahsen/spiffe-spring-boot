@@ -90,7 +90,7 @@ A socket was found, but the agent sent no SVID within `spiffe.workload-api.init-
 - the agent is still starting;
 - the socket belongs to another agent.
 
-The error message names the socket the starter used. Check the agent's logs for the attestation result.
+The error message names the socket the starter used and gives the agent's answer when there is one: `PERMISSION_DENIED: no identity issued` means that the workload is not registered. Check the agent's logs for the attestation result.
 
 ## Authorization and JWT-SVIDs
 

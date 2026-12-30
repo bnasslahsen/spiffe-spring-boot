@@ -44,6 +44,9 @@ public final class WorkloadApiIdentitySource extends AbstractSpiffeIdentitySourc
 
     private static final Duration INITIAL_BACKOFF = Duration.ofMillis(500);
 
+    // Comes on top of the init timeout, so kept short: a local agent that refuses does so at once.
+    private static final long DIAGNOSIS_TIMEOUT_MILLIS = 200;
+
     /**
      * Tunables; defaults suit a node agent on the same host.
      * <p>
@@ -179,6 +182,18 @@ public final class WorkloadApiIdentitySource extends AbstractSpiffeIdentitySourc
             return context.call(() -> this.client.fetchJwtSvid(subject, audience, extraAudiences));
         } catch (Exception ex) {
             throw new SpiffeIdentityException("Workload API refused a JWT-SVID for " + audience + ": " + rootMessage(ex), ex);
+        }
+    }
+
+    // java-spiffe retries a failing watch without telling the watcher why; one plain call gets the agent's answer.
+    @Override
+    protected String firstUpdateFailure() {
+        try (Context.CancellableContext context = Context.current()
+                .withDeadlineAfter(DIAGNOSIS_TIMEOUT_MILLIS, TimeUnit.MILLISECONDS, this.deadlines)) {
+            context.call(this.client::fetchX509Context);
+            return null;
+        } catch (Exception ex) {
+            return rootMessage(ex);
         }
     }
 

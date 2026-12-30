@@ -176,14 +176,28 @@ public abstract class AbstractSpiffeIdentitySource implements SpiffeIdentitySour
     protected void awaitFirstUpdate(Duration timeout, String where) {
         try {
             if (!this.firstUpdate.await(timeout.toMillis(), TimeUnit.MILLISECONDS)) {
+                String reason = firstUpdateFailure();
                 close();
                 throw new SpiffeIdentityException("no X.509 SVID from " + where + " within " + timeout
+                        + (reason != null ? " (" + reason + ")" : "")
                         + " — is the agent running, is this workload registered, and is the socket mounted?");
             }
         } catch (InterruptedException ex) {
             Thread.currentThread().interrupt();
             throw new SpiffeIdentityException("interrupted waiting for the first X.509 SVID from " + where, ex);
         }
+    }
+
+    /**
+     * Says why the backend has not sent an X.509 SVID, for the error message of
+     * {@link #awaitFirstUpdate(Duration, String)}. Called once, on timeout, before the source is closed.
+     * <p>
+     * Returns {@code null} by default.
+     *
+     * @return the reason, or {@code null} if it is not known
+     */
+    protected String firstUpdateFailure() {
+        return null;
     }
 
     /**

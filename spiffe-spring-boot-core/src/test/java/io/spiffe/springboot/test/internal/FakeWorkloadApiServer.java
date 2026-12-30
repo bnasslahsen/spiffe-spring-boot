@@ -65,6 +65,8 @@ public final class FakeWorkloadApiServer implements AutoCloseable {
 
     private volatile String jwtSubject;
 
+    private volatile boolean x509Refused;
+
     /** Guarded by this: read and written by start() and stop() only. */
     private Server server;
 
@@ -178,6 +180,11 @@ public final class FakeWorkloadApiServer implements AutoCloseable {
         pushX509(response.build());
     }
 
+    /** Refuses X.509 SVIDs as a SPIRE agent does for a workload with no registration entry. */
+    public void refuseX509() {
+        this.x509Refused = true;
+    }
+
     public void pushX509(Workload.X509SVIDResponse response) {
         this.x509.set(response);
         this.x509Watchers.forEach(w -> w.onNext(response));
@@ -235,6 +242,10 @@ public final class FakeWorkloadApiServer implements AutoCloseable {
         @Override
         public void fetchX509SVID(Workload.X509SVIDRequest request,
                 StreamObserver<Workload.X509SVIDResponse> observer) {
+            if (x509Refused) {
+                observer.onError(Status.PERMISSION_DENIED.withDescription("no identity issued").asRuntimeException());
+                return;
+            }
             watch(observer, x509Watchers, x509.get());
         }
 

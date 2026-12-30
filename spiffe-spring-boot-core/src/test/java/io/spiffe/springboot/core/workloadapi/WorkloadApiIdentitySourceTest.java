@@ -77,6 +77,31 @@ class WorkloadApiIdentitySourceTest {
     }
 
     @Test
+    @DisplayName("the startup failure says that the agent refused the workload")
+    void initTimeoutNamesTheRefusal() {
+        this.server = FakeWorkloadApiServer.unixSocket();
+        this.server.refuseX509();
+        Duration timeout = Duration.ofMillis(300);
+        assertThatThrownBy(() -> connect(timeout))
+                .isInstanceOf(SpiffeIdentityException.class)
+                .hasMessageContaining("no X.509 SVID")
+                .hasMessageContaining("PERMISSION_DENIED: no identity issued");
+    }
+
+    @Test
+    @DisplayName("the startup failure says that nothing listens on the socket")
+    void initTimeoutNamesTheConnectionFailure() {
+        this.server = FakeWorkloadApiServer.unixSocket();
+        this.server.stop();
+        Duration timeout = Duration.ofMillis(300);
+        assertThatThrownBy(() -> connect(timeout))
+                .isInstanceOf(SpiffeIdentityException.class)
+                .hasMessageContaining("no X.509 SVID")
+                // The rest of the message depends on the platform's transport.
+                .hasMessageContaining("Error fetching X509Context");
+    }
+
+    @Test
     @DisplayName("a rotation replaces the snapshot and reaches listeners")
     void rotation() {
         this.server = FakeWorkloadApiServer.unixSocket();
