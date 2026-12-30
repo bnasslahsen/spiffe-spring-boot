@@ -58,6 +58,18 @@ class SpiffeRuleAuthorizationPolicyTest {
     }
 
     @Test
+    @DisplayName("a rule on GET covers HEAD, which Spring MVC and WebFlux dispatch to the GET handler")
+    void headIsUnderTheGetRule() {
+        SpiffeRuleAuthorizationPolicy readers = new SpiffeRuleAuthorizationPolicy(new Settings(List.of(
+                new Rule(List.of("/reports/**"), List.of("GET"), List.of(OPS))), List.of()));
+
+        assertThat(readers.authorize(new Request(null, "HEAD", "/reports/1")).allowed()).isFalse();
+        assertThat(readers.authorize(new Request(SpiffeId.parse(APP), "HEAD", "/reports/1")).allowed()).isFalse();
+        assertThat(readers.authorize(new Request(SpiffeId.parse(OPS), "HEAD", "/reports/1")).allowed()).isTrue();
+        assertThat(readers.authorize(new Request(null, "POST", "/reports/1")).allowed()).as("no rule on POST").isTrue();
+    }
+
+    @Test
     @DisplayName("a request that matches no rule falls to the general list")
     void generalList() {
         assertThat(ask(APP, "GET", "/catalog").allowed()).isTrue();

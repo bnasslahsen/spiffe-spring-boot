@@ -146,7 +146,7 @@ spiffe:
 ```
 
 - Rules are tried in order, and the first whose paths match decides. `allowed-ids` covers what no rule matches; when it is empty, those requests are not checked.
-- `methods` is optional. Above, only the batch job may write orders, and the whole `shop` namespace may read them.
+- `methods` is optional. Above, only the batch job may write orders, and the whole `shop` namespace may read them. `GET` covers `HEAD` too, since Spring MVC and WebFlux answer `HEAD` with the `GET` handler.
 - A rule needs at least one path and at least one ID. Startup fails otherwise.
 - `exclude-paths` comes first: an excluded path is never checked.
 

@@ -460,7 +460,7 @@ public class SpiffeProperties {
                 /** Path patterns the rule covers, relative to the context path, such as /admin/**. */
                 private List<String> paths = new ArrayList<>();
 
-                /** HTTP methods the rule covers. Empty covers all methods. */
+                /** HTTP methods the rule covers. Empty covers all methods, and GET covers HEAD too. */
                 private List<String> methods = new ArrayList<>();
 
                 /** Client SPIFFE IDs allowed to make the requests the rule covers. At least one. */

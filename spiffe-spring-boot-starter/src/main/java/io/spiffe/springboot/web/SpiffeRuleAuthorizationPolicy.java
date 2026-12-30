@@ -14,6 +14,7 @@ import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * The starter's {@link SpiffeAuthorizationPolicy}: rules per path, then a list for everything else.
@@ -162,7 +163,7 @@ public final class SpiffeRuleAuthorizationPolicy implements SpiffeAuthorizationP
      *
      * @param paths      the path patterns the rule covers, in Spring's {@link PathPattern} syntax, such as
      *                   {@code /admin/**}; at least one
-     * @param methods    the HTTP methods the rule covers; empty covers all
+     * @param methods    the HTTP methods the rule covers; empty covers all, and {@code GET} covers {@code HEAD} too
      * @param allowedIds the SPIFFE ID patterns a caller must match; at least one
      */
     public record Rule(List<String> paths, List<String> methods, List<String> allowedIds) {
@@ -210,7 +211,9 @@ public final class SpiffeRuleAuthorizationPolicy implements SpiffeAuthorizationP
                         "an mTLS authorization rule needs at least one allowed SPIFFE ID: " + rule);
             }
             this.paths = rule.paths().stream().map(PathPatternParser.defaultInstance::parse).toList();
+            // Spring MVC and WebFlux send HEAD to the GET handler, so a rule on GET without HEAD could be bypassed.
             this.methods = rule.methods().stream().map(method -> method.trim().toUpperCase(Locale.ROOT))
+                    .flatMap(method -> method.equals("GET") ? Stream.of("GET", "HEAD") : Stream.of(method))
                     .collect(Collectors.toUnmodifiableSet());
             this.allowed = SpiffeIdMatcher.of(rule.allowedIds());
         }
